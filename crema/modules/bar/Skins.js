@@ -3417,14 +3417,14 @@ const recast = {
             { f: "#7a5230", s: "#2e1c0e", w: 0.35, d: "M8.4 3.8H21.8L21.2 6.6H9.2Z" + T }, { s: "#4e3018", w: 0.25, d: "M8.8 5.2H21.4" + T },
             { f: "#40000000", d: wheel(12) + wheel(18.8) + T }, { s: "#d8703a", w: 0.35, d: spokes(12) + spokes(18.8) + T }, { s: "#8e3c1a", w: 0.7, d: wheel(12) + wheel(18.8) + T },
             { f: "#e8b070", s: "#4a1e0c", w: 0.2, d: oval(12, 7.6, 0.5, 0.5) + oval(18.8, 7.6, 0.5, 0.5) + T }] }; },
-    // a ginger mackerel tabby; on its crown, between the ears and clear of both, a lit taxi roof light: a low yellow box, its
-    // top corners round, a flat dark foot, one row of black and white chequers, a warm glow round it; no lettering (from
+    // a ginger mackerel tabby; above its ears, on a narrow foot between them, a lit taxi roof light: a low, wide yellow
+    // box, its top corners round, one row of black and white chequers, a warm glow round it; no lettering (from
     // the known form, no photo)
     "colombian-espresso": () => merge({ name: "Crazy Tabby", tags: ["common"], fur: "#d9822b", shade: "#b5651c",
-        behind: [{ f: "#30ffd860", d: oval(6.6, -0.8, 5.2, 4) }, { f: "#40ffe07a", d: oval(6.6, -0.8, 4.2, 3) }],
-        top: [{ f: "#ffd02a", s: "#5a3a04", w: 0.4, d: "M3.9 1.4V-1.3Q3.9 -2.7 5.3 -2.7H7.9Q9.3 -2.7 9.3 -1.3V1.4Z" }, { f: "#fff4b4", d: "M4.6 -0.9V-1.3Q4.6 -2 5.4 -2H7.8Q8.6 -2 8.6 -1.3V-0.9Z" },
-            { f: "#fbf8ee", d: "M4.1 -0.5H9.1V1.1H4.1Z" }, { f: "#1a1816", d: [0, 1].map(k => `M${r2(4.1 + k * 2.5)} -0.5H${r2(5.35 + k * 2.5)}V0.3H${r2(4.1 + k * 2.5)}ZM${r2(5.35 + k * 2.5)} 0.3H${r2(6.6 + k * 2.5)}V1.1H${r2(5.35 + k * 2.5)}Z`).join("") },
-            { f: "#3a3632", s: "#141210", w: 0.25, d: "M3.8 1.2H9.4L8.7 2.6H4.7Z" }] }, pat.tabby("#8e4410")),
+        behind: [{ f: "#30ffd860", d: oval(6.6, -3.2, 6.6, 4.8) }, { f: "#40ffe07a", d: oval(6.6, -3.2, 5.4, 3.7) }],
+        top: [{ f: "#3a3632", s: "#141210", w: 0.3, d: "M5.6 -0.6H7.6V1.8H5.6Z" + oval(6.6, 2.4, 2.2, 0.8) }, // the foot, narrow between the ears
+            { f: "#ffd02a", s: "#5a3a04", w: 0.4, d: "M2.4 -0.6V-4.4Q2.4 -5.9 3.9 -5.9H9.3Q10.8 -5.9 10.8 -4.4V-0.6Z" }, { f: "#fff4b4", d: "M3.2 -3.5V-4.3Q3.2 -5.1 4 -5.1H9.2Q10 -5.1 10 -4.3V-3.5Z" },
+            { f: "#fbf8ee", d: "M2.6 -2.9H10.6V-0.9H2.6Z" }, { f: "#1a1816", d: [0, 1, 2, 3].map(k => `M${r2(2.6 + k * 2)} -2.9H${r2(3.6 + k * 2)}V-1.9H${r2(2.6 + k * 2)}ZM${r2(3.6 + k * 2)} -1.9H${r2(4.6 + k * 2)}V-0.9H${r2(3.6 + k * 2)}Z`).join("") }] }, pat.tabby("#8e4410")),
     // a great double axe slung over the back, laid stiff: one wide golden blade each side of the shaft, waisted at the
     // socket and flaring to horned corners, a pale ground edge; a bound wooden shaft held by a small
     // leather loop (b8-axe/w6 for the waisted blade, its concave flanks and the drawn out corners)
@@ -3439,7 +3439,7 @@ const recast = {
             { f: "#b87a14", s: "#5a3804", w: 0.3, d: P(["M", -1, -2.4], ["L", 1, -2.4], ["L", 1, 2.4], ["L", -1, 2.4]).replace(T, "Z" + T) }, { f: "#f0b422", s: "#6a4204", w: 0.3, d: P(["M", -0.8, -2.4], ["L", 0, -4.6], ["L", 0.8, -2.4]).replace(T, "Z" + T) }, { s: "#3a2010", w: 1.3, d: P(["M", -0.9, 8.6], ["Q", 0, 9.3, 0.9, 8.6]) }, { s: "#a8683a", w: 0.6, d: P(["M", -0.9, 8.6], ["Q", 0, 9.3, 0.9, 8.6]) }] }; },
     // a miner's hard helmet over the ears, a ridge from front to back and a short brim, a big round lamp at its brow, lit,
     // its cable over the crown to a small battery at the back; a short
-    // braided beard under the chin, clear of the muzzle (b8-minerhelmet/w6 for the large lamp in a dark rim standing off the
+    // beard from the cheeks, two short braids in gold rings under the chin, clear of the muzzle (b8-minerhelmet/w6 for the large lamp in a dark rim standing off the
     // front, the ribbed crown, the brim turned out all round and the cable)
     "guatemalan-espresso": () => ({ name: "Deep Rock Galactose", tags: ["common"], fur: "#868a92", shade: "#646870", stripes: false,
         top: [{ f: "#c8582a", s: "#3e1608", w: 0.4, d: "M1.4 3.4C1.2 -5 11.8 -5 11.6 3.4Z" }, { f: "#9a3e1a", d: "M8.4 -2.4C10.6 -1.2 11.6 1 11.6 3.4H9.4C9.6 1 9.4 -1 8.4 -2.4Z" },
@@ -3447,8 +3447,8 @@ const recast = {
             { f: "#a84620", s: "#3e1608", w: 0.35, d: "M0.6 3.1Q6.5 1.9 12.4 3.1L12.8 4.4Q6.5 3 0.2 4.4Z" },
             { s: "#26262b", w: 0.6, d: "M6.6 -1.6Q8.4 -3.4 10 -1.9Q11.2 -0.8 11.4 0.8" }, { f: "#3a3e46", s: "#141518", w: 0.3, d: "M10.4 0.6H12.6V3.2H10.4Z" }, { s: "#ffcc2a", w: 0.4, d: "M11 1.3H12" },
             { f: "#38fff0b0", d: oval(5.2, -0.2, 3.7, 3.5) }, { f: "#4a4e56", s: "#1a1c20", w: 0.35, d: oval(5.2, -0.2, 2.5, 2.4) }, { f: "#fff2b4", s: "#c8a030", w: 0.3, d: oval(5.2, -0.2, 1.7, 1.6) }, { f: "#ffffff", d: oval(4.7, -0.7, 0.7, 0.6) },
-            { f: "#c8641e", s: "#5e2808", w: 0.35, d: "M1.9 9.6Q3 11.4 5.8 11.5Q8.7 11.4 10.2 9.4Q10.9 11.8 9 13L8 14.1L7 13.3L5.8 14.2L4.6 13.3L3.6 14.1L2.8 13Q1.2 11.8 1.9 9.6Z" },
-            { s: "#f09a50", w: 0.35, d: "M3.4 11.8L4 12.6M8.6 11.7L8 12.5M5.2 12L5.8 12.6L6.4 12" }, { s: "#ffd24a", w: 0.6, d: "M5.1 13.2H6.5" }] }),
+            { f: "#c8641e", s: "#5e2808", w: 0.35, d: "M1.3 7.2C2 7.8 2.3 9 2.9 10.2C3.5 11.1 4.6 11.5 5.8 11.5C7.4 11.5 8.6 11 9.2 10C9.8 9 10.2 7.8 11.3 6.8C12 9.4 11 11.8 9.2 12.8L8.7 14.2H7.4L6.9 13.2H4.7L4.3 14.2H3L2.5 12.8C1 11.4 0.7 9.2 1.3 7.2Z" },
+            { s: "#8e3e0e", w: 0.3, d: "M1.8 9.2Q2.2 10.8 3.2 11.8M10.8 9Q10.3 10.8 9 11.8M5.8 12V12.9" }, { s: "#ffd24a", w: 0.5, d: "M2.9 13.3H4.5M7.2 13.3H8.8" }] }),
     // a one-piece jellybean suit, round over the back and under the belly, one light along the top, its hood closed snug
     // round the face and under the chin; a small crown set between the ears (from the known form: a bean's smooth
     // outline, no face or sign on it)
