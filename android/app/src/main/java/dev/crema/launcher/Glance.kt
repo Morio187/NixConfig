@@ -52,6 +52,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -411,17 +414,22 @@ fun Morning(look: Look, p: Palette, radius: Dp, modifier: Modifier) {
     // Less motion holds the wisps still, as it does the dock garland's sway
     val t = if (Calm.still(LocalContext.current)) null
         else rememberInfiniteTransition(label = "steam").animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "steam")
+    // each height's path is built once and only moved to its place, on whole pixels: on the Pixel every new path is a new mask
+    // in the graphics memory, and six a frame filled it by some 700 a second for as long as something played
+    val density = LocalDensity.current
+    val paths = remember(density) { HashMap<Int, Path>() }
     return Modifier.drawBehind {
-        val foot = size.height / 2 + 9.dp.toPx()
+        val foot = (size.height / 2 + 9.dp.toPx()).roundToInt().toFloat()
         repeat(6) { i ->
-            val h = wisp(t?.value ?: 0f, i).dp.toPx()
-            val x = size.width - (34 - i * 6).dp.toPx()
-            val bend = 2.dp.toPx()
-            drawPath(Path().apply { moveTo(x, foot); cubicTo(x + bend, foot - h * .35f, x - bend, foot - h * .65f, x, foot - h) },
-                tint, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
+            val step = wispStep(wisp(t?.value ?: 0f, i).dp.toPx())
+            val path = paths.getOrPut(step) { Path().apply { val h = step / 3f; val bend = 2.dp.toPx(); moveTo(0f, 0f); cubicTo(bend, -h * .35f, -bend, -h * .65f, 0f, -h) } }
+            translate((size.width - (34 - i * 6).dp.toPx()).roundToInt().toFloat(), foot) { drawPath(path, tint, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round)) }
         }
     }.padding(end = 40.dp)
 }
+
+// a wisp's height in thirds of a pixel: finer than the eye sees it move, and few enough to keep a path of each
+internal fun wispStep(px: Float) = (px * 3).roundToInt()
 
 // a wisp's height in dp at time t (0..1 of the loop): 3 to 18 as the laptop's, the odd ones twice as fast
 internal fun wisp(t: Float, i: Int) = 3 + 7.5f * (1 + sin(2 * PI.toFloat() * (t * (1 + i % 2) + i * .37f)))

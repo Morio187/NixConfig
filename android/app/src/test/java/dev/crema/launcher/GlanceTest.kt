@@ -19,6 +19,14 @@ class GlanceTest {
         }
     }
 
+    // the steam keeps a path of each height: few on the Pixel's screen (density 3.0 to 3.5), however long it rises, and never
+    // more than a sixth of a pixel off
+    @Test fun theSteamsPathsAreFew() {
+        val hs = (0..4000).flatMap { n -> (0 until 6).map { wisp(n / 4000f, it) * 3.5f } }
+        assertTrue("${hs.map { wispStep(it) }.toSet().size} paths", hs.map { wispStep(it) }.toSet().size <= 160)
+        assertTrue(hs.all { kotlin.math.abs(wispStep(it) / 3f - it) <= 0.17f })
+    }
+
     // the steam by the Playing line: six wisps as tall as the laptop's (3 to 18), each its own and each on the move
     @Test fun theSteamRisesAndFalls() {
         val ts = (0..240).map { it / 240f }
