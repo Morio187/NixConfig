@@ -160,7 +160,8 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 ## 10. Phone and laptop together
 - [x] Sync beans, tins, stats, quests, wardrobe, furniture, napkin and orders (built: crema/sync merges club.json, wardrobe.json, prefs.json, badges.json, the loyalty card and counter.json between the phone and the laptop through the sealed server copy; beans, tins and xp as each device's own share, owned skins and stats as map counters (merge.js); `crema/sync/test.mjs`, `SyncStatusTest`)
 - [x] ~~Ring the phone or laptop, battery of the other device~~ through the sync: dropped (the user)
-- [ ] Send text, links and files, shared clipboard on request
+- [x] Send text and links, clipboard on a tap only (through the encrypted state, off until turned on)
+- [ ] Send files: needs a new server deploy, the user decides; KDE Connect sends them already
 - [x] ~~Media control of the laptop~~: out (the user)
 - [x] Clear sync status, last sync, unpair, new device, offline changes kept (built, `SyncStatusTest` (JVM) and `InteractionTest.syncPageSaysWhereItStandsAndUnpairsOnASecondTap`, which passes on the emulator: Home settings → Laptop opens a sync page, also from the drawer's search "sync", "pairing", "Synchronisierung", "koppeln". Paired or not, with the laptop's hostname from the doc; the last sync that reached the server ("Synced 2 min ago") or that the last try failed; "Changes waiting to sync" or "All synced" (the phone keeps a change on its copy and sends it at the next sync: one waiting flag, so no count); unpair on a second tap, this phone only, its copy kept; pair again or a new laptop through the pairing sheet, on a second tap while changes wait, as pairing starts from the laptop's copy)
 

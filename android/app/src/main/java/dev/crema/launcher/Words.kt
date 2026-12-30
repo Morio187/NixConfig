@@ -365,7 +365,7 @@ object Words {
         "There is no text to send" to R.string.w_send_none,
         "Not sent: longer than 4,000 characters" to R.string.w_send_long,
         "Not sent: 10 texts are waiting for the laptop already" to R.string.w_send_full,
-        "Not sent: no laptop is paired" to R.string.w_send_unpaired,
+        "Not sent: the phone hasn't synced with the laptop yet" to R.string.w_send_unpaired,
         "Open link" to R.string.w_send_open,
         "No app opens this link" to R.string.w_send_no_app,
         "Copy" to R.string.w_send_copy,

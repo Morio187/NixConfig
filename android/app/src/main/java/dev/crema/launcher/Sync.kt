@@ -288,10 +288,13 @@ object Sync {
     }
 
     // while home is visible: the server says when the version changes, and the phone pulls then
-    fun listen(ctx: Context, changed: () -> Unit): WebSocket? {
+    // open: it listens now, or can't (offline, no vault yet)
+    fun listen(ctx: Context, open: () -> Unit = {}, changed: () -> Unit): WebSocket? {
         val k = secret(ctx)?.let { keys(it) } ?: return null
         val req = Request.Builder().url(url(ctx, k, "ws").replace("https://", "wss://")).header("Authorization", "Bearer ${k.token}").build()
         return http.newWebSocket(req, object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) = open()
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) = open()
             override fun onMessage(webSocket: WebSocket, text: String) {
                 if (JSONObject(text).optLong("version") != prefs(ctx).getLong("version", 0)) changed()
             }

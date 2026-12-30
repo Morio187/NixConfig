@@ -327,10 +327,11 @@ fun Home(apps: LauncherApps) {
                 try { SendText.take(ctx) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { android.util.Log.w("crema-sync", "text", e) }
                 readClub()
             }
-            wear()
             val changes = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
-            val ws = Sync.listen(ctx) { changes.trySend(Unit) }
-            try { for (c in changes) wear() } finally { ws?.close(1000, null) }
+            val open = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val ws = Sync.listen(ctx, { open.complete(Unit) }) { changes.trySend(Unit) }
+            // listening first: what the laptop writes between a pull and the listening would otherwise wait for the next visit
+            try { kotlinx.coroutines.withTimeoutOrNull(3_000) { open.await() }; wear(); for (c in changes) wear() } finally { ws?.close(1000, null) }
         }
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()

@@ -948,7 +948,7 @@
     <string name="w_send_none">Es gibt keinen Text zum Senden</string>
     <string name="w_send_long">Nicht gesendet: länger als 4.000 Zeichen</string>
     <string name="w_send_full">Nicht gesendet: 10 Texte warten schon auf den Laptop</string>
-    <string name="w_send_unpaired">Nicht gesendet: kein Laptop ist gekoppelt</string>
+    <string name="w_send_unpaired">Nicht gesendet: das Handy hat sich noch nicht mit dem Laptop abgeglichen</string>
     <string name="w_send_open">Link öffnen</string>
     <string name="w_send_no_app">Keine App öffnet diesen Link</string>
     <string name="w_send_copy">Kopieren</string>

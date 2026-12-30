@@ -95,7 +95,9 @@ object SendText {
     fun send(ctx: Context, text: String) {
         val app = ctx.applicationContext
         CoroutineScope(Dispatchers.Main).launch {
-            var why: String? = "Not sent: no laptop is paired"
+            var why: String? = "Not sent: the phone hasn't synced with the laptop yet"
+            // just paired, or shared before home's first pull was through: that pull is made here, a new text needs its state
+            if (on(app) && Sync.doc(app) == null) try { CatJs.open(app)?.let { Sync.pull(app, it) } } catch (e: Exception) { android.util.Log.w("crema-sync", "pull for a text", e) }
             if (on(app) && Sync.doc(app) != null) Sync.change(app) { doc, device ->
                 val got = got(doc, THEY_GOT); val w = waiting(field(doc, OURS), got)
                 why = wrong(w, text)

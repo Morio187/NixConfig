@@ -949,7 +949,7 @@
     <string name="w_send_none">There is no text to send</string>
     <string name="w_send_long">Not sent: longer than 4,000 characters</string>
     <string name="w_send_full">Not sent: 10 texts are waiting for the laptop already</string>
-    <string name="w_send_unpaired">Not sent: no laptop is paired</string>
+    <string name="w_send_unpaired">Not sent: the phone hasn\'t synced with the laptop yet</string>
     <string name="w_send_open">Open link</string>
     <string name="w_send_no_app">No app opens this link</string>
     <string name="w_send_copy">Copy</string>
