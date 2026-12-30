@@ -19,10 +19,15 @@ class WebSuggestTest {
             "me@example.com", "https://example.com", "call 0331 123456")) assertNull(q, WebSuggest.wants(q))
     }
 
+    @Test fun aPastedTextStaysHereUntilItsWordsChange() {
+        for (q in listOf("flat white", "flat white ", " flat white")) assertNull(q, WebSuggest.wants(q, "flat white"))
+        assertEquals("flat whites", WebSuggest.wants("flat whites", "flat white"))
+    }
+
     @Test fun aContactsNameStaysHere() {
         val names = WebSuggest.words("Anna-Lena Müller").toSet()
-        for (t in listOf("anna", "ANN", "müll", "anna birthday", "flowers for lena")) assertTrue(t, WebSuggest.named(t, names))
-        for (t in listOf("espresso", "mul", "an espresso")) assertFalse(t, WebSuggest.named(t, names))
+        for (t in listOf("anna", "ANN", "müll", "mull", "anna birthday", "flowers for lena", "flowers for len")) assertTrue(t, WebSuggest.named(t, names))
+        for (t in listOf("espresso", "milk", "an espresso")) assertFalse(t, WebSuggest.named(t, names))
         assertFalse(WebSuggest.named("anna", emptySet()))
     }
 

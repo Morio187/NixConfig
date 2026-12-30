@@ -1448,12 +1448,11 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
     val events by androidx.compose.runtime.produceState(emptyList<Triple<String, String, android.content.Intent>>(), q) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { Search.events(ctx, q) }.getOrDefault(emptyList()) }
     }
-    // web suggestions (WebSuggest.kt), off until turned on; a pasted text is not asked for until it is edited
-    var pasted by remember { mutableStateOf<String?>(null) }
+    // web suggestions (WebSuggest.kt), off until turned on
     val openSearch = remember(motion.open) { WebSuggest.Open() }
     val web by androidx.compose.runtime.produceState(emptyList<String>(), q, WebSuggest.on(ctx)) {
         value = emptyList()
-        if (q != pasted) value = WebSuggest.of(ctx, q, openSearch)
+        value = WebSuggest.of(ctx, q, openSearch)
     }
     // a pull down outside the list (search field, tabs, paused panel) closes it too, as on the Pixel; the list's own
     // drags are consumed by the list and never reach here
@@ -1498,7 +1497,7 @@ fun Drawer(all: List<LauncherActivityInfo>, apps: LauncherApps, look: Look, p: P
             Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 16.dp).testTag("drawer-recents"),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (paste) Text(Words.of("Paste"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("search-paste").clip(RoundedCornerShape(radius))
-                    .background(p.sunken).clickable { q = HandOff.clip(ctx); pasted = q }.padding(horizontal = 14.dp, vertical = 8.dp))
+                    .background(p.sunken).clickable { q = HandOff.clip(ctx); openSearch.pasted = q }.padding(horizontal = 14.dp, vertical = 8.dp))
                 for (r in recents) Text(r, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp, maxLines = 1, modifier = Modifier.clip(RoundedCornerShape(radius))
                     .background(p.sunken).clickable { q = r; runCatching { searchFocus.requestFocus() } }.padding(horizontal = 14.dp, vertical = 8.dp))
                 if (recents.isNotEmpty()) Text("Clear", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 14.sp, modifier = Modifier.testTag("recents-clear").clip(RoundedCornerShape(radius))

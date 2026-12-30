@@ -22,9 +22,10 @@ object WebSuggest {
     fun switch(ctx: Context, on: Boolean) { switched.value = on; prefs(ctx).edit().putBoolean("webSuggest", on).apply() }
 
     // the text to ask for, or null: from three letters on; a line that starts as a number or sum, an address and what crema answers
-    // or hands on itself are kept here
-    internal fun wants(q: String): String? {
+    // or hands on itself are kept here, and so is a pasted text until its words change
+    internal fun wants(q: String, pasted: String? = null): String? {
         val t = q.trim()
+        if (t == pasted?.trim()) return null
         if (t.count { it.isLetter() } < 3 || t.length > 80 || !t.first().isLetter() || '@' in t || "://" in t || t.count { it.isDigit() } > 4) return null
         if (HandOff.question(t) != null || HandOff.isCommand(t) || Sums.answer(t, say = { it }) != null || Rates.answer(t, null) != null) return null
         return t
@@ -34,21 +35,22 @@ object WebSuggest {
     internal fun parse(json: String, t: String): List<String> = JSONArray(json).getJSONArray(1).let { a -> List(a.length()) { a.getString(it).trim() } }
         .filter { it.isNotEmpty() && !it.equals(t, true) }.distinct().take(3)
 
-    // what one open search keeps, in memory only: its answers, and the words of the contacts' names
-    class Open { val answers = HashMap<String, List<String>>(); internal var names: Set<String>? = null }
-    // a contact's name anywhere in the text ("anna birthday"), or the start of one ("ann"). Without contact access crema can't
-    // know: the switch says so
-    internal fun named(t: String, names: Set<String>): Boolean { val w = words(t); return w.any { it in names } || (w.size == 1 && names.any { it.startsWith(w[0]) }) }
-    internal fun words(s: String) = s.lowercase().split(Regex("[^\\p{L}]+")).filter { it.length > 1 }
+    // what one open search keeps, in memory only, and lets go when it closes: its answers, what the Paste chip put in, and the
+    // words of the contacts' names
+    class Open { var pasted: String? = null; val answers = HashMap<String, List<String>>(); internal var names: Set<String>? = null }
+    // a contact's name anywhere in the text ("anna birthday"), or the start of one at its end ("flowers for ann"). Without contact
+    // access crema can't know: the switch says so
+    internal fun named(t: String, names: Set<String>): Boolean { val w = words(t); return w.any { it in names } || w.lastOrNull()?.let { l -> names.any { it.startsWith(l) } } == true }
+    // without accents, so "mull" is the start of Müller
+    internal fun words(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").split(Regex("[^\\p{L}]+")).filter { it.length > 1 }
     private fun names(ctx: Context): Set<String> = if (!Search.canReadContacts(ctx)) emptySet() else
         ctx.contentResolver.query(android.provider.ContactsContract.Contacts.CONTENT_URI, arrayOf(android.provider.ContactsContract.Contacts.DISPLAY_NAME_PRIMARY), null, null, null)
             ?.use { c -> buildSet { while (c.moveToNext()) addAll(words(c.getString(0).orEmpty())) } }.orEmpty()
 
-    // the suggestions for q. The pause and the request end at once with the caller (the
-    // next letter typed)
+    // the suggestions for q. The pause and the request end at once with the caller (the next letter typed)
     suspend fun of(ctx: Context, q: String, open: Open): List<String> {
         if (!on(ctx)) return emptyList()
-        val t = wants(q) ?: return emptyList()
+        val t = wants(q, open.pasted) ?: return emptyList()
         open.answers[t]?.let { return it }
         delay(PAUSE)
         val names = open.names ?: (withContext(Dispatchers.IO) { runCatching { names(ctx) }.getOrNull() } ?: return emptyList()).also { open.names = it }
