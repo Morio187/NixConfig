@@ -54,10 +54,12 @@ ColumnLayout {
         backable: false
         Txt {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.said || `${Svc.Wardrobe.count} / ${S.list.length} · ${Object.keys(Svc.Wardrobe.shinies).length} shiny`
-            // the buttons beside it never shrink: in a wide world face the count gives way (it elides) so they stay inside
+            text: root.said || `${Svc.Wardrobe.count} / ${S.list.length} · ${Object.keys(Svc.Wardrobe.shinies).length}\u00a0shiny`
+            // the buttons beside it never shrink: in a wide world face the count takes a second line so they stay inside
             width: Math.min(implicitWidth, Math.max(40, root.width - 240 - roastAll.width - clearWishes.width))
-            elide: Text.ElideRight
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            horizontalAlignment: Text.AlignRight
             color: root.said ? Theme.c.ink : Theme.c.inkSoft
             font.features: { "tnum": 1 }
         }

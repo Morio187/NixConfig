@@ -81,7 +81,7 @@ ColumnLayout {
                     text: "With " + extras.join(" · ")
                     color: Theme.c.accent
                     font.pixelSize: Theme.size.small
-                    elide: Text.ElideRight
+                    wrapMode: Text.WordWrap
                 }
                 Row {
                     Layout.topMargin: 6

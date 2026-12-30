@@ -40,14 +40,22 @@ ColumnLayout {
         spacing: Theme.gap
 
         Repeater {
+            id: cards
             model: root.list
+            onItemAdded: (i, item) => { // the two cards of a row share the taller one's height
+                if (i % 2 === 0) return;
+                item.mate = cards.itemAt(i - 1);
+                item.mate.mate = item;
+            }
             Rectangle {
                 id: card
                 required property var modelData
                 readonly property bool got: Svc.Club.told.includes(modelData.id)
                 readonly property int at: C.progress(modelData, Svc.Club.stats)
+                property Item mate: null
+                readonly property real need: Math.max(78, inside.implicitHeight + 20)
                 width: (root.width - Theme.gap) / 2
-                height: 78
+                height: Math.max(need, mate?.need ?? 0)
                 radius: Theme.radius
                 color: card.got ? Theme.c.accentSoft : Theme.c.raised
 
@@ -60,19 +68,24 @@ ColumnLayout {
                     sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
                 }
                 ColumnLayout {
+                    id: inside
                     x: 52
                     y: 10
                     width: parent.width - x - 12
                     spacing: 2
-                    RowLayout {
+                    GridLayout { // the pay moves under a name that leaves it no room
                         Layout.fillWidth: true
+                        columns: Math.ceil(title.implicitWidth) + Math.ceil(pay.implicitWidth) + 5 > inside.width ? 1 : 2
+                        rowSpacing: 2
+                        columnSpacing: 5
                         Txt {
+                            id: title
                             Layout.fillWidth: true
                             text: card.modelData.name
                             font.weight: Font.Medium
-                            elide: Text.ElideRight
                         }
                         Txt {
+                            id: pay
                             text: `${card.modelData.xp} XP · ${card.modelData.beans} ${Theme.moneyMany}`
                             color: Theme.c.inkSoft
                             font.pixelSize: Theme.size.small
@@ -84,7 +97,7 @@ ColumnLayout {
                         text: card.modelData.desc
                         color: Theme.c.inkSoft
                         font.pixelSize: Theme.size.small
-                        elide: Text.ElideRight
+                        wrapMode: Text.WordWrap
                     }
                     RowLayout {
                         Layout.fillWidth: true

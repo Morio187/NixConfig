@@ -189,7 +189,8 @@ ColumnLayout {
                             horizontalAlignment: Text.AlignHCenter
                             text: tile.modelData.name
                             font.pixelSize: Theme.size.small
-                            elide: Text.ElideRight
+                            fontSizeMode: Text.HorizontalFit // a long name in a wide face goes a little smaller
+                            minimumPixelSize: Theme.size.small - 2
                         }
                         ClubButton {
                             anchors.horizontalCenter: parent.horizontalCenter

@@ -14,10 +14,11 @@ Tap {
     property string sub
     property bool current: false
     property bool alert: false // sub in cherry
+    property int subLines: 1 // how many lines sub may take; the row grows with them
     default property alias trailing: end.data
 
     Layout.fillWidth: true
-    implicitHeight: sub !== "" ? 44 : 34
+    implicitHeight: sub !== "" ? 44 + (under.lineCount - 1) * Math.ceil(under.contentHeight / under.lineCount) : 34
 
     RowLayout {
         anchors.fill: parent
@@ -89,7 +90,10 @@ Tap {
                 }
             }
             Txt {
+                id: under
                 Layout.fillWidth: true
+                wrapMode: root.subLines > 1 ? Text.WordWrap : Text.NoWrap
+                maximumLineCount: root.subLines
                 visible: root.sub !== ""
                 text: root.sub
                 color: root.alert ? Theme.c.cherry : Theme.c.inkSoft

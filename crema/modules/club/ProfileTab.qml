@@ -300,6 +300,7 @@ ColumnLayout {
             icon: e.icon
             title: e.name
             sub: `${e.sub} · from the ${Svc.Club.giftThings[modelData].join(", the ")}`
+            subLines: 2
             tint: false // read-only: not dimmed like enabled: false
             acceptedButtons: Qt.NoButton
             cursorShape: Qt.ArrowCursor

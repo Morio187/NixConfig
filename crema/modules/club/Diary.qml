@@ -57,11 +57,16 @@ ColumnLayout {
                         Behavior on height { Anim { duration: Theme.anim.fast } }
                     }
                 }
-                Txt {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: modelData.label
-                    color: last ? Theme.c.ink : Theme.c.inkSoft
-                    font.pixelSize: Theme.size.small
+                Item { // a date wider than its bar runs over beside it: it must not widen the bar and push the row out
+                    Layout.fillWidth: true
+                    implicitHeight: date.implicitHeight
+                    Txt {
+                        id: date
+                        x: last ? Math.min((parent.width - width) / 2, parent.width - width) : (parent.width - width) / 2
+                        text: modelData.label
+                        color: last ? Theme.c.ink : Theme.c.inkSoft
+                        font.pixelSize: Theme.size.small
+                    }
                 }
             }
         }
