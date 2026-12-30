@@ -1,12 +1,12 @@
-// café themes: 71 (one the renown milestone gives), every palette readable (WCAG contrast) by day and by night, extras that exist
+// café themes: 76 (one the renown milestone gives), every palette readable (WCAG contrast) by day and by night, extras that exist
 const fs=require("fs"),a=require("assert");
 const T=new Function(fs.readFileSync(__dirname + "/../../theme/Themes.js","utf8").replace(".pragma library","")+";return {list,byId,cafeLooks,worldOf}")();
 const M=new Function(fs.readFileSync(__dirname + "/../../modules/bar/CatMoves.js","utf8").replace(".pragma library","")+";return {extra}")();
 const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(-6).slice(i-1,i+1),16)/255).map(c=>c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];};
 const cr=(x,y)=>{const [p,q]=[lum(x),lum(y)].sort((m,n)=>n-m);return (p+0.05)/(q+0.05);};
-a.strictEqual(T.list.length,71);
-a.strictEqual(new Set(T.list.map(t=>t.id)).size,71);
-a.strictEqual(new Set(T.list.map(t=>t.name)).size,71);
+a.strictEqual(T.list.length,76);
+a.strictEqual(new Set(T.list.map(t=>t.id)).size,76);
+a.strictEqual(new Set(T.list.map(t=>t.name)).size,76);
 a.ok(new Set(T.list.map(t=>t.price)).size>=15);
 a.ok(T.list.filter(t=>t.icons).length>=20 && T.list.filter(t=>t.motion).length>=15 && T.list.filter(t=>t.idle).length>=30);
 for (const t of T.list) {
@@ -50,14 +50,16 @@ const four={cupsaucer:"inked/inked/straw",dalgona:"pricked/pricked/",refill:"gab
     // the shaped looks (structures): outline, button, slider of their own, judged in greyscale first
     templecrumb:"stepped/stepped/bridge",biggerboat:"waterline/waterline/barrel",marmalade:"suitcase/suitcase/strap",
     pastrybox:"box/box/funicular",checkpoint:"dossier/dossier/shutter",
-    erdgold:"ogee/ogee/bough",underworld:"pillars/pillars/river",vaultbrew:"cog/cog/dial",powersuit:"pauldron/pauldron/tanks",determination:"pixel/pixel/strike"};
+    erdgold:"ogee/ogee/bough",underworld:"pillars/pillars/river",vaultbrew:"cog/cog/dial",powersuit:"pauldron/pauldron/tanks",determination:"pixel/pixel/strike",
+    inkturf:"splat/splat/roller",sumie:"brushed/brushed/stroke",impossible:"block/block/stairs",gardenhonk:"picket/picket/hose",rapture:"fan/fan/gauge"};
 for (const t of T.list) if (!T.cafeLooks[t.id]) a.strictEqual([T.worldOf(t.id).outline,T.worldOf(t.id).button,T.worldOf(t.id).slider].join("/"),four[t.id]??"//",t.id);
 // the shaped looks' switch and pip are theirs alone (SwitchMark.qml, ShapePip.qml; Centre.kt, Pages.kt), with props,
 // words and a sound family of their own; every text and its ground reads at 4.5:1 at least by day and by night: the
 // three inks on the surface, the raised and the sunken, the accent as text on the surface and the raised, and the
 // accent's own ink on it (-v prints each look's lowest pair)
 const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/label",pastrybox:"bell/keys",checkpoint:"stamps/window",
-    erdgold:"bud/leaf",underworld:"coin/seeds",vaultbrew:"vault/cap",powersuit:"door/rooms",determination:"choice/heart"};
+    erdgold:"bud/leaf",underworld:"coin/seeds",vaultbrew:"vault/cap",powersuit:"door/rooms",determination:"choice/heart",
+    inkturf:"ink/splash",sumie:"ring/blossom",impossible:"crank/cube",gardenhonk:"gate/print",rapture:"valve/porthole"};
 for (const t of T.list) {
     const w=T.worldOf(t.id);
     a.strictEqual([w.switch,shaped[t.id]?w.pip:""].join("/"),shaped[t.id]??"/",t.id);

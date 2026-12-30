@@ -8,7 +8,10 @@ import qs.theme
 // the right (on); "bell" a desk bell, its plunger up (off) or pressed down with a ding (on); "stamps" two rubber stamps,
 // the right one down on the paper (off) or the left one (on); "bud" a bud shut between its two sepals (off) or opened (on); "coin" a coin on its
 // ridged edge (off) or its face (on); "vault" a cog door in its frame (off) or rolled aside (on); "door" a blast door's halves
-// shut (off) or drawn apart (on); "choice" a heart in the lower of two places (off) or the upper (on), a bar in the other. It moves only when the state changes.
+// shut (off) or drawn apart (on); "choice" a heart in the lower of two places (off) or the upper (on), a bar in the other. Group three: "ink" a tank with a
+// puddle in it (off) or full and splashing over (on); "ring" one brushed ring left open (off) or closed round a sun (on);
+// "crank" the crank down and the path broken (off) or up and the path whole (on); "gate" a garden gate shut (off) or swung
+// open (on); "valve" a wheel shut over a dry pipe (off) or turned, water through (on). It moves only when the state changes.
 Item {
     id: root
 
@@ -60,6 +63,11 @@ Item {
                     if (k === "bud") return on ? "M11 11Q8 5 11 1Q14 5 11 11ZM11 12Q3 11 1 4Q9 5 11 12ZM11 12Q19 11 21 4Q13 5 11 12Z" : "M11 1.5Q5.5 7 8 12L11 15.5L14 12Q16.5 7 11 1.5ZM11 17.5Q5 17.5 4 11.5Q8 12.5 11 17.5ZM11 17.5Q17 17.5 18 11.5Q14 12.5 11 17.5Z";
                     if (k === "coin") return on ? "M10.5 17Q4 14 7 6Q10 10 10.5 17ZM11.5 17Q18 14 15 6Q12 10 11.5 17Z" : "";
                     if (k === "vault") return on ? "M15.33 6.22l0.16 -1.36l1.62 0l0.16 1.36l1.02 0.42l1.07 -0.85l1.15 1.15l-0.85 1.07l0.42 1.02l1.36 0.15l-0 1.63l-1.36 0.16l-0.42 1.01l0.85 1.07l-1.15 1.15l-1.07 -0.85l-1.02 0.42l-0.16 1.36l-1.62 0l-0.16 -1.36l-1.02 -0.42l-1.07 0.85l-1.15 -1.15l0.85 -1.07l-0.42 -1.01l-1.36 -0.16l0 -1.63l1.36 -0.15l0.42 -1.02l-0.85 -1.07l1.15 -1.15l1.07 0.85z" : "M5.53 6.22l0.16 -1.36l1.62 0l0.16 1.36l1.02 0.42l1.07 -0.85l1.15 1.15l-0.85 1.07l0.42 1.02l1.36 0.15l-0 1.63l-1.36 0.16l-0.42 1.01l0.85 1.07l-1.15 1.15l-1.07 -0.85l-1.02 0.42l-0.16 1.36l-1.62 0l-0.16 -1.36l-1.02 -0.42l-1.07 0.85l-1.15 -1.15l0.85 -1.07l-0.42 -1.01l-1.36 -0.16l0 -1.63l1.36 -0.15l0.42 -1.02l-0.85 -1.07l1.15 -1.15l1.07 0.85z";
+                    if (k === "ink") return on ? "M5 7Q8 5.5 11 7T17 7V19Q17 20 16 20H6Q5 20 5 19ZM4 4.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM10 2.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM17 4.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z" : "M5 17Q8 16 11 17T17 17V19Q17 20 16 20H6Q5 20 5 19Z";
+                    if (k === "ring") return on ? "M11 1.5A9.5 9.5 0 1 1 10.9 1.5ZM11 5.2A6 6 0 1 0 11.1 5.2ZM11 7.4A3.6 3.6 0 1 1 10.9 7.4Z" : "M15 2.5A9.5 9.5 0 1 0 20.5 11L18.6 9.5L17.6 12.4A6.6 6.6 0 1 1 13 4.6L16 5.6Z";
+                    if (k === "crank") return on ? "M1 17H21V21H1ZM9.5 3H12.5V13H9.5ZM11 1H18V5H11Z" : "M1 17H7V21H1ZM15 17H21V21H15ZM9.5 3H12.5V13H9.5ZM4 11H11V15H4Z";
+                    if (k === "gate") return on ? "M1 3H4V21H1ZM18 3H21V21H18ZM4 6L8 9V11L4 8ZM4 14L8 17V19L4 16ZM7 7L9 8.5V21L7 19.5Z" : "M1 3H4V21H1ZM18 3H21V21H18ZM4 8H18V10H4ZM4 15H18V17H4ZM6 6H8.5V19H6ZM9.8 5H12.2V19H9.8ZM13.5 6H16V19H13.5Z";
+                    if (k === "valve") return on ? "M0 16H22V20.5H0ZM10 9H12V16H10Z" : "M10 9H12V16H10Z";
                     if (k === "door") return on ? "M1 4H6L4 18H1ZM18 4H21V18H16Z" : "M1 4H13L9 18H1ZM14.5 4H21V18H10.5Z";
                     if (k === "choice") return on ? "M3.33 1.33H6V2.67H7.33V1.33H10V2.67H11.33V5.33H10V6.67H8.67V8H7.33V9.33H6V8H4.67V6.67H3.33V5.33H2V2.67H3.33ZM2 15.33H11.33V18H2Z" : "M3.33 12.67H6V14H7.33V12.67H10V14H11.33V16.67H10V18H8.67V19.33H7.33V20.67H6V19.33H4.67V18H3.33V16.67H2V14H3.33ZM2 4H11.33V6.67H2Z";
                     return "";
@@ -87,6 +95,8 @@ Item {
                     if (k === "bud") return on ? "M11 21.5V12" : "M11 21.5V17.5";
                     if (k === "coin") return on ? "M11 2A9 9 0 1 1 10.99 2Z" : "M6.5 11A3 9 0 1 0 12.5 11A3 9 0 1 0 6.5 11ZM9.5 2H12.5A3 9 0 0 1 12.5 20H9.5M12.1 6.5H15M12.5 11H15.5M12.1 15.5H15";
                     if (k === "vault") return "M0.8 10A5.7 5.7 0 1 0 12.2 10A5.7 5.7 0 1 0 0.8 10ZM1 19H21";
+                    if (k === "ink") return "M4 4V19.5Q4 21 5.5 21H16.5Q18 21 18 19.5V4";
+                    if (k === "valve") return (on ? "M5.5 3.5L16.5 12.5M16.5 3.5L5.5 12.5" : "M11 1V15M4 8H18M0 16H22M0 20.5H22") + "M4 8A7 7 0 1 0 18 8A7 7 0 1 0 4 8Z";
                     if (k === "door") return "M1 2H21M1 20H21";
                     return "";
                 }

@@ -149,7 +149,12 @@ const shaped = [
     { id: "underworld", name: "Underworld espresso", price: 2000, about: "Marble pillars, a red river and a ferry that waits.", aboutDe: "Marmorsäulen, ein roter Fluss und eine Fähre, die wartet." },
     { id: "vaultbrew", name: "Vault brew", price: 1800, about: "A cog door in the hill, a needle on its scale and a cap for change.", aboutDe: "Eine Zahnradtür im Hügel, eine Nadel auf der Skala und ein Kronkorken als Wechselgeld." },
     { id: "powersuit", name: "Orange power suit", price: 1900, about: "Round shoulders, full tanks and a map of rooms.", aboutDe: "Runde Schultern, volle Tanks und eine Karte voller Räume." },
-    { id: "determination", name: "Determination drip", price: 1700, about: "A white line on black and one small red heart.", aboutDe: "Eine weiße Linie auf Schwarz und ein kleines rotes Herz." }
+    { id: "determination", name: "Determination drip", price: 1700, about: "A white line on black and one small red heart.", aboutDe: "Eine weiße Linie auf Schwarz und ein kleines rotes Herz." },
+    { id: "inkturf", name: "Ink turf", price: 1600, about: "Wet paint over every edge, a roller and a tank to fill.", aboutDe: "Nasse Farbe über jeder Kante, eine Rolle und ein Tank zum Füllen." },
+    { id: "sumie", name: "Sumi-e sunrise", price: 1800, about: "Heavy black brush strokes, a red sun and a branch in blossom.", aboutDe: "Schwere schwarze Pinselstriche, eine rote Sonne und ein Zweig in Blüte." },
+    { id: "impossible", name: "Impossible pour", price: 1900, about: "Stairs that meet where they can't, domes and a crank to turn.", aboutDe: "Treppen, die sich unmöglich treffen, Kuppeln und eine Kurbel." },
+    { id: "gardenhonk", name: "Garden honk", price: 1500, about: "A picket fence, a garden hose and muddy webbed prints.", aboutDe: "Ein Lattenzaun, ein Gartenschlauch und matschige Schwimmfüße." },
+    { id: "rapture", name: "Rapture deco", price: 2000, about: "Brass shells, a glass pipe and lit portholes in deep water.", aboutDe: "Messingmuscheln, ein Glasrohr und helle Bullaugen im tiefen Wasser." }
 ];
 for (const t of shaped)
     list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
@@ -584,7 +589,23 @@ const worlds = {
         outline: "pauldron", button: "pauldron", slider: "tanks", switch: "door", pip: "rooms" },
     // a text box in square steps, bars to stop on, a heart that chooses
     determination: { glyphs: "mercy", round: 0, border: 3, solid: true, display: "Departure Mono", ui: "Departure Mono", trim: "double",
-        outline: "pixel", button: "pixel", slider: "strike", switch: "choice", pip: "heart" }
+        outline: "pixel", button: "pixel", slider: "strike", switch: "choice", pip: "heart" },
+    // group three, five games (plans/themes-g3-design.md)
+    // paint over the edge with two drips, a roller, a tank that fills, a splat
+    inkturf: { round: 0, border: 2, solid: true, display: "Knewave", ui: "Kanit", weight: 500,
+        outline: "splat", button: "splat", slider: "roller", switch: "ink", pip: "splash" },
+    // one heavy stroke along the top and down the left, a stroke up to the value, a ring that closes, a blossom
+    sumie: { round: 0, border: 0, solid: true, display: "Linden Hill", ui: "Goudy Bookletter 1911", track: 1, text: 1.08,
+        outline: "brushed", button: "brushed", slider: "stroke", switch: "ring", pip: "blossom" },
+    // a slab with a lit top and a shaded side, steps to the value, a crank that joins a path, a cube
+    impossible: { round: 0, border: 0, solid: true, display: "Lexend Exa", ui: "Lexend", figures: "ui", track: 1, weight: 500,
+        outline: "block", button: "block", slider: "stairs", switch: "crank", pip: "cube" },
+    // fence tips, a hose and its nozzle, a gate, webbed prints
+    gardenhonk: { round: 0, border: 2, solid: true, display: "Sniglet", ui: "Nunito", weight: 700,
+        outline: "picket", button: "picket", slider: "hose", switch: "gate", pip: "print" },
+    // a shell in each upper corner, a glass pipe, a valve wheel, a porthole
+    rapture: { round: 0, border: 1, solid: true, display: "Jost*", ui: "Spectral", figures: "ui", caps: true, track: 4, weight: 600,
+        outline: "fan", button: "fan", slider: "gauge", switch: "valve", pip: "porthole" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -1245,7 +1266,42 @@ const own = {
                  brass: "#0a0a0a", cherry: "#c01818", sage: "#6a5a00" },
         espresso: { surface: "#000000", raised: "#141414", sunken: "#000000", ink: "#f4f4f4", inkSoft: "#c8c8c8", inkFaint: "#9a9a9a",
                  accent: "#ff5a5a", accentInk: "#200000", accentSoft: "#4a1010", liquid: "#e8282a", foam: "#ffffff",
-                 brass: "#f4f4f4", cherry: "#ff5a5a", sage: "#f2d21e" } }
+                 brass: "#f4f4f4", cherry: "#ff5a5a", sage: "#f2d21e" } },
+    inkturf: {
+        latte: { surface: "#f0f0f4", raised: "#ffffff", sunken: "#dcdce6", ink: "#14141a", inkSoft: "#32323e", inkFaint: "#484856",
+                 accent: "#b80f56", accentInk: "#ffffff", accentSoft: "#ffb4d2", liquid: "#ff3a8a", foam: "#ffffff",
+                 brass: "#3a3ad8", cherry: "#b80f56", sage: "#0a6a34" },
+        espresso: { surface: "#121218", raised: "#20202a", sunken: "#0a0a0e", ink: "#f4f4f8", inkSoft: "#cacad6", inkFaint: "#9c9cae",
+                 accent: "#ff5c9e", accentInk: "#2a0014", accentSoft: "#5a1034", liquid: "#ff3a8a", foam: "#ffffff",
+                 brass: "#7a7aff", cherry: "#ff6a7a", sage: "#3aff6a" } },
+    sumie: {
+        latte: { surface: "#f2ead6", raised: "#fbf5e6", sunken: "#e2d8c0", ink: "#1a1a1a", inkSoft: "#38342e", inkFaint: "#4e483e",
+                 accent: "#a82018", accentInk: "#fff6ea", accentSoft: "#ecbcb8", liquid: "#1a1a1a", foam: "#fffaf0",
+                 brass: "#8a7a5a", cherry: "#b8241a", sage: "#2e5a40" },
+        espresso: { surface: "#141210", raised: "#221f1b", sunken: "#0b0a08", ink: "#f0e8d6", inkSoft: "#ccc2ae", inkFaint: "#a0967f",
+                 accent: "#f0705e", accentInk: "#2a0604", accentSoft: "#5a1a14", liquid: "#e8e0ce", foam: "#fff8ea",
+                 brass: "#a08c64", cherry: "#f0705e", sage: "#8ab89a" } },
+    impossible: {
+        latte: { surface: "#f4e8e0", raised: "#fdf6f0", sunken: "#e6d6cc", ink: "#2e2a50", inkSoft: "#464070", inkFaint: "#565078",
+                 accent: "#5a4a9a", accentInk: "#ffffff", accentSoft: "#f0b49e", liquid: "#8a8ad0", foam: "#fff8f0",
+                 brass: "#d8a860", cherry: "#a83a3a", sage: "#2a6460" },
+        espresso: { surface: "#1c1a34", raised: "#2a2748", sunken: "#121024", ink: "#f2e6e4", inkSoft: "#ccc2d8", inkFaint: "#a298b8",
+                 accent: "#f0a68c", accentInk: "#2c1008", accentSoft: "#6a6ab8", liquid: "#8ac8c8", foam: "#fff4e8",
+                 brass: "#d8b070", cherry: "#ff8a80", sage: "#8ac8c8" } },
+    gardenhonk: {
+        latte: { surface: "#eef2e0", raised: "#fafbf2", sunken: "#dce4c8", ink: "#22301f", inkSoft: "#38482f", inkFaint: "#485a40",
+                 accent: "#9a4408", accentInk: "#fff8ee", accentSoft: "#f6cc9c", liquid: "#4a9ac8", foam: "#fffef6",
+                 brass: "#a8782a", cherry: "#b0321e", sage: "#2e6a2e" },
+        espresso: { surface: "#121a12", raised: "#1f2a1e", sunken: "#0a100a", ink: "#eaf0dc", inkSoft: "#c0ccb0", inkFaint: "#94a288",
+                 accent: "#f59a48", accentInk: "#2a1200", accentSoft: "#54300e", liquid: "#5aaad8", foam: "#fffef0",
+                 brass: "#b88a3a", cherry: "#ff7a5a", sage: "#7aba6a" } },
+    rapture: {
+        latte: { surface: "#dfe8e4", raised: "#f0f5f1", sunken: "#ccd8d3", ink: "#0e2226", inkSoft: "#28403f", inkFaint: "#3c5452",
+                 accent: "#0e5e5a", accentInk: "#f4fff8", accentSoft: "#a8dcd2", liquid: "#1a9a8e", foam: "#f8f4e2",
+                 brass: "#8a6a24", cherry: "#98321f", sage: "#2a5e3a" },
+        espresso: { surface: "#081418", raised: "#13242a", sunken: "#040c0f", ink: "#e8dcc0", inkSoft: "#c4bca4", inkFaint: "#959482",
+                 accent: "#3ad0c0", accentInk: "#02201c", accentSoft: "#124a48", liquid: "#2ac8b8", foam: "#f4ecd0",
+                 brass: "#c8a24a", cherry: "#ff7a62", sage: "#8ac890" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

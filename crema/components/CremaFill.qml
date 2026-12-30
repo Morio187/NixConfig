@@ -18,7 +18,7 @@ Rectangle {
     property real shown: level
     // the shaped looks' own sliders (Theme.world.slider), on a lying track tall enough for a thumb; a standing fill (the
     // mug's coffee) and a thin bar keep the house's liquid
-    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike"].includes(Theme.world.slider) ? Theme.world.slider : ""
+    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge"].includes(Theme.world.slider) ? Theme.world.slider : ""
     readonly property bool open: kind !== "" && kind !== "strap" && kind !== "shutter" // no trough: the ropes, the line, the rail
 
     color: open ? "transparent" : Theme.c.sunken
@@ -59,7 +59,9 @@ Rectangle {
     // "funicular" a rail rising to the right, the ground under it filled to the level, a cable car on it; "shutter"
     // slats over the filled part, a pull at its edge; "bough" a branch in leaf up to the level, bare twigs after it, a tall
     // leaf; "river" waves filled to the level, a ferry boat on them; "dial" a scale of ticks, a needle; "tanks" a row of
-    // square cells, the one being filled framed; "strike" bars growing towards the middle, a double bar
+    // square cells, the one being filled framed; "strike" bars growing towards the middle, a double bar; "roller" a wet track
+    // behind a paint roller; "stroke" one heavy brush stroke, split where it dries, a blank seal; "stairs" steps up to the
+    // level, flat ground after, a domed pillar; "hose" water in a garden hose, a nozzle; "gauge" bubbles in a ringed glass pipe
     Shape {
         id: shaped
         readonly property real w: root.width
@@ -106,6 +108,29 @@ Rectangle {
                         for (let p = 1; p + 3 <= x; p += 5) { const a = shaped.tall(p + 1.5); d += `M${p} ${h / 2 - a}H${p + 3}V${h / 2 + a}H${p}Z`; }
                         return d;
                     }
+                    if (k === "roller") { // the track, its ends ragged
+                        if (x < 4) return "";
+                        const t = 3, b = h - 3, u = (b - t) / 4;
+                        return `M0 ${t + 1}Q1 ${t} 3 ${t}H${x}V${b}H4L0 ${b - u * 0.6}L3 ${b - u}L0.5 ${b - u * 2}L2.5 ${b - u * 3}Z`;
+                    }
+                    if (k === "stroke") { // heavy where it starts, splitting into hairs at the level
+                        if (x < 6) return "";
+                        const m = h / 2, a = Math.min(h / 2 - 2, 8), e = Math.min(14, x * 0.4);
+                        return `M0 ${m - a * 0.4}Q1 ${m - a} ${Math.min(8, x * 0.3)} ${m - a}Q${x * 0.5} ${m - a * 0.75} ${x - e} ${m - a * 0.7}L${x} ${m - a * 0.55}L${x - e * 0.7} ${m - a * 0.25}L${x} ${m + a * 0.05}L${x - e * 0.8} ${m + a * 0.3}L${x - 2} ${m + a * 0.6}Q${x * 0.5} ${m + a * 0.7} ${Math.min(8, x * 0.3)} ${m + a}Q1 ${m + a} 0 ${m + a * 0.4}Z`;
+                    }
+                    if (k === "stairs") { // up to the level, a step at a time
+                        const n = Math.max(1, Math.round(w / 30)), s = w / n;
+                        let d = `M0 ${h}V${h - 3}`, y = 0;
+                        for (let c = 0; c * s < x; c++) { y = h - 3 - (h - 7) * (c + 1) / n; d += `H${c * s}V${y}H${Math.min(x, (c + 1) * s)}`; }
+                        return x > 0 ? d + `V${h}Z` : "";
+                    }
+                    if (k === "hose") return x > 0 ? `M2 ${h / 2 - 2.5}H${x}V${h / 2 + 2.5}H2Z` : "";
+                    if (k === "gauge") { // the water, bubbles left out of it
+                        if (x < 3) return "";
+                        let d = `M3 4H${x}V${h - 4}H3Z`;
+                        for (let p = 9, i = 0; p + 4 < x; p += 11, i++) { const r = 1.2 + i % 3 * 0.6, y = h / 2 + [2, -2.5, 0.5][i % 3]; d += `M${p - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`; }
+                        return d;
+                    }
                     if (k === "funicular") return x > 0 ? `M0 ${h}V${shaped.rail(0)}L${x} ${shaped.rail(x)}V${h}Z` : "";
                     return "";
                 }
@@ -114,7 +139,7 @@ Rectangle {
         ShapePath { // the lines: ropes, the fishing line, the rail, the slats, the strap's holes
             fillColor: root.kind === "strap" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.45) : "transparent"
             strokeColor: root.kind === "strap" ? "transparent" : Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, root.kind === "shutter" ? 0.4 : 0.6)
-            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike"].includes(root.kind) ? 1 : 2
+            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller"].includes(root.kind) ? 1.5 : 2
             PathSvg {
                 path: {
                     const k = root.kind, w = shaped.w, h = shaped.h, x = shaped.x0;
@@ -150,6 +175,19 @@ Rectangle {
                         for (let p = 1 + Math.max(0, Math.floor((x - 4) / 5) + 1) * 5; p + 3 <= w; p += 5) { const a = shaped.tall(p + 1.5); d += `M${p + 1.5} ${h / 2 - a}V${h / 2 + a}`; }
                         return d;
                     }
+                    if (k === "roller") return `M${x} ${h / 2}H${w}`;
+                    if (k === "stroke") return `M${x} ${h / 2}H${w}`;
+                    if (k === "stairs") return `M${x} ${h - 1.5}H${w}`;
+                    if (k === "hose") { // the hose's two walls, a ring every 24 px
+                        let d = `M1 ${h / 2 - 4}H${w - 1}M1 ${h / 2 + 4}H${w - 1}`;
+                        for (let p = 14; p < w - 4; p += 24) d += `M${p} ${h / 2 - 4}V${h / 2 + 4}`;
+                        return d;
+                    }
+                    if (k === "gauge") { // the pipe and its rings
+                        let d = `M1 2.5H${w - 1}V${h - 2.5}H1Z`;
+                        for (const p of [0.25, 0.5, 0.75]) d += `M${w * p} 0.5V${h - 0.5}`;
+                        return d;
+                    }
                     if (k === "shutter") {
                         let d = "";
                         for (let p = 5; p < x; p += 5) d += `M${p} 2V${h - 2}`;
@@ -165,7 +203,7 @@ Rectangle {
             }
         }
         ShapePath { // the thumb
-            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
+            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" ? Theme.c.cherry : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
             strokeColor: Theme.c.ink
             strokeWidth: root.kind === "strap" || root.kind === "tanks" ? 2.5 : root.kind === "dial" || root.kind === "strike" ? 0.5 : 1.5
             joinStyle: ShapePath.MiterJoin
@@ -191,6 +229,13 @@ Rectangle {
                     if (k === "dial") { const c = Math.max(5, Math.min(w - 5, x)); return `M${c - 4.5} 0.5H${c + 4.5}L${c + 1.2} ${h * 0.55}V${h}H${c - 1.2}V${h * 0.55}Z`; }
                     if (k === "tanks") { const p = Math.min(shaped.cells - 1, Math.floor(x / (shaped.cell + 3))) * (shaped.cell + 3); return `M${p + 1.25} 1.25H${p + shaped.cell - 1.25}V${h - 1.25}H${p + 1.25}Z`; }
                     if (k === "strike") { const c = Math.max(5, Math.min(w - 5, x)); return `M${c - 4} 0H${c - 1}V${h}H${c - 4}ZM${c + 1} 0H${c + 4}V${h}H${c + 1}Z`; }
+                    if (k === "roller") { // the roller standing on the track, its handle bent up over it
+                        const c = Math.max(6, Math.min(w - 6, x)); return `M${c - 5} 1.5Q${c - 5} 1 ${c - 4} 1H${c + 4}Q${c + 5} 1 ${c + 5} 1.5V${h - 1.5}Q${c + 5} ${h - 1} ${c + 4} ${h - 1}H${c - 4}Q${c - 5} ${h - 1} ${c - 5} ${h - 1.5}ZM${c - 1.5} 1V${h - 1}`; }
+                    if (k === "stroke") { const c = Math.max(6, Math.min(w - 6, x)), m = h / 2; return `M${c - 5.5} ${m - 5.5}H${c + 5.5}V${m + 5.5}H${c - 5.5}Z`; }
+                    if (k === "stairs") { // a pillar with a dome, standing on its step
+                        const c = Math.max(5, Math.min(w - 5, x)), n = Math.max(1, Math.round(w / 30)), b = x > 0 ? h - 3 - (h - 7) * Math.ceil(c / w * n) / n : h - 3, t = Math.max(1, b - 13); return `M${c - 3.5} ${b + 2}V${t + 5}Q${c - 3.5} ${t} ${c} ${t}Q${c + 3.5} ${t} ${c + 3.5} ${t + 5}V${b + 2}Z`; }
+                    if (k === "hose") { const c = Math.max(9, Math.min(w - 9, x)), m = h / 2; return `M${c - 8} ${m - 5.5}H${c - 1}L${c + 7} ${m - 3}V${m + 3}L${c - 1} ${m + 5.5}H${c - 8}Z`; }
+                    if (k === "gauge") { const c = Math.max(4, Math.min(w - 4, x)); return `M${c - 3} 0.75H${c + 3}V${h - 0.75}H${c - 3}ZM${c - 1} 3V${h - 3}M${c + 1} 3V${h - 3}`; }
                     if (k === "shutter") { const c = Math.max(3, Math.min(w - 3, x)); return `M${c - 2} 0H${c + 2}V${h}H${c - 2}ZM${c - 5} ${h / 2 - 2}H${c + 5}V${h / 2 + 2}H${c - 5}Z`; }
                     return "";
                 }

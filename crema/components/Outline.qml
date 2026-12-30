@@ -18,7 +18,10 @@ import qs.theme
 // "dossier" (a sheet, its top right corner folded down, a staple at the top left), "ogee" (the top swelling to a point
 // like a gothic window, roots in a tall one's lower corners), "pillars" (a capital and a base standing out, fluted shafts
 // between), "cog" (gear teeth along both sides), "pauldron" (round shoulders wider than the body, the foot's corners cut)
-// and "pixel" (the four corners cut in two square steps). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
+// and "pixel" (the four corners cut in two square steps). Group three: "splat" (a wet edge of paint, two drips running off its
+// foot), "brushed" (one ink stroke along the top and down the left, heavy where it starts, dry where it ends; no line on the
+// other sides), "block" (a slab seen from above: a light top face, a dark right one, no line), "picket" (pointed fence tips
+// along the top) and "fan" (the upper corners scalloped like a shell, upright lines down both sides). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
 // outline runs again 3 px inside, in a thinner line (trim "double"). A button's face draws its own kind (QuickToggle).
 Shape {
     id: root
@@ -33,13 +36,13 @@ Shape {
     // a small toggle's face: the silhouette only (the dossier keeps its folded corner); the detail is the panels'
     property bool plain: false
     readonly property bool drawn: ["tag", "shield", "inked", "pricked", "gable", "skew", "hull", "crt", "taped", "notched",
-        "stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel"].includes(kind)
+        "stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan"].includes(kind)
     property real tallFrom: 60
     readonly property bool tall: height >= tallFrom
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
     readonly property real cut: kind === "tag" ? (tall ? 16 : Math.round(height * 0.3)) : kind === "shield" ? (tall ? 0 : Math.round(height * 0.32))
         : kind === "skew" ? (tall ? 14 : Math.round(height * 0.3)) : 0
-    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : 0 // the gable's rise above its eaves, the ogee's point
+    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : 0 // the gable's rise above its eaves, the ogee's point
     readonly property real foot: kind === "shield" && tall ? 18 : 0 // below the panel
     // the hull's chamfer, the screen's corner and bow, the notch's radius, the tape's band (from the corner, along it)
     readonly property real chamfer: tall ? 10 : Math.min(8, Math.round(height * 0.22))
@@ -67,6 +70,31 @@ Shape {
 
     visible: drawn
     preferredRendererType: Shape.CurveRenderer
+
+    readonly property real slab: tall ? 9 : 5 // the block's top and right faces
+    // a closed line through points, soft at each of them (the paint's edge)
+    function soft(p: var): string {
+        const m = (a, b) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`;
+        return `M${m(p[p.length - 1], p[0])}` + p.map((q, i) => `Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${m(q, p[(i + 1) % p.length])}`).join("") + "Z";
+    }
+    // paint: how far in the edge stands at each step round the panel, never the same on two sides; the drips hang below the foot
+    function paint(w: real, h: real, i: real): string {
+        const depth = tall ? [0, 6, 2, 7, 1, 5, 3] : [0, 3, 1, 3.5, 0.5], step = tall ? 30 : 15, p = [];
+        const at = n => i + depth[n % depth.length];
+        let n = 0;
+        const nx = Math.max(3, Math.round(w / step)), ny = Math.max(2, Math.round(h / step));
+        for (let k = 0; k < nx; k++) p.push([i + (w - 2 * i) * (k + 0.5) / nx, at(n++)]);
+        for (let k = 0; k < ny; k++) p.push([w - at(n++), i + (h - 2 * i) * (k + 0.5) / ny]);
+        const drip = (x, r, l) => p.push([x + r * 1.9, h - i - 1], [x + r, h - i + 1], [x + r, h - i + l], [x - r, h - i + l], [x - r, h - i + 1], [x - r * 1.9, h - i - 1]);
+        const drips = tall ? [[w * 0.8, 4.5, 13], [w * 0.7, 3, 7]] : [[w * 0.76, 3, 5]];
+        for (let k = nx - 1; k >= 0; k--) {
+            const x = i + (w - 2 * i) * (k + 0.5) / nx;
+            if (drips.length && x < drips[0][0]) drip(...drips.shift());
+            p.push([x, h - at(n++)]);
+        }
+        for (let k = ny - 1; k >= 0; k--) p.push([at(n++), i + (h - 2 * i) * (k + 0.5) / ny]);
+        return soft(p);
+    }
 
     // the outline inset by i (half the stroke, or the double's distance)
     function d(w: real, h: real, i: real): string {
@@ -139,6 +167,27 @@ Shape {
             const a = (tall ? 4 : 3) + i, b = (tall ? 8 : 6) + i;
             return `M${b} ${i}H${w - b}V${a}H${w - a}V${b}H${w - i}V${h - b}H${w - a}V${h - a}H${w - b}V${h - i}H${b}V${h - a}H${a}V${h - b}H${i}V${b}H${a}V${a}H${b}Z`;
         }
+        if (kind === "splat")
+            return paint(w, h, i);
+        if (kind === "brushed")
+            return `M0 0H${w}V${h}H0Z`;
+        if (kind === "block") // the face the content stands on; the other two are the marks
+            return `M0 ${slab}H${w - slab}V${h}H0Z`;
+        if (kind === "picket") {
+            const n = Math.max(3, Math.round(w / (tall ? 26 : 15))), p = (w - 2 * i) / n, g = tall ? 2.5 : 1.5, y = rise + i;
+            let d = `M${i} ${h - i}V${y}`;
+            for (let k = 0; k < n; k++) { // each tip a point, a gap between it and the next
+                const a = i + k * p + (k ? g : 0), b = i + (k + 1) * p - (k < n - 1 ? g : 0), m = (a + b) / 2;
+                d += `${k ? `H${a}` : ""}V${y - rise * 0.45}L${m} ${i}L${b} ${y - rise * 0.45}V${y}`;
+            }
+            return d + `V${h - i}Z`;
+        }
+        if (kind === "fan") { // each upper corner three scallops on a quarter circle round (R, R)
+            const R = tall ? 18 : Math.min(13, h * 0.32), q = R - i, at = a => [R - q * Math.cos(a), R - q * Math.sin(a)], t = Math.PI / 6;
+            const [ax, ay] = at(t), [bx, by] = at(2 * t), r = q * 0.3;
+            return `M${i} ${h - i}V${R}A${r} ${r} 0 0 1 ${ax} ${ay}A${r} ${r} 0 0 1 ${bx} ${by}A${r} ${r} 0 0 1 ${R} ${i}H${w - R}`
+                + `A${r} ${r} 0 0 1 ${w - bx} ${by}A${r} ${r} 0 0 1 ${w - ax} ${ay}A${r} ${r} 0 0 1 ${w - i} ${R}V${h - i}Z`;
+        }
         if (kind === "suitcase") {
             const q = Math.max(0, Math.min(radius, h / 2, w / 2) - i);
             return `M${i + q} ${i}H${w - i - q}A${q} ${q} 0 0 1 ${w - i} ${i + q}V${h - i - q}A${q} ${q} 0 0 1 ${w - i - q} ${h - i}`
@@ -174,10 +223,32 @@ Shape {
     }
     ShapePath {
         fillColor: root.fill
-        strokeColor: root.ink
+        strokeColor: root.kind === "brushed" || root.kind === "block" ? "transparent" : root.ink
         strokeWidth: root.edge
         joinStyle: ShapePath.MiterJoin
         PathSvg { path: root.drawn && root.width > 0 ? root.d(root.width, root.height, root.edge / 2) : "" }
+    }
+    // group three's second colour: the brush stroke, the block's top face, the shell's ribs are lines (below)
+    ShapePath {
+        readonly property string k: root.drawn && root.width > 0 ? root.kind : ""
+        fillColor: k === "brushed" ? Theme.c.ink : k === "block" ? Theme.c.accentSoft : "transparent"
+        strokeColor: "transparent"
+        PathSvg {
+            path: {
+                const w = root.width, h = root.height, t = root.tall, s = root.slab;
+                if (root.kind === "block" && w > 0) return `M0 ${s}L${s} 0H${w}L${w - s} ${s}Z`;
+                if (root.kind !== "brushed" || w <= 0) return "";
+                const a = t ? 10 : 5, b = a * 0.75, e = w * (t ? 0.94 : 0.9), f = h * (t ? 0.86 : 0.8), o = t ? 3 : 1.5; // the two arms' weight, their ends, the overshoot
+                return `M${-o} ${a * 0.4}Q${-o} ${-o} ${a} ${-o}C${w * 0.3} ${-o - 0.6} ${w * 0.6} ${0.4} ${e} ${-0.4}L${e - a * 2.2} ${a * 0.16}H${e + a}L${e - a * 1.4} ${a * 0.42}L${e - a * 0.4} ${a * 0.6}`
+                    + `C${w * 0.6} ${a * 0.62} ${w * 0.3} ${a * 0.8} ${b + 2} ${a - o * 0.4}Q${b - 0.4} ${a} ${b - 0.6} ${a + 3}C${b - 0.2} ${h * 0.35} ${b * 0.7} ${h * 0.6} ${b * 0.6} ${f - a}`
+                    + `L${b * 0.35} ${f + a * 0.8}L${b * 0.2} ${f - a * 0.6}L${-0.4} ${f + a * 0.2}C${-o * 0.8} ${h * 0.6} ${-o * 0.4} ${h * 0.3} ${-o} ${a * 0.4}Z`;
+            }
+        }
+    }
+    ShapePath { // the block's right face, in its own shade
+        fillColor: root.kind === "block" ? Theme.c.accent : "transparent"
+        strokeColor: "transparent"
+        PathSvg { path: root.kind === "block" && root.width > 0 ? `M${root.width - root.slab} ${root.slab}L${root.width} 0V${root.height - root.slab}L${root.width - root.slab} ${root.height}Z` : "" }
     }
     // the double rule (a notched frame's only on a tall panel: a short piece's text would sit on it), or the needle's dashed line
     ShapePath {
@@ -228,7 +299,7 @@ Shape {
         id: marks
         readonly property string k: root.drawn && root.width > 0 && (!root.plain || root.kind === "dossier") ? root.kind : ""
         fillColor: k === "dossier" ? Theme.c.sunken : k === "waterline" ? root.faint : k === "suitcase" ? root.strap : "transparent"
-        strokeColor: k === "box" ? root.strap : k === "pillars" ? root.faint : ["dossier", "waterline", "ogee", "pauldron"].includes(k) ? root.mid : "transparent"
+        strokeColor: k === "box" ? root.strap : k === "pillars" ? root.faint : k === "fan" || k === "picket" ? root.line : ["dossier", "waterline", "ogee", "pauldron"].includes(k) ? root.mid : "transparent"
         strokeWidth: k === "box" ? 1.5 : k === "waterline" ? 1.5 : root.edge
         joinStyle: ShapePath.MiterJoin
         PathSvg {
@@ -257,6 +328,13 @@ Shape {
                         + `M${w - e} ${h - 30}Q${w - e - 3} ${h - 6} ${w - e - 30} ${h - e}M${w - e} ${h - 18}Q${w - e - 3} ${h - 5} ${w - e - 18} ${h - e}`;
                 if (k === "pillars" && root.tall) // a flute down each shaft, clear of the content
                     return [8.5, w - 8.5].map(x => `M${x} 14V${h - 14}`).join("");
+                if (k === "fan") { // the ribs from the shell's hinge, and two more upright lines inside each side
+                    const R = root.tall ? 18 : Math.min(13, h * 0.32), t = Math.PI / 6, rib = a => { const x = R - (R - 3) * Math.cos(a), y = R - (R - 3) * Math.sin(a); return `M${R} ${R}L${x} ${y}M${w - R} ${R}L${w - x} ${y}`; };
+                    return rib(t) + rib(2 * t) + (root.tall ? `M4 ${R}V${h}M7 ${R}V${h}M${w - 4} ${R}V${h}M${w - 7} ${R}V${h}` + rib(0) + rib(3 * t) : "");
+                }
+                if (k === "picket" && root.tall) // grass at the foot of both ends
+                    return `M4 ${h - 1}Q3 ${h - 10} 1 ${h - 14}M7 ${h - 1}Q7 ${h - 12} 9 ${h - 17}M11 ${h - 1}Q12 ${h - 7} 16 ${h - 10}`
+                        + `M${w - 4} ${h - 1}Q${w - 3} ${h - 10} ${w - 1} ${h - 14}M${w - 7} ${h - 1}Q${w - 7} ${h - 12} ${w - 9} ${h - 17}M${w - 11} ${h - 1}Q${w - 12} ${h - 7} ${w - 16} ${h - 10}`;
                 if (k === "pauldron" && root.tall) // the seam under each shoulder
                     return `M7 34H26L30 30M${w - 7} 34H${w - 26}L${w - 30} 30`;
                 if (k === "dossier") // the folded corner, its tip down and left
