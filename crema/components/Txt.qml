@@ -6,7 +6,10 @@ Text {
     property bool display: false
     // a look whose display face is for titles only (figures: "all") shows every number in its ui face, and one whose
     // display face is hard to read small (displayFrom) its smaller titles too
-    readonly property bool titled: display && !(Theme.world.figures === "all" && /\d/.test(text)) && font.pixelSize >= (Theme.world.displayFrom ?? 0)
+    readonly property bool titled: display && !(Theme.world.figures === "all" && /\d/.test(text)) && px >= (Theme.world.displayFrom ?? 0)
+    property real px: 0 // its size, copied: a binding on font.pixelSize would hang on the whole font, which titled itself changes (a loop)
+    onFontChanged: f => px = f.pixelSize
+    Component.onCompleted: px = font.pixelSize
 
     color: Theme.c.ink
     font.family: titled ? Theme.display : Theme.ui
