@@ -24,6 +24,8 @@ services/Notifs.qml: Order tickets
 services/Phone.qml: Phone at the counter
 services/Players.qml: Specials board (music)
 services/Prefs.qml: Back office
+services/Send.js: Text to the phone
+services/Send.qml: Text to the phone
 services/ScreenTime.js: Screen time
 services/ScreenTime.qml: Screen time
 services/Shift.qml: Closing time
