@@ -607,7 +607,7 @@ families = {
         "lock": mix(glide(440, 220, 0.6, ((1, 1),), attack=0.05, release=0.25), [0.3 * x for x in shape(noise(0.5, 0.3), lambda t, d: (t / d) * (1 - t / d))]),
         "dismiss": shape(noise(0.09, 0.15), lambda t, d: 0.6 * (1 - t / d)),
         "bell": mix(glide(220, 392, 0.8, ((1, 1),), attack=0.2, release=0.1), glide(392, 220, 0.9, ((1, 1),), attack=0.05, release=0.3, start=0.75)),
-        "quest": mix(shape(noise(0.24, 0.2), lambda t, d: 0.4 * (1 - t / d)), *(tone(f, 0.5, ((1, 1),), decay=4, attack=0.03, start=0.16 + i * 0.16) for i, f in enumerate((294, 349, 440, 523)))),
+        "quest": mix(shape(noise(0.24, 0.2), lambda t, d: 0.9 * (1 - t / d)), *(tone(f, 0.5, ((1, 1),), decay=4, attack=0.03, start=0.16 + i * 0.16) for i, f in enumerate((294, 349, 440, 523)))),
         "click": mix(tone(1200, 0.01, square, decay=240, attack=0.001), shape(noise(0.02, 0.3), lambda t, d: 0.3 * (1 - t / d))),
         "whoosh": shape(noise(0.8, 0.97), lambda t, d: math.sin(math.pi * t / d) ** 2),
     },
