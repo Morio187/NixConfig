@@ -95,5 +95,10 @@
  "crystalmenu": {"seed":"3A8187","style":"EXPRESSIVE","error":0.09},
  "huntcamp": {"seed":"A26A3E","style":"VIBRANT","error":0.046},
  "crowbar": {"seed":"A46941","style":"RAINBOW","error":0.047},
- "hungryship": {"seed":"524410","style":"VIBRANT","error":0.034}
+ "hungryship": {"seed":"524410","style":"VIBRANT","error":0.034},
+ "dojo": {"seed":"C23A28","style":"RAINBOW","error":0.054},
+ "ashfog": {"seed":"E88A68","style":"RAINBOW","error":0.064},
+ "mineshaft": {"seed":"D0940C","style":"VIBRANT","error":0.032},
+ "noirsepia": {"seed":"5C4218","style":"TONAL_SPOT","error":0.044},
+ "whiphall": {"seed":"A56A00","style":"TONAL_SPOT","error":0.053}
 }

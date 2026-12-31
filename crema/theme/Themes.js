@@ -174,7 +174,12 @@ const shaped = [
     { id: "crystalmenu", name: "Crystal menu", price: 1900, about: "Windows with a double line and cut corners, a glove that points and a potion.", aboutDe: "Fenster mit doppelter Linie und geschliffenen Ecken, ein zeigender Handschuh und ein Trank." },
     { id: "huntcamp", name: "Hunt camp", price: 1700, about: "Hide laced into a wooden frame, a tent with a lamp and meat on the spit.", aboutDe: "Leder, in einen Holzrahmen geschnürt, ein Zelt mit Lampe und Fleisch am Spieß." },
     { id: "crowbar", name: "Crowbar", price: 1700, about: "Steel plates, one corner bent up, orange marks and a breaker that sparks.", aboutDe: "Stahlplatten, eine Ecke aufgebogen, orange Marken und ein Schalter, der Funken schlägt." },
-    { id: "hungryship", name: "Hungry ship", price: 1800, about: "Boards that lean, small wet footprints and one yellow raincoat.", aboutDe: "Schiefe Bretter, kleine nasse Fußspuren und ein gelber Regenmantel." }
+    { id: "hungryship", name: "Hungry ship", price: 1800, about: "Boards that lean, small wet footprints and one yellow raincoat.", aboutDe: "Schiefe Bretter, kleine nasse Fußspuren und ein gelber Regenmantel." },
+    { id: "dojo", name: "Street dojo", price: 1800, about: "A mat with cloth ends, a knotted headband and hits that add up.", aboutDe: "Eine Matte mit Stoffkanten, ein geknotetes Stirnband und Treffer, die sich summieren." },
+    { id: "ashfog", name: "Ash fog", price: 1700, about: "Grey walls where the paint peels, and a pocket radio that crackles.", aboutDe: "Graue Wände, von denen die Farbe blättert, und ein Taschenradio, das knistert." },
+    { id: "mineshaft", name: "Mine shaft", price: 1700, about: "Round posts under a beam, a knotted rope, a torch and gold in the cart.", aboutDe: "Runde Stempel unter einem Balken, ein Seil mit Knoten, eine Fackel und Gold im Wagen." },
+    { id: "noirsepia", name: "Paint on the wall", price: 1900, about: "Thick oil paint with one ridge of light, a palette knife and a loud necktie.", aboutDe: "Dicke Ölfarbe mit einem Lichtgrat, ein Malmesser und eine laute Krawatte." },
+    { id: "whiphall", name: "Whip and candle", price: 1900, about: "Stone corners that rise to a point, a chandelier and a coiled whip.", aboutDe: "Steinerne Ecken, die spitz aufsteigen, ein Kronleuchter und eine gerollte Peitsche." }
 ];
 for (const t of shaped)
     list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
@@ -690,7 +695,23 @@ const worlds = {
         outline: "hatchway", button: "hatchway", slider: "conduit", switch: "breaker", pip: "prybar" },
     // leaning boards, wet steps, a small door, a raincoat
     hungryship: { glyphs: "galleydark", round: 0, border: 1, solid: true, display: "Linden Hill", ui: "Literata", weight: 600,
-        outline: "crooked", button: "crooked", slider: "footprints", switch: "ajar", pip: "raincoat" }
+        outline: "crooked", button: "crooked", slider: "footprints", switch: "ajar", pip: "raincoat" },
+    // group eight, five games (plans/themes-g8-batch13.md)
+    // a mat with cloth ends, rising hits, a headband, its knot
+    dojo: { glyphs: "sparring", round: 0, border: 1, solid: true, display: "Kanit", ui: "Barlow Semi Condensed", weight: 700,
+        outline: "mat", button: "mat", slider: "combo", switch: "headband", pip: "knot" },
+    // a painted wall that peels, a radio's noise, a pocket radio
+    ashfog: { glyphs: "foghush", round: 0, border: 1, solid: true, display: "TT2020Base", ui: "IBM Plex Sans Condensed", weight: 400,
+        outline: "peeling", button: "peeling", slider: "static", switch: "radio", pip: "handset" },
+    // two posts and a beam, a rope with knots, a torch, a pickaxe
+    mineshaft: { glyphs: "minegear", round: 0, border: 1, solid: true, display: "Shantell Sans", ui: "Nunito", weight: 700,
+        outline: "timbered", button: "timbered", slider: "pitline", switch: "torch", pip: "pickaxe" },
+    // thick paint with one ridge of light, a knife's stroke, a necktie
+    noirsepia: { glyphs: "paintwall", round: 0, border: 0, solid: true, display: "Cormorant Unicase", ui: "Spectral", weight: 700,
+        outline: "impasto", button: "impasto", slider: "smear", switch: "necktie", pip: "cravat" },
+    // stone brackets in the upper corners, a whip in waves, a chandelier, a coiled whip
+    whiphall: { glyphs: "castlehall", round: 0, border: 1, solid: true, display: "Junicode", ui: "EB Garamond", weight: 700,
+        outline: "tracery", button: "tracery", slider: "coils", switch: "chandelier", pip: "lash" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -786,7 +807,12 @@ const props = {
     crystalmenu: { emblem: "prop_crystalspire", tool: "prop_partyblade", battery: "prop_etherflask", money: ["cut coin", "cut coins", "prop_facetcoin"], counter: "prop_restcrystal", tray: "prop_gemchest", rail: "card" },
     huntcamp: { emblem: "prop_roastspit", tool: "prop_fieldknife", battery: "prop_waterskin", money: ["fang", "fangs", "prop_fangcord"], counter: "prop_huntboard", tray: "prop_supplybox", rail: "tag" },
     crowbar: { emblem: "prop_prybar", tool: "prop_wheelvalve", battery: "prop_wallcharger", money: ["day pass", "day passes", "prop_clippass"], counter: "prop_snackmachine", tray: "prop_slatcrate", rail: "panel" },
-    hungryship: { emblem: "prop_yellowcoat", tool: "prop_flintlighter", battery: "prop_giantpot", money: ["old key", "old keys", "prop_cabinkey"], counter: "prop_highchair", tray: "prop_ropedcase", rail: "plank" }
+    hungryship: { emblem: "prop_yellowcoat", tool: "prop_flintlighter", battery: "prop_giantpot", money: ["old key", "old keys", "prop_cabinkey"], counter: "prop_highchair", tray: "prop_ropedcase", rail: "plank" },
+    dojo: { emblem: "prop_armpost", tool: "prop_sparglove", battery: "prop_dipperpail", money: ["square coin", "square coins", "prop_squarecoin"], counter: "prop_heavybag", tray: "prop_foldedgi", rail: "panel" },
+    ashfog: { emblem: "prop_roadpost", tool: "prop_pocketlamp", battery: "prop_carbattery", money: ["room tag", "room tags", "prop_roomtag"], counter: "prop_payphone", tray: "prop_firstaid", rail: "tag" },
+    mineshaft: { emblem: "prop_orecart", tool: "prop_rockpick", battery: "prop_pitlamp", money: ["rough gem", "rough gems", "prop_rawgem"], counter: "prop_windlass", tray: "prop_lootsack", rail: "plank" },
+    noirsepia: { emblem: "prop_easel", tool: "prop_paletteknife", battery: "prop_brushjar", money: ["tram ticket", "tram tickets", "prop_tramticket"], counter: "prop_tapedeck", tray: "prop_clipledger", rail: "card" },
+    whiphall: { emblem: "prop_sconce", tool: "prop_coiledwhip", battery: "prop_silverewer", money: ["crown piece", "crown pieces", "prop_crownpiece"], counter: "prop_longclock", tray: "prop_ironcoffer", rail: "arch" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -885,7 +911,12 @@ const words = {
     crystalmenu: vocab("The party", "Is resting", "Your turn", "is up", "Dawn over the inn", "Moonrise from", "Leave the party", "Stay on watch", "diamond", ["close the menu", "sleep at the inn", "part ways", "try once more", "other world", "end the quest"]),
     huntcamp: vocab("The camp", "Is asleep", "Fresh tracks", "ahead", "Sunup over camp", "Embers from", "Break camp", "Feed the fire", "local_fire_department", ["tie the flap", "doze by the fire", "head home", "set out again", "other hunter", "put out the fire"]),
     crowbar: vocab("The hatch", "Is sealed", "The door", "gives way", "Work lights from", "Night shift from", "Leave the lab", "Keep the lights on", "bolt", ["seal the hatch", "take a break", "clock out", "flip the breaker", "other sector", "cut the power"]),
-    hungryship: vocab("The door", "Creaks shut", "Tiptoe", "back in", "Grey light from", "Dark below from", "Sneak off", "Keep the flame", "visibility", ["hide in a case", "curl up small", "sneak away", "wake up again", "other cabin", "snuff the flame"])
+    hungryship: vocab("The door", "Creaks shut", "Tiptoe", "back in", "Grey light from", "Dark below from", "Sneak off", "Keep the flame", "visibility", ["hide in a case", "curl up small", "sneak away", "wake up again", "other cabin", "snuff the flame"]),
+    dojo: vocab("The dojo", "Is closed", "The mat", "is free", "Morning drill from", "Evening bout from", "Bow and leave", "Keep your guard", "bolt", ["loosen the wraps", "rest on the mat", "bow out", "one more round", "other fighter", "close the dojo"]),
+    ashfog: vocab("The town", "Is silent", "Footsteps", "come closer", "Pale light from", "Fog rolls in from", "Leave the town", "Keep the radio on", "visibility", ["switch off the light", "sit on a bench", "walk out of town", "follow the road", "other visitor", "pull the shutters"]),
+    mineshaft: vocab("The mine", "Is closed", "The cart", "is rolling", "Daylight down to", "Torches lit from", "Climb out", "Keep the torch lit", "local_fire_department", ["drop the pickaxe", "nap by the cart", "climb out", "go back down", "other digger", "seal the shaft"]),
+    noirsepia: vocab("The case", "Is on hold", "A new thought", "turns up", "Grey dawn from", "Street lamps from", "Close the notebook", "Stay sharp", "visibility", ["lock the hotel room", "doze in the chair", "walk to the pier", "start over", "other detective", "end the shift"]),
+    whiphall: vocab("The castle", "Is asleep", "The hall", "is lit", "Cock crow from", "Candles lit from", "Leave the hall", "Keep the candles", "local_fire_department", ["bolt the gate", "sleep in the tower", "ride off", "storm the gate", "other heir", "snuff the candles"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -912,6 +943,8 @@ const soundFamilies = {
     arcade: ["invaders"], creepers: ["overgrown"], parlour: ["puzzlehat"], windbell: ["pampas"], squeezebox: ["tavernsea"],
     // group seven: a lute and a far bell; a cursor and a glass harp; a skin drum and a horn; a steel plate and a relay; creaking boards and a music box
     claylute: ["leapoffaith"], menuglass: ["crystalmenu"], huntdrum: ["huntcamp"], sparkgap: ["crowbar"], creakdeck: ["hungryship"],
+    // group eight: a wood clapper and a drum; a radio between stations; a pick on rock and its echo; a piano in the next room; an organ and a small bell
+    matwood: ["dojo"], fogradio: ["ashfog"], shaftpick: ["mineshaft"], oilkeys: ["noirsepia"], hallorgan: ["whiphall"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
@@ -942,7 +975,8 @@ const away = {
     lineon: "OUT FOR ONIONS", rollroast: "ROLLED OFF", summit: "ABOVE THE CLOUDS", lookout: "OUT ON THE TRAIL", gaslamp: "OUT IN THE FOG",
     crewshift: "OUT ON A TASK", deepbase: "DOWN IN THE KELP", frontiertown: "OUT ON THE RANGE", box: "NOBODY IN HERE", sunsetcity: "OUT FOR A DRIVE",
     invaders: "BEHIND THE SHELTER", overgrown: "OUT PAST THE WALL", puzzlehat: "OUT FOR A CLUE", pampas: "OUT IN THE GRASS", tavernsea: "OUT ON THE WAVES",
-    leapoffaith: "OUT ON THE ROOFS", crystalmenu: "OUT ON A QUEST", huntcamp: "OUT ON THE TRAIL", crowbar: "OUT IN THE VENTS", hungryship: "HIDING UNDER A BUNK"
+    leapoffaith: "OUT ON THE ROOFS", crystalmenu: "OUT ON A QUEST", huntcamp: "OUT ON THE TRAIL", crowbar: "OUT IN THE VENTS", hungryship: "HIDING UNDER A BUNK",
+    dojo: "OUT TRAINING", ashfog: "LOST IN THE FOG", mineshaft: "DOWN THE SHAFT", noirsepia: "OUT ON A CASE", whiphall: "UP IN THE TOWER"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {
@@ -1532,7 +1566,22 @@ const own = {
         espresso: { surface: "#121412", raised: "#1e221e", sunken: "#080a08", ink: "#ece8e0", inkSoft: "#c2c4ba", inkFaint: "#979d93", accent: "#f08a38", accentInk: "#2a1000", accentSoft: "#5e3012", liquid: "#e8782a", foam: "#e8e4dc", brass: "#86968a", cherry: "#ff7a64", sage: "#9ac898" } },
     hungryship: {
         latte: { surface: "#dccfbc", raised: "#ebe1d0", sunken: "#c0b19a", ink: "#1e1712", inkSoft: "#3f332a", inkFaint: "#4e4035", accent: "#6c5000", accentInk: "#ffffff", accentSoft: "#ecd070", liquid: "#d8ac10", foam: "#fff8e0", brass: "#6a4a3a", cherry: "#8a2a1c", sage: "#35523f" },
-        espresso: { surface: "#15110e", raised: "#251e19", sunken: "#0a0807", ink: "#ece0cc", inkSoft: "#c8b8a2", inkFaint: "#a09080", accent: "#e8c82a", accentInk: "#2a2000", accentSoft: "#524410", liquid: "#e8c82a", foam: "#fff2c0", brass: "#94705a", cherry: "#ff8a70", sage: "#a0c0a4" } }
+        espresso: { surface: "#15110e", raised: "#251e19", sunken: "#0a0807", ink: "#ece0cc", inkSoft: "#c8b8a2", inkFaint: "#a09080", accent: "#e8c82a", accentInk: "#2a2000", accentSoft: "#524410", liquid: "#e8c82a", foam: "#fff2c0", brass: "#94705a", cherry: "#ff8a70", sage: "#a0c0a4" } },
+    dojo: {
+        latte: { surface: "#f0e6d4", raised: "#fbf6ea", sunken: "#dac9ac", ink: "#211f1f", inkSoft: "#3d3936", inkFaint: "#524c46", accent: "#a8241a", accentInk: "#ffffff", accentSoft: "#f0b6a4", liquid: "#c23a28", foam: "#fffdf4", brass: "#2a5296", cherry: "#9a1f18", sage: "#3a5c34" },
+        espresso: { surface: "#1b1a1d", raised: "#2a282c", sunken: "#100f11", ink: "#f4eee2", inkSoft: "#d2cabc", inkFaint: "#aaa294", accent: "#f4806a", accentInk: "#300804", accentSoft: "#6c241c", liquid: "#e05a44", foam: "#fff6e2", brass: "#7aa0dc", cherry: "#ff8a78", sage: "#a2c890" } },
+    ashfog: {
+        latte: { surface: "#d6d7d3", raised: "#ebece8", sunken: "#bcbeb9", ink: "#1d1e1e", inkSoft: "#383a3a", inkFaint: "#4a4d4c", accent: "#86291a", accentInk: "#ffffff", accentSoft: "#e0b0a0", liquid: "#a8492e", foam: "#faf9f4", brass: "#66615a", cherry: "#86241a", sage: "#34563e" },
+        espresso: { surface: "#1c1e1f", raised: "#2b2e2f", sunken: "#111213", ink: "#eceae4", inkSoft: "#c6c6c0", inkFaint: "#9fa09b", accent: "#e88a68", accentInk: "#300c02", accentSoft: "#5c2c1e", liquid: "#c0603e", foam: "#f0ece2", brass: "#9a9488", cherry: "#ff8a74", sage: "#9cc0a2" } },
+    mineshaft: {
+        latte: { surface: "#e6d6b4", raised: "#f5ead0", sunken: "#cdb88c", ink: "#27190c", inkSoft: "#443120", inkFaint: "#584230", accent: "#7a4a00", accentInk: "#ffffff", accentSoft: "#f0cc78", liquid: "#d0940c", foam: "#fff6da", brass: "#7c5530", cherry: "#9a2a1a", sage: "#3a5a2c" },
+        espresso: { surface: "#1c140d", raised: "#2c2116", sunken: "#110b06", ink: "#f4e6c8", inkSoft: "#d2c09c", inkFaint: "#ab9a78", accent: "#f0bc3a", accentInk: "#2e1e00", accentSoft: "#5e4210", liquid: "#e8b02a", foam: "#ffeebc", brass: "#a07448", cherry: "#ff8a6c", sage: "#a2c680" } },
+    noirsepia: {
+        latte: { surface: "#ddd3c4", raised: "#ede6da", sunken: "#c3b6a4", ink: "#201c24", inkSoft: "#3f3841", inkFaint: "#4a424c", accent: "#7c4408", accentInk: "#ffffff", accentSoft: "#ecc48c", liquid: "#c88830", foam: "#fff8e8", brass: "#4c6c7e", cherry: "#8c2c20", sage: "#3c5a40" },
+        espresso: { surface: "#1a1720", raised: "#2b2632", sunken: "#100e14", ink: "#ece2d2", inkSoft: "#c8bcae", inkFaint: "#a2968c", accent: "#e8b25a", accentInk: "#2c1a00", accentSoft: "#5c4218", liquid: "#d8a04a", foam: "#fff0d0", brass: "#6c90a4", cherry: "#ff8c74", sage: "#a0c49c" } },
+    whiphall: {
+        latte: { surface: "#e8dcca", raised: "#f6eee0", sunken: "#cfbea6", ink: "#241218", inkSoft: "#45303a", inkFaint: "#58424c", accent: "#7c1c30", accentInk: "#ffffff", accentSoft: "#eab4b4", liquid: "#b8862a", foam: "#fffaea", brass: "#77706a", cherry: "#8a1c26", sage: "#3a5838" },
+        espresso: { surface: "#1c0f15", raised: "#2d1a23", sunken: "#11080c", ink: "#f2e6d4", inkSoft: "#d2bfb4", inkFaint: "#aa978e", accent: "#e8bc58", accentInk: "#2c1a00", accentSoft: "#5c3a1c", liquid: "#d8a848", foam: "#fff0c8", brass: "#a09080", cherry: "#ff8a86", sage: "#a4c494" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

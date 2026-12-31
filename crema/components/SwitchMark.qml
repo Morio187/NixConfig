@@ -18,7 +18,8 @@ import qs.theme
 // palm in thin lines (off) or solid before a neon ring (on). Group six: "critter" its arms down (off) or up (on); "rollup" a shop shutter down (off) or half up, leaves under
 // it (on); "tophat" on its brim (off) or turned over, a coin above it (on); "chime" a wind chime still (off) or swinging (on); "chest" shut (off)
 // or open on its coins (on). Group seven: "hood" down (off) or up (on); "potion" empty (off) or full (on); "tentflap" shut (off) or tied open, a
-// lamp in it (on); "breaker" down (off) or up with a spark (on); "ajar" a small door shut (off) or ajar, light falling out (on). It moves only when the state changes.
+// lamp in it (on); "breaker" down (off) or up with a spark (on); "ajar" a small door shut (off) or ajar, light falling out (on). Group eight: "headband" a loose strip (off) or tied (on); "radio" silent (off) or its aerial up, waves (on);
+// "torch" out (off) or burning (on); "necktie" hanging open (off) or tied (on); "chandelier" dark (off) or lit (on). It moves only when the state changes.
 Item {
     id: root
 
@@ -95,6 +96,11 @@ Item {
                     if (k === "tentflap") return on ? "M11 3.2L21 20.5H16.8Q13 15 11 7.4Q9 15 5.2 20.5H1ZM9.2 14.4H12.8V18.8H9.2ZM8.6 19.4H13.4V20.6H8.6Z" : "M11 3.2L21 20.5H1ZM10.6 7V20.5H11.4V7ZM8.8 12H9.8V13H8.8ZM8.8 16H9.8V17H8.8Z";
                     if (k === "breaker") return on ? "M6.9 14H9.1V8.4H12.4V4.4H3.6V8.4H6.9ZM19.6 2.6L15.8 10.4H18.2L16.8 17L21.6 8.6H19L20.8 2.6Z" : "M6.9 8H9.1V13.6H12.4V17.6H3.6V13.6H6.9Z";
                     if (k === "ajar") return on ? "M11.4 2.6Q16 3 16 6.8V18.6L21.4 21.8H11.4ZM8 11.4H9.4V13.2H8Z" : "M6 19.5V6.6Q6 2 11 2Q16 2 16 6.6V19.5ZM13.6 9.6H12V11.2H13.6ZM8.4 5V19.5H9V5ZM10.8 3.4V19.5H11.4V3.4Z";
+                    if (k === "headband") return on ? "M.8 7.6Q3.4 11 8.6 11Q13.4 11 15.4 8.6V13Q13 15.4 8.6 15.4Q3 15.4 .8 12ZM15.8 7.4L19 6.8L19.6 10.8L16.2 12ZM19.4 11.4L21.8 19L19.4 18.2L17.8 20.4L16.8 12.6ZM16 12.9L16.4 21.4L14.2 19.8L11.8 21.2L14.6 14Z" : "M3.07 14.03L3.65 13.35L4.41 12.4L5.2 11.49L5.86 10.88L6.06 10.75L6.15 10.8L6.77 11.04L7.72 11.55L8.87 12.2L10.03 12.78L11.07 13.28L12.16 13.9L13.42 14.57L14.95 15.11L16.86 15.15L18.63 14.35L19.93 13.2L20.97 12.02L21.75 11.04L22.27 10.43L18.6 11L18.93 7.57L18.35 8.25L17.59 9.2L16.8 10.11L16.14 10.72L15.94 10.85L15.85 10.8L15.23 10.56L14.28 10.05L13.13 9.4L11.97 8.82L10.93 8.32L9.84 7.7L8.58 7.03L7.05 6.49L5.14 6.45L3.37 7.25L2.07 8.4L1.03 9.58L0.25 10.56L-0.27 11.17L3.4 10.8Z";
+                    if (k === "radio") return "M10.6 14A3 3 0 1 1 4.6 14A3 3 0 1 1 10.6 14ZM11.6 16.6L17.2 16.6L17.2 18L11.6 18Z";
+                    if (k === "torch") return on ? "M7.6 7.8L14.4 7.8L13.3 12.6L8.7 12.6ZM9.6 13.6L12.4 13.6L11.8 21.4L10.2 21.4ZM11 -0.42Q13.97 3.09 13.29 5.25Q12.35 6.87 11 6.87Q9.65 6.87 8.71 5.25Q8.03 3.09 11 -0.42Z" : "M7.6 6.8L14.4 6.8L13.3 11.6L8.7 11.6ZM9.6 12.6L12.4 12.6L11.8 20.4L10.2 20.4Z";
+                    if (k === "necktie") return on ? "M8.6 6.4H13.4L12.4 9.6L14.8 17.4L11 21.2L7.2 17.4L9.6 9.6Z" : "M4.4 6.6L7.6 5.4L9.4 14.6L6.8 17.8L4 15.6ZM14.4 5.4L17.6 6.6L18.6 18.4L15.8 21.2L13.4 18.2Z";
+                    if (k === "chandelier") return on ? "M0.8 14.4L21.2 14.4L20 17.2L2 17.2ZM1.8 9.4L4.2 9.4L4.2 14.4L1.8 14.4ZM17.8 9.4L20.2 9.4L20.2 14.4L17.8 14.4ZM9.8 11.4L12.2 11.4L12.2 14.4L9.8 14.4ZM3.9 17.2L6.1 17.2L5 20.2ZM9.9 17.2L12.1 17.2L11 20.2ZM15.9 17.2L18.1 17.2L17 20.2ZM3 3.36Q5.09 5.83 4.62 7.35Q3.95 8.49 3 8.49Q2.05 8.49 1.39 7.35Q0.91 5.83 3 3.36ZM19 3.36Q21.09 5.83 20.61 7.35Q19.95 8.49 19 8.49Q18.05 8.49 17.39 7.35Q16.91 5.83 19 3.36ZM11 7.7Q12.1 9 11.85 9.8Q11.5 10.4 11 10.4Q10.5 10.4 10.15 9.8Q9.9 9 11 7.7Z" : "M0.8 14.4L21.2 14.4L20 17.2L2 17.2ZM1.8 9.4L4.2 9.4L4.2 14.4L1.8 14.4ZM17.8 9.4L20.2 9.4L20.2 14.4L17.8 14.4ZM9.8 11.4L12.2 11.4L12.2 14.4L9.8 14.4ZM3.9 17.2L6.1 17.2L5 20.2ZM9.9 17.2L12.1 17.2L11 20.2ZM15.9 17.2L18.1 17.2L17 20.2Z";
                     if (k === "door") return on ? "M1 4H6L4 18H1ZM18 4H21V18H16Z" : "M1 4H13L9 18H1ZM14.5 4H21V18H10.5Z";
                     if (k === "choice") return on ? "M3.33 1.33H6V2.67H7.33V1.33H10V2.67H11.33V5.33H10V6.67H8.67V8H7.33V9.33H6V8H4.67V6.67H3.33V5.33H2V2.67H3.33ZM2 15.33H11.33V18H2Z" : "M3.33 12.67H6V14H7.33V12.67H10V14H11.33V16.67H10V18H8.67V19.33H7.33V20.67H6V19.33H4.67V18H3.33V16.67H2V14H3.33ZM2 4H11.33V6.67H2Z";
                     return "";
@@ -137,6 +143,11 @@ Item {
                     if (k === "tentflap") return on ? "M11 3.4L9.2 .8M11 3.4L12.8 .8M11 11.6V14.4" : "M11 3.4L9.2 .8M11 3.4L12.8 .8";
                     if (k === "breaker") return on ? "M1.6 2H14.4V20H1.6ZM8 14V17.4" : "M1.6 2H14.4V20H1.6ZM8 4.6V8";
                     if (k === "ajar") return on ? "M10.4 21.2V5.2L6 2.6Q4.8 4 4.8 6.6V18.6ZM6 2.6Q8 1.4 11 1.4Q17.2 1.4 17.2 6.8V18.6" : "M1.5 20.5H20.5";
+                    if (k === "headband") return on ? "M.8 7.6Q2.6 4 8.6 4Q14 4 15.6 7.4" : "";
+                    if (k === "radio") return on ? "M2.6 7.6H19.4V20H2.6ZM12.6 11.2H16.8M12.6 14H16.8M5.4 7.6L9 .8M12.2 5.2Q13.8 3.4 12.2 1.4M15.4 5.8Q18 3.2 15.4 .4" : "M2.6 7.6H19.4V20H2.6ZM12.6 11.2H16.8M12.6 14H16.8M4 7.6V5.2H14";
+                    if (k === "torch") return on ? "" : "M11 5Q9.4 3.6 11 2.4Q12.4 1.4 11.4 .4";
+                    if (k === "necktie") return "M11 5.2L6.8 1.4L4 4.2L6.4 9.6L11 5.2L15.6 9.6L18 4.2L15.2 1.4Z";
+                    if (k === "chandelier") return "M11 4.4L6.4 14.4M11 4.4L15.6 14.4M9.6 2.6A1.4 1.4 0 1 1 12.4 2.6A1.4 1.4 0 1 1 9.6 2.6Z";
                     if (k === "ball") return on ? "" : "M11 3.5A7.5 7.5 0 1 1 10.9 3.5Z";
                     if (k === "hob") return "M2 18V12.5H5M20 18V12.5H17";
                     if (k === "crystal") return on ? "M11 0.8V1.8M11 21.2V20.8M2 5L4.5 7M20 5L17.5 7M1 11.5H4M21 11.5H18M2 18L4.5 16M20 18L17.5 16" : "M11 2L16 8V14.5L11 20.5L6 14.5V8ZM6 8L11 10.5L16 8M11 10.5V20.5";

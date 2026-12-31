@@ -131,7 +131,7 @@ const painted = (name, set) => G.paintLayers(name, set).map(l => { const g = G.l
 for (const l of looks) {
     const w = T2.worldOf(l.id), pr = T2.props[l.id];
     // a shaped look's pip is drawn, not a prop (ShapePip.qml; Shaped.kt)
-    l.world.pip = w.pip === "piece" || ["route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart", "splash", "blossom", "cube", "print", "porthole", "dish", "lump", "berry", "tower", "cobble", "button", "pod", "wagon", "crate", "sundown", "cannon", "moth", "riddle", "maple", "galleon", "pinion", "facetgem", "haunch", "prybar", "raincoat"].includes(w.pip) ? w.pip : pr?.pip?.length ? "prop" : "bean";
+    l.world.pip = w.pip === "piece" || ["route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart", "splash", "blossom", "cube", "print", "porthole", "dish", "lump", "berry", "tower", "cobble", "button", "pod", "wagon", "crate", "sundown", "cannon", "moth", "riddle", "maple", "galleon", "pinion", "facetgem", "haunch", "prybar", "raincoat", "knot", "handset", "pickaxe", "cravat", "lash"].includes(w.pip) ? w.pip : pr?.pip?.length ? "prop" : "bean";
     l.world.pieces = w.pieces ?? [];
     // a look with a pen of its own draws its props in that pen (pens.json's props, by name: Pages.kt), never in Props.js's
     // painted colours, but for the pixel family's sprites in their colours (Glyphs.paintLayers by the look's set)
