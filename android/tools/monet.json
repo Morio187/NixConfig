@@ -80,5 +80,10 @@
  "rollroast": {"seed":"6077A4","style":"VIBRANT","error":0.094},
  "summit": {"seed":"7E6FA2","style":"RAINBOW","error":0.067},
  "lookout": {"seed":"B6587A","style":"TONAL_SPOT","error":0.06},
- "gaslamp": {"seed":"8D7259","style":"RAINBOW","error":0.069}
+ "gaslamp": {"seed":"8D7259","style":"RAINBOW","error":0.069},
+ "crewshift": {"seed":"0F5C74","style":"VIBRANT","error":0.04},
+ "deepbase": {"seed":"88ACAE","style":"TONAL_SPOT","error":0.047},
+ "frontiertown": {"seed":"3F7F92","style":"TONAL_SPOT","error":0.051},
+ "box": {"seed":"5C6B34","style":"CONTENT","error":0.087},
+ "sunsetcity": {"seed":"A06581","style":"VIBRANT","error":0.064}
 }
