@@ -675,20 +675,23 @@ class TinsTest {
 
     @Test fun aThemeIsBoughtOnceAndThenPicked() {
         fun themes() = JSONObject(doc.readText()).getJSONObject("fields").getJSONObject("club.json:themes").getJSONArray("v").toString()
+        fun look() = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null)
+        fun onLaptop() = JSONObject(doc.readText()).getJSONObject("fields").optJSONObject("prefs.json:cafeTheme")?.getString("v")
+        fun says(tag: String, word: String) = rule.onAllNodes(androidx.compose.ui.test.hasText(word) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(tag)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         change { getJSONObject("counters").getJSONObject("wardrobe.json:beans").getJSONObject("laptop").put("n", 1000) }
         org.junit.Assert.assertTrue("shut in the picker before", Looks.locked(Sync.looks(ctx), "matcha"))
+        val worn = look(); val laptop = onLaptop()
         openClub()
         node("club-tab-9").performScrollTo().performClick(); until("theme-go-matcha", 15000); tick(600); shot("themes")
         node("theme-go-earlgrey").assertIsNotEnabled() // 1,100 beans, 1,000 there
         node("theme-go-matcha").performClick(); tick(500); assertEquals("asked first", 1000L, sum("beans"))
         node("theme-go-matcha").performClick(); rule.waitUntil(8000) { sum("beans") == 200L }
-        // the look, the bought list and the laptop's copy are written in turn: wait for all three, not the first
-        rule.waitUntil(8000) { ctx.getSharedPreferences("crema", Context.MODE_PRIVATE).getString("look", null) == "matcha" && themes() == "[\"matcha\"]" &&
-            runCatching { JSONObject(doc.readText()).getJSONObject("fields").getJSONObject("prefs.json:cafeTheme").getString("v") == "matcha" }.getOrDefault(false) }
-        assertEquals("[\"matcha\"]", themes())
-        assertEquals("worn on the laptop too", "matcha", JSONObject(doc.readText()).getJSONObject("fields").getJSONObject("prefs.json:cafeTheme").getString("v"))
+        rule.waitUntil(8000) { themes() == "[\"matcha\"]" && says("theme-go-matcha", "Wear") }; tick(1500); shot("themes-bought")
+        assertEquals("the look you have on stays on", worn, look()); assertEquals("on the laptop too", laptop, onLaptop())
+        node("theme-go-matcha").assertIsEnabled()
         org.junit.Assert.assertTrue("open in the picker now", !Looks.locked(Sync.looks(ctx), "matcha"))
-        rule.waitUntil(8000) { rule.onAllNodesWithText("Wearing", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }; tick(600); shot("themes-worn")
+        node("theme-go-matcha").performClick() // and a tap of its own puts it on (the laptop hears of it only when paired, which this test is not)
+        rule.waitUntil(8000) { look() == "matcha" && says("theme-go-matcha", "Wearing") }; tick(600); shot("themes-worn")
         assertEquals("paid once", 200L, sum("beans"))
     }
 

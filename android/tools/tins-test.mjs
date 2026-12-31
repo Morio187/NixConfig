@@ -542,14 +542,14 @@ const [c1, c2, c3] = ofTier("common");
         assert.ok(drawn.some(m => m.n === name && m.s.length), `${st.id}'s reward is drawn`);
     }
 }
-{ // café themes (Club.qml buyTheme): paid once, never on credit, the renown's not for sale, and worn at once
+{ // café themes (Club.qml buyTheme): paid once, never on credit, the renown's not for sale, and not worn by it
     const L = new Function(`${bundle}\nreturn { lookView, lookBuy, LOOKS };`)();
     const matcha = L.LOOKS.find(t => t.id === "matcha"), lv = d => JSON.parse(L.lookView(d, me, DAY));
     assert.equal(matcha.price, 800);
     const doc = club({ beans: 1000 }), got = JSON.parse(L.lookBuy(doc, "matcha", 1, 0, me, NOW, DAY)).doc;
     assert.equal(file(got).beans, 1000 - matcha.price);
     assert.deepEqual(file(got, "club.json").themes, ["matcha"]);
-    assert.equal(file(got, "prefs.json").cafeTheme, "matcha", "worn, as the laptop's buy wears it");
+    assert.deepEqual(JSON.parse(got).fields["prefs.json:cafeTheme"], JSON.parse(doc).fields["prefs.json:cafeTheme"], "what is worn stays, here and on the laptop");
     assert.deepEqual([lv(doc).looks.find(t => t.id === "matcha").mine, lv(got).looks.find(t => t.id === "matcha").mine, lv(got).have], [false, true, 1]);
     assert.equal(L.lookBuy(got, "matcha", 1, 0, me, NOW, DAY), "null", "not twice");
     assert.equal(L.lookBuy(club({ beans: matcha.price - 1 }), "matcha", 1, 0, me, NOW, DAY), "null", "not without the beans");

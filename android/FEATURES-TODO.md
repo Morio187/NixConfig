@@ -131,7 +131,7 @@ Written from memory of the Pixel Launcher, crema's Guide.js, its modules and PAR
 - [x] Accessories shop, shiny switch (TinsTest passes on the emulator)
 - [x] Sets and the tin diary (TinsTest passes on the emulator)
 - [x] Furniture and theme shop; the phone's cat doing the sets' tricks
-  - Theme shop: the club's Themes tab buys a look by the laptop's rules (cat-bridge.js lookBuy, tins-test.mjs), worn at once and open in the look picker; `TinsTest.aThemeIsBoughtOnceAndThenPicked` passes on the emulator
+  - Theme shop: the club's Themes tab buys a look by the laptop's rules (cat-bridge.js lookBuy, tins-test.mjs) and is then open in the look picker; buying does not wear it, Wear is a tap of its own; `TinsTest.aThemeIsBoughtOnceAndThenPicked` passes on the emulator
   - The sets' tricks: home's cat draws the rewards of the finished sets switched on, one draw in eight as the laptop's (cat-bridge.js catGifts, tins-test.mjs). Furniture shop: the back room buys it by the laptop's rules (Room.kt roomBuy; tins-test.mjs, TinsTest)
 - [x] Letters and the cat's gifts, shown (TinsTest passes on the emulator)
 - [x] Quests and today's order, shown (TinsTest passes on the emulator)

@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 // The café themes, as the laptop's ThemesTab.qml: the phone's looks, bought with beans by the laptop's rules
-// (cat-bridge.js lookBuy) and worn at once, here and on the laptop; the look picker then opens them too.
+// (cat-bridge.js lookBuy). Bought is not worn: the look you have on stays, and Wear, or the look picker, puts the new one on.
 @Composable
 internal fun ThemesTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, wear: (String) -> Unit, focus: String? = null, done: suspend () -> Unit) {
     val feel = LocalHapticFeedback.current
@@ -66,10 +66,10 @@ internal fun ThemesTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp
             } }
             val button: @Composable () -> Unit = {
                 val go = Modifier.testTag("theme-go-$id")
-                if (t.getBoolean("mine")) Press(Words.of(if (worn) "Wearing" else "Wear"), look, p, go, fill = false, on = !worn) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); wear(id) }
+                if (t.getBoolean("mine")) Press(Words.of(if (worn) "Wearing" else "Wear"), look, p, go, fill = false, on = !worn) { if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); wear(id) } } // free: a tap too many on Buy lands here
                 else if (renown > 0) Press(Words.of("At renown %1\$d").format(renown), look, p, go, fill = false, on = false) {}
                 else Twice(Words.of("Buy · %1\$s").format(grouped(price)), Words.of("Press again"), id, look, p, go, on = beans >= price) {
-                    if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order("lookBuy", id, 1) { wear(id); done() } }
+                    if (c.free(id)) { Haptics.play(feel, HapticFeedbackType.Confirm, "equip"); c.order("lookBuy", id, 1, done) }
                 }
             }
             // at a large font the button goes under the words, which beside it would wrap a few letters a line
