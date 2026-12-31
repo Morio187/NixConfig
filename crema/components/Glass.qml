@@ -37,9 +37,10 @@ Rectangle {
         // kept clear of chamfered, round, bowed or notched corners too
         anchors.margins: Math.max((shape.drawn ? Theme.border : parent.border.width) + parent.radius / 3, shape.inset)
         // kept inside a cut or arched outline
-        anchors.leftMargin: Math.max(anchors.margins, shape.tall && shape.kind !== "skew" ? 0 : shape.cut)
-        anchors.rightMargin: Math.max(anchors.margins, shape.tall && shape.kind !== "skew" || shape.kind === "tag" ? 0 : shape.cut)
-        anchors.topMargin: Math.max(anchors.margins, shape.tall && shape.kind === "tag" ? shape.cut / 2 : 0, glass.outline === "arch" ? glass.arch / 3 : 0, shape.rise)
+        anchors.leftMargin: Math.max(anchors.margins, shape.tall && shape.kind !== "skew" ? 0 : shape.cut, shape.kind === "awning" ? 8 : 0)
+        anchors.rightMargin: Math.max(anchors.margins, shape.tall && shape.kind !== "skew" || shape.kind === "tag" ? 0 : shape.cut, shape.kind === "awning" ? 8 : 0)
+        anchors.topMargin: Math.max(anchors.margins, shape.tall && shape.kind === "tag" ? shape.cut / 2 : 0, glass.outline === "arch" ? glass.arch / 3 : 0, shape.kind === "vanity" ? (shape.tall ? 9 : 5) : 0, shape.rise)
+        anchors.bottomMargin: Math.max(anchors.margins, shape.kind === "outrigger" ? (shape.tall ? 28 : 8) : 0) // above the hull's curve
     }
     Trim {
         anchors.fill: parent

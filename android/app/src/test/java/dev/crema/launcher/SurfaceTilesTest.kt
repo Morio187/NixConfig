@@ -95,7 +95,8 @@ class SurfaceTilesTest {
             "leapoffaith" to listOf("rooftile", "rooftile", "leap"), "crystalmenu" to listOf("command", "command", "facetbar"), "huntcamp" to listOf("hide", "hide", "spit"),
             "crowbar" to listOf("hatchway", "hatchway", "conduit"), "hungryship" to listOf("crooked", "crooked", "footprints"),
             "dojo" to listOf("mat", "mat", "combo"), "ashfog" to listOf("peeling", "peeling", "static"), "mineshaft" to listOf("timbered", "timbered", "pitline"), "noirsepia" to listOf("impasto", "impasto", "smear"), "whiphall" to listOf("tracery", "tracery", "coils"),
-            "generator" to listOf("grate", "grate", "coalbed"), "slugrain" to listOf("girder", "girder", "downpour"), "bonfire" to listOf("quoins", "quoins", "embers"), "skygarden" to listOf("turf", "turf", "updraft"), "potatofarm" to listOf("habitat", "habitat", "furrow"))
+            "generator" to listOf("grate", "grate", "coalbed"), "slugrain" to listOf("girder", "girder", "downpour"), "bonfire" to listOf("quoins", "quoins", "embers"), "skygarden" to listOf("turf", "turf", "updraft"), "potatofarm" to listOf("habitat", "habitat", "furrow"),
+            "dreamhouse" to listOf("vanity", "vanity", "lipstick"), "wayfinder" to listOf("outrigger", "outrigger", "starpath"), "woe" to listOf("collar", "collar", "plait"), "balloonhouse" to listOf("clapboard", "clapboard", "bunch"), "islandlife" to listOf("awning", "awning", "bobber"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id] ?: listOf("", "", ""), listOf(w.optString("outline"), w.optString("button"), w.optString("slider")))
@@ -114,7 +115,8 @@ class SurfaceTilesTest {
             "invaders" to ("critter" to "cannon"), "overgrown" to ("rollup" to "moth"), "puzzlehat" to ("tophat" to "riddle"), "pampas" to ("chime" to "maple"), "tavernsea" to ("chest" to "galleon"),
             "leapoffaith" to ("hood" to "pinion"), "crystalmenu" to ("potion" to "facetgem"), "huntcamp" to ("tentflap" to "haunch"), "crowbar" to ("breaker" to "prybar"), "hungryship" to ("ajar" to "raincoat"),
             "dojo" to ("headband" to "knot"), "ashfog" to ("radio" to "handset"), "mineshaft" to ("torch" to "pickaxe"), "noirsepia" to ("necktie" to "cravat"), "whiphall" to ("chandelier" to "lash"),
-            "generator" to ("furnace" to "heattower"), "slugrain" to ("sluice" to "glowfruit"), "bonfire" to ("woodpile" to "ashsword"), "skygarden" to ("windmill" to "skystone"), "potatofarm" to ("solarwing" to "planttray"))
+            "generator" to ("furnace" to "heattower"), "slugrain" to ("sluice" to "glowfruit"), "bonfire" to ("woodpile" to "ashsword"), "skygarden" to ("windmill" to "skystone"), "potatofarm" to ("solarwing" to "planttray"),
+            "dreamhouse" to ("compact" to "prop"), "wayfinder" to ("clawsail" to "prop"), "woe" to ("umbrella" to "prop"), "balloonhouse" to ("balloon" to "prop"), "islandlife" to ("fossil" to "prop"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id]?.first ?: "", w.optString("switch"))
@@ -126,6 +128,7 @@ class SurfaceTilesTest {
             // the coin seen from its edge, the bare ball, the dull crystal and the palm in thin lines are outlines: their lines stand for the solid part
             assertTrue("$sw draws its solid part", states.withIndex().all { (on, p) -> p.first.isNotEmpty() || sw in setOf("coin", "ball", "crystal", "palm") && on == 0 && p.second.isNotEmpty() })
             assertTrue("$sw: on and off differ", states[0] != states[1] || sw == "lid") // the lid turns instead
+            if (pip == "prop") continue // an older look keeps its picture marks (Pages.kt)
             val marks = listOf(false to false, false to true, true to false).map { (f, o) -> pipPaths(pip, f, o) }
             for (m in marks) for (d in m.toList().filter { it.isNotEmpty() }) assertTrue("$pip: $d", PathParser().parsePathString(d).toNodes().isNotEmpty())
             assertTrue("$pip: empty, windows and here differ", marks.toSet().size == 3 || pip == "fin") // the fin marks here over the wave

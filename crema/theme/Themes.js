@@ -364,9 +364,9 @@ const worlds = {
         pieces: ["#ff4a3a", "#ffd23a", "#3ad0ff", "#5aff8a", "#ff8ad8", "#ffffff"] },
     // black dress, white collar: square corners, pinstripes, a fine old face, lace icons, a candle for each table;
     // nothing bounces, and a ticket is dismissed with a curt snap after a pause
-    woe: { round: 0, border: 1, solid: true, display: "Linden Hill", ui: "Junicode", caps: true, track: 3,
+    woe: { outline: "collar", button: "collar", slider: "plait", switch: "umbrella", round: 0, border: 1, solid: true, display: "Linden Hill", ui: "Junicode", caps: true, track: 3,
         texture: "pinstripe", glyphs: "lace", gauge: "#a8283c", cursor: "candle", signature: "snap", edge: "straight", frame: "collar",
-        trim: "double", pip: "candle",
+        pip: "candle",
         pieces: ["#e8e8ec", "#101012", "#6a3a8a", "#8a1a24", "#9a9aa0"] },
     // a haunted ballroom: glass stays glass, damask on the walls, italic display, gilded portrait frames and
     // icons in soft puffs; a ticket drifts sideways through the wall and is gone
@@ -430,7 +430,7 @@ const worlds = {
         pieces: ["#4a9a3a", "#8ab8e0", "#8a6a4a", "#c8a040", "#2f6a2a", "#e8e0c8"] },
     // an island holiday: chunky friendly letters, sand and shells, pebble icons on name tags, a bell for each
     // table; a ticket is buried in the sand
-    islandlife: { round: 2, border: 2, solid: true, display: "Shantell Sans", ui: "Lexend Deca", weight: 800,
+    islandlife: { outline: "awning", button: "awning", slider: "bobber", switch: "fossil", round: 2, border: 2, solid: true, display: "Shantell Sans", ui: "Lexend Deca", weight: 800,
         texture: "sand", glyphs: "pebble", cursor: "shovel", signature: "bury", edge: "straight", enter: "pop",
         frame: "tag", pip: "bell",
         pieces: ["#6ac08a", "#f2c860", "#7ab8e8", "#f0a0a0", "#c8a070", "#f0f0e0"] },
@@ -461,7 +461,7 @@ const worlds = {
         pieces: ["#ff8a5a", "#f2c84a", "#3ad0d0", "#ff5a8a", "#8a6ad8", "#f4f4f0"] },
     // the open sea at dawn: a wide airy display like the horizon, a long swell, icons drawn as waves, apps under
     // sail; panels unfurl like a sail and a ticket rides a wave and dives
-    wayfinder: { round: 0.8, border: 1, solid: true, display: "Lexend Zetta", ui: "Lexend", caps: true, weight: 600,
+    wayfinder: { outline: "outrigger", button: "outrigger", slider: "starpath", switch: "clawsail", round: 0.8, border: 1, solid: true, display: "Lexend Zetta", ui: "Lexend", caps: true, weight: 600,
         texture: "swell", glyphs: "wave", cursor: "canoe", signature: "wave", edge: "straight", enter: "unfurl",
         frame: "sail", pip: "wave",
         pieces: ["#0f6aa0", "#ffb46a", "#e8d8b8", "#3aa0d8", "#c8603a", "#f4f4ee"] },
@@ -490,7 +490,7 @@ const worlds = {
         pieces: ["#e8c060", "#3a5a8a", "#d8d2c2", "#a8261e", "#5a8a3a", "#ffe080"] },
     // everything pink: polka dots, a glamorous italic, heart icons in a vanity mirror ringed with bulbs, bows for
     // tables; panels pop and a ticket blows away like a kiss
-    dreamhouse: { round: 2, border: 2, solid: true, display: "Bodoni Moda", ui: "Nunito", slant: true, weight: 800,
+    dreamhouse: { outline: "vanity", button: "vanity", slider: "lipstick", switch: "compact", round: 2, border: 2, solid: true, display: "Bodoni Moda", ui: "Nunito", slant: true, weight: 800,
         texture: "polka", glyphs: "heart", cursor: "hearts", signature: "kiss", edge: "straight", enter: "pop", frame: "mirror",
         pip: "bow",
         pieces: ["#ff6ab4", "#ffffff", "#ffb4d8", "#c8186e", "#ffd0e8", "#e8c060"] },
@@ -509,7 +509,7 @@ const worlds = {
         pieces: ["#7aea5a", "#a86aff", "#ffffff", "#e8402a", "#3a8aff", "#ffd23a"] },
     // a house carried off by balloons: an open sky with clouds, fat friendly letters, round icons on balloons in
     // every colour, a balloon per table; a ticket drifts up and away
-    balloonhouse: { round: 2, border: 1, solid: true, display: "Shrikhand", ui: "Lexend Deca",
+    balloonhouse: { outline: "clapboard", button: "clapboard", slider: "bunch", switch: "balloon", round: 2, border: 1, solid: true, display: "Shrikhand", ui: "Lexend Deca",
         texture: "clouds", glyphs: "bauble", cursor: "balloons", signature: "liftoff", edge: "straight", frame: "balloon",
         pip: "balloon",
         pieces: ["#ff5a6a", "#ffb84a", "#5ac8ff", "#a86ae8", "#7ad06a", "#ffe04a", "#ff8ad0"] },

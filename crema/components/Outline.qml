@@ -36,7 +36,9 @@ import qs.theme
 // them), "timbered" (two round posts, a round beam on them, wedges), "impasto" (a block of paint cut with a knife, one ridge of light) and "tracery" (stone
 // brackets rising to a point at the upper corners, a sill). Group nine: "grate" (a steel plate, a low slot with bars and fire behind them along its foot),
 // "girder" (a steel beam's two wide flanges, the panel between them), "quoins" (stones of uneven height and depth up both sides, bare wall between some), "turf" (a slab broken at its
-// lower corners, a strip of grass on it) and "habitat" (canvas over hoops, three shallow bulges a side, a zip). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
+// lower corners, a strip of grass on it) and "habitat" (canvas over hoops, three shallow bulges a side, a zip). The older looks' first five: "vanity" (a mirror
+// with round upper corners, bulbs round it, a shelf at its foot), "outrigger" (a hull, a slender float lashed below it), "collar" (round shoulders, a white collar with two points, cuffs),
+// "clapboard" (boards stepping out down both sides, small balloons on strings over the top) and "awning" (a tent wider at its foot, a striped scalloped awning, pegs). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
 // outline runs again 3 px inside, in a thinner line (trim "double"). A button's face draws its own kind (QuickToggle).
 Shape {
     id: root
@@ -51,13 +53,13 @@ Shape {
     // a small toggle's face: the silhouette only (the dossier keeps its folded corner); the detail is the panels'
     property bool plain: false
     readonly property bool drawn: ["tag", "shield", "inked", "pricked", "gable", "skew", "hull", "crt", "taped", "notched",
-        "stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "bunker", "ruin", "jigsaw", "noren", "sailcloth", "rooftile", "command", "hide", "hatchway", "crooked", "mat", "peeling", "timbered", "impasto", "tracery", "grate", "girder", "quoins", "turf", "habitat"].includes(kind)
+        "stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "bunker", "ruin", "jigsaw", "noren", "sailcloth", "rooftile", "command", "hide", "hatchway", "crooked", "mat", "peeling", "timbered", "impasto", "tracery", "grate", "girder", "quoins", "turf", "habitat", "vanity", "outrigger", "collar", "clapboard", "awning"].includes(kind)
     property real tallFrom: 60
     readonly property bool tall: height >= tallFrom
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
     readonly property real cut: kind === "tag" ? (tall ? 16 : Math.round(height * 0.3)) : kind === "shield" ? (tall ? 0 : Math.round(height * 0.32))
         : kind === "skew" ? (tall ? 14 : Math.round(height * 0.3)) : 0
-    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : kind === "airlock" ? (tall ? 10 : 5) : kind === "dome" ? (tall ? 12 : 6) : kind === "falsefront" || kind === "carton" ? (tall ? 10 : 5) : kind === "ruin" ? (tall ? 12 : 6) : kind === "jigsaw" ? (tall ? 9 : 5) : kind === "noren" || kind === "sailcloth" ? (tall ? 9 : 5) : kind === "rooftile" ? (tall ? 10 : 6) : kind === "crooked" || kind === "timbered" ? (tall ? 11 : 5) : kind === "tracery" ? (tall ? 13 : 5) : kind === "girder" ? (tall ? 9 : 4) : kind === "turf" ? (tall ? 9 : 5) : 0 // the gable's rise above its eaves, the ogee's point
+    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : kind === "airlock" ? (tall ? 10 : 5) : kind === "dome" ? (tall ? 12 : 6) : kind === "falsefront" || kind === "carton" ? (tall ? 10 : 5) : kind === "ruin" ? (tall ? 12 : 6) : kind === "jigsaw" ? (tall ? 9 : 5) : kind === "noren" || kind === "sailcloth" ? (tall ? 9 : 5) : kind === "rooftile" ? (tall ? 10 : 6) : kind === "crooked" || kind === "timbered" ? (tall ? 11 : 5) : kind === "tracery" ? (tall ? 13 : 5) : kind === "girder" ? (tall ? 9 : 4) : kind === "turf" ? (tall ? 9 : 5) : kind === "collar" ? (tall ? 4 : 3) : kind === "clapboard" ? (tall ? 7 : 5) : kind === "awning" ? (height > 130 ? 10 : tall ? 7 : 5) : 0 // the gable's rise above its eaves, the ogee's point
     readonly property real foot: kind === "shield" && tall ? 18 : 0 // below the panel
     // the hull's chamfer, the screen's corner and bow, the notch's radius, the tape's band (from the corner, along it)
     readonly property real chamfer: tall ? 10 : Math.min(8, Math.round(height * 0.22))
@@ -251,6 +253,46 @@ Shape {
             if (n === 5 && t) return disc(e, h - e, 4.8) + disc(w - e, h - e, 4.8);
             if (n === 6) return `M${w - b} 0L${w} ${b}V${b * 1.3}L${w - b * 1.3} 0Z` + (t ? [[e, 1], [w - e, -1]].map(([x, s]) => `M${x - 3} ${h - e - 2 * s}L${x - 2.4} ${h - e - 2.8 * s}L${x + 3} ${h - e + 2 * s}L${x + 2.4} ${h - e + 2.8 * s}Z`).join("") : ""); // the shadow under the bent corner, the bolts' slots
             return "";
+        }
+        if (kind === "vanity") {
+            const o = t ? 6 : 2, k = t ? 6 : 2.4, R = Math.min(t ? 30 : h * 0.45, w / 4), b = t ? 4.4 : 2.4;
+            if (n === 2) return `M${-o} ${h - k}H${w + o}V${h}H${-o}Z`; // the shelf
+            if (n === 5) { // the bulbs: up both sides, round the corners, along the top
+                const p = [], side = h - k - R, m = t ? Math.max(1, Math.round(side / 34)) : 0, l = w - 2 * R, g = t ? Math.max(2, Math.round(l / 34)) : 0, c = R * 0.293;
+                for (let i = 0; i < m; i++) { const y = R + (i + 0.5) * side / m; p.push([0, y], [w, y]); }
+                p.push([c, c], [w - c, c]);
+                if (t) for (let i = 0; i < g; i++) p.push([R + (i + 0.5) * l / g, 0]); else p.push([0, h * 0.62], [w, h * 0.62], [R * 1.25, 0], [w - R * 1.25, 0]);
+                return p.map(q => `M${q[0] + b} ${q[1]}A${b} ${b} 0 1 1 ${q[0] - b} ${q[1]}A${b} ${b} 0 1 1 ${q[0] + b} ${q[1]}Z`).join("");
+            }
+            return "";
+        }
+        if (kind === "outrigger") {
+            const f = h - (h > 130 ? 11 : t ? 7 : 3), a = h - (h > 130 ? 5.6 : t ? 3.6 : 1.8), e = t ? 4 : 1.6, b = t ? 5 : 2.4, at = [w * 0.26, w * 0.74];
+            if (n === 2) return at.map(x => `M${x - b / 2} ${f - (t ? 5 : 2)}H${x + b / 2}V${a}H${x - b / 2}Z`).join("") + `M${w * 0.03} ${a - e}Q${w * 0.08} ${a} ${w * 0.16} ${a}H${w * 0.84}Q${w * 0.92} ${a} ${w * 0.97} ${a - e}Q${w * 0.94} ${h} ${w * 0.82} ${h}H${w * 0.18}Q${w * 0.06} ${h} ${w * 0.03} ${a - e}Z`; // two beams, the float
+            if (n === 4 && h > 130) return at.map(x => `M${x - 4} ${f - 4}l8 4.6M${x + 4} ${f - 4}l-8 4.6`).join(""); // the lashings
+            return "";
+        }
+        if (kind === "collar") {
+            const c = w / 2, L = Math.min(w * 0.3, t ? 40 : 20), a = y - (t ? 5 : 3), D = h > 130 ? 23 : t ? 15 : 9;
+            if (n === 5) { let d = ""; for (const s of [-1, 1]) d += `M${c + s} ${a + D * 0.12}Q${c + s * L * 0.5} ${a - D * 0.06} ${c + s * L} ${a}L${c + s * L * 1.04} ${a + D * 0.3}L${c + s * L * 0.46} ${a + D}L${c + s} ${a + D * 0.34}Z`; return t && h > 110 ? d + `M-4 ${h - 24}H5V${h - 11}H-4ZM${w - 5} ${h - 24}H${w + 4}V${h - 11}H${w - 5}Z` : d; } // two points, and the cuffs
+            if (n === 4 && t && h > 110) return `M1 ${h - 17.5}h1M${w - 2} ${h - 17.5}h1`; // a button on each cuff
+            return "";
+        }
+        if (kind === "clapboard") {
+            const c = w * (!t && w > h * 5 ? 0.5 : 0.78), k = t ? 1 : 0.56, p = [[-22, 1.5, 4.6, 0], [-12, 5, 5, 1], [-1, 1.8, 4.8, 0], [9, 5.4, 5, 1], [19.5, 2, 4.6, 0]];
+            const ball = q => { const X = c + q[0] * k, Y = y - q[1] * k, r = q[2] * k; return `M${X + r} ${Y}A${r} ${r * 1.12} 0 1 1 ${X - r} ${Y}A${r} ${r * 1.12} 0 1 1 ${X + r} ${Y}Z`; };
+            if (n === 2) return p.filter(q => !q[3]).map(ball).join("");
+            if (n === 3) return p.filter(q => q[3]).map(ball).join("");
+            if (n === 4) { let d = p.map(q => `M${c + q[0] * k} ${y - (q[1] - q[2] * 1.12) * k}Q${c + q[0] * k * 0.8} ${y + 7 * k} ${c} ${y + 15 * k}`).join(""); if (t) { const m = Math.max(3, Math.round((h - y) / 25)), s = (h - y) / m; for (let i = 1; i < m; i++) d += `M1 ${y + i * s}H${i % 2 ? 24 : 15}M${w - 1} ${y + i * s}H${w - (i % 2 ? 15 : 24)}`; } return d; } // the strings, the boards' edges
+            return "";
+        }
+        if (kind === "awning") {
+            const o = t ? 6 : 2, m = Math.max(5, Math.round((w + 2 * o) / (t ? 17 : 10)) | 1), s = (w + 2 * o) / m, r = Math.min(s / 2, h > 130 ? 7 : 3.6), z = y - (t ? 1 : 1);
+            const part = i => `M${-o + i * s} ${t ? 0.5 : 0.5}H${-o + (i + 1) * s}V${z}Q${-o + (i + 1) * s} ${z + r} ${-o + (i + 0.5) * s} ${z + r}Q${-o + i * s} ${z + r} ${-o + i * s} ${z}Z`;
+            let d = ""; if (n === 2) for (let i = 0; i < m; i++) d += part(i); if (n === 3) for (let i = 1; i < m; i += 2) d += part(i);
+            if (n === 2 && t) d += `M-8 ${h - 6}L-5 ${h - 7}L-3 ${h}H-6ZM${w + 8} ${h - 6}L${w + 5} ${h - 7}L${w + 3} ${h}H${w + 6}Z`; // the pegs
+            if (n === 4 && t) d = `M4 ${h * 0.55}L-6 ${h - 5}M${w - 4} ${h * 0.55}L${w + 6} ${h - 5}`; // the ropes
+            return d;
         }
         if (kind === "grate") {
             const a = t ? 14 : 8, z = h - (t ? 10 : 3.4), b = h - (t ? 3 : 1), g = t ? 8 : 6;
@@ -503,6 +545,11 @@ Shape {
             return d + "Z";
         }
         if (kind === "hatchway") { const b = tall ? 30 : 11; return `M${i} ${i}H${w - b}L${w - i} ${b}V${h - i}H${i}Z`; }
+        if (kind === "vanity") { const R = Math.min(tall ? 30 : h * 0.45, w / 4), z = h - (tall ? 6 : 2.4); return `M${i} ${z}V${R}A${R - i} ${R - i} 0 0 1 ${R} ${i}H${w - R}A${R - i} ${R - i} 0 0 1 ${w - i} ${R}V${z}Z`; }
+        if (kind === "outrigger") { const f = h - (h > 130 ? 11 : tall ? 7 : 3), c = tall ? 6 : 4, a = tall ? 30 : 12, b = tall ? 52 : 24; return `M${i + c} ${i}H${w - i - c}Q${w - i} ${i} ${w - i} ${i + c}V${f - a}Q${w - i} ${f} ${w - i - b} ${f}H${i + b}Q${i} ${f} ${i} ${f - a}V${i + c}Q${i} ${i} ${i + c} ${i}Z`; }
+        if (kind === "collar") { const s = Math.min(tall ? 24 : (h - rise) * 0.4, w / 4); return `M${i} ${h - i}V${rise + s}Q${i} ${rise} ${i + s * 1.3} ${rise}H${w - i - s * 1.3}Q${w - i} ${rise} ${w - i} ${rise + s}V${h - i}Z`; }
+        if (kind === "clapboard") { const m = Math.max(tall ? 3 : 2, Math.round((h - rise) / (tall ? 25 : 14))), s = (h - i - rise) / m, o = tall ? 3.6 : 2; let d = `M${i + o} ${rise}H${w - i - o}`; for (let n = 1; n <= m; n++) d += `L${w - i} ${rise + n * s}` + (n < m ? `H${w - i - o}` : ""); d += `H${i}`; for (let n = m - 1; n >= 0; n--) d += `L${i + o} ${rise + n * s}` + (n ? `H${i}` : ""); return d + "Z"; }
+        if (kind === "awning") { const e = tall ? 8 : 3; return `M${i + e} ${rise - 3}H${w - i - e}L${w - i} ${h - i}H${i}Z`; }
         if (kind === "grate") { const c = tall ? 7 : 3; return `M${i + c} ${i}H${w - i - c}L${w - i} ${i + c}V${h - i}H${i}V${i + c}Z`; }
         if (kind === "girder") return `M${i} ${rise - 1}H${w - i}V${h - (tall ? 7 : 2)}H${i}Z`;
         if (kind === "quoins") return `M${i} ${i}H${w - i}V${h - i}H${i}Z`;
@@ -571,7 +618,7 @@ Shape {
         PathSvg { path: root.kind === "knobs" ? root.behind(3) : "" }
     }
     // group five's parts behind the body: the dome's legs, the carton's inside; then the glass, the flaps
-    readonly property string fifth: ["airlock", "dome", "falsefront", "carton", "ledges", "ruin", "noren", "sailcloth", "rooftile", "command", "hide", "hatchway", "crooked", "mat", "peeling", "timbered", "impasto", "tracery", "grate", "girder", "quoins", "turf", "habitat"].includes(kind) ? kind : ""
+    readonly property string fifth: ["airlock", "dome", "falsefront", "carton", "ledges", "ruin", "noren", "sailcloth", "rooftile", "command", "hide", "hatchway", "crooked", "mat", "peeling", "timbered", "impasto", "tracery", "grate", "girder", "quoins", "turf", "habitat", "vanity", "outrigger", "collar", "clapboard", "awning"].includes(kind) ? kind : ""
     ShapePath {
         fillColor: root.fifth === "dome" ? root.line : root.fifth === "ruin" ? Theme.c.brass : root.fifth === "carton" ? Qt.darker(Theme.c.brass, 1.6) : "transparent"
         strokeColor: "transparent"
@@ -704,28 +751,28 @@ Shape {
     // group five over the body's edge: the hazard band and its stripes, the dome's collar, the timber, the tape, the ledges
     ShapePath {
         fillColor: root.fifth === "airlock" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "dome" ? Theme.c.foam : root.fifth === "falsefront" ? Theme.c.brass
-            : root.fifth === "carton" ? Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 0.6) : root.fifth === "ledges" ? root.neon : root.fifth === "ruin" ? (Theme.dark ? Theme.c.liquid : Theme.c.accent) : ["noren", "sailcloth", "rooftile", "command", "hide", "hatchway", "crooked", "mat", "timbered", "impasto", "tracery", "girder", "quoins", "habitat"].includes(root.fifth) ? Theme.c.brass : root.fifth === "turf" ? Theme.c.sage : root.fifth === "peeling" || root.fifth === "grate" ? Theme.c.liquid : "transparent"
-        strokeColor: ["dome", "airlock", "noren", "sailcloth", "rooftile", "hatchway", "timbered", "tracery", "girder", "quoins"].includes(root.fifth) ? root.line : "transparent"
+            : root.fifth === "carton" ? Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 0.6) : root.fifth === "ledges" ? root.neon : root.fifth === "ruin" ? (Theme.dark ? Theme.c.liquid : Theme.c.accent) : ["noren", "sailcloth", "rooftile", "command", "hide", "hatchway", "crooked", "mat", "timbered", "impasto", "tracery", "girder", "quoins", "habitat", "vanity", "outrigger", "clapboard", "awning"].includes(root.fifth) ? Theme.c.brass : root.fifth === "turf" ? Theme.c.sage : root.fifth === "peeling" || root.fifth === "grate" ? Theme.c.liquid : "transparent"
+        strokeColor: ["dome", "airlock", "noren", "sailcloth", "rooftile", "hatchway", "timbered", "tracery", "girder", "quoins", "vanity", "outrigger", "clapboard", "awning"].includes(root.fifth) ? root.line : "transparent"
         strokeWidth: 1
         PathSvg { path: root.fifth ? root.five(2) : "" }
     }
     ShapePath {
-        fillColor: ["airlock", "crooked", "command", "mat", "timbered", "impasto", "tracery", "girder", "habitat"].includes(root.fifth) ? Theme.c.foam : root.fifth === "peeling" ? Qt.rgba(0, 0, 0, 0.45) : root.fifth === "rooftile" || root.fifth === "grate" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "hatchway" ? Theme.c.liquid : "transparent"
+        fillColor: ["airlock", "crooked", "command", "mat", "timbered", "impasto", "tracery", "girder", "habitat", "awning"].includes(root.fifth) ? Theme.c.foam : root.fifth === "clapboard" ? Theme.c.cherry : root.fifth === "peeling" ? Qt.rgba(0, 0, 0, 0.45) : root.fifth === "rooftile" || root.fifth === "grate" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "hatchway" ? Theme.c.liquid : "transparent"
         strokeColor: "transparent"
         PathSvg { path: root.fifth ? root.five(3) : "" }
     }
     ShapePath {
         fillColor: "transparent"
-        strokeColor: root.fifth === "dome" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "falsefront" ? Theme.c.surface : root.fifth === "ledges" ? root.neon : root.fifth === "carton" ? root.line : root.fifth === "ruin" ? (Theme.dark ? Theme.c.liquid : Theme.c.accent) : root.fifth === "noren" ? Theme.c.inkFaint : root.fifth === "sailcloth" ? Theme.c.foam : root.fifth === "rooftile" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "command" ? root.line : root.fifth === "hide" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "grate" || root.fifth === "turf" || root.fifth === "habitat" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.45) : root.fifth === "timbered" || root.fifth === "tracery" || root.fifth === "quoins" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "crooked" || root.fifth === "mat" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, root.fifth === "mat" ? 0.09 : 0.19) : "transparent"
+        strokeColor: root.fifth === "dome" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "falsefront" ? Theme.c.surface : root.fifth === "ledges" ? root.neon : root.fifth === "carton" ? root.line : root.fifth === "ruin" ? (Theme.dark ? Theme.c.liquid : Theme.c.accent) : root.fifth === "noren" ? Theme.c.inkFaint : root.fifth === "sailcloth" ? Theme.c.foam : root.fifth === "rooftile" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "command" ? root.line : root.fifth === "hide" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "grate" || root.fifth === "turf" || root.fifth === "habitat" || root.fifth === "clapboard" || root.fifth === "awning" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.45) : root.fifth === "timbered" || root.fifth === "tracery" || root.fifth === "quoins" || root.fifth === "outrigger" || root.fifth === "collar" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "crooked" || root.fifth === "mat" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, root.fifth === "mat" ? 0.09 : 0.19) : "transparent"
         strokeWidth: root.fifth === "rooftile" ? (root.tall ? 2 : 1.2) : root.fifth === "ledges" ? (root.tall ? 2 : 1.4) : root.fifth === "dome" ? 1.4 : 1
         PathSvg { path: root.fifth ? root.five(4) : "" }
     }
     // groups seven and eight, on top: the plate's bolts and what lies in shadow; the nailed plank, its nails and the crack; the curls of paint; the wedges
     ShapePath {
-        fillColor: root.fifth === "peeling" ? Theme.c.foam : ["hatchway", "crooked", "timbered"].includes(root.fifth) ? Theme.c.brass : "transparent"
-        strokeColor: ["hatchway", "crooked", "peeling", "timbered"].includes(root.fifth) ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : "transparent"
+        fillColor: ["peeling", "vanity", "collar"].includes(root.fifth) ? Theme.c.foam : ["hatchway", "crooked", "timbered"].includes(root.fifth) ? Theme.c.brass : "transparent"
+        strokeColor: ["hatchway", "crooked", "peeling", "timbered", "vanity", "collar"].includes(root.fifth) ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : "transparent"
         strokeWidth: 1
-        PathSvg { path: ["hatchway", "crooked", "peeling", "timbered"].includes(root.fifth) ? root.five(5) : "" }
+        PathSvg { path: ["hatchway", "crooked", "peeling", "timbered", "vanity", "collar"].includes(root.fifth) ? root.five(5) : "" }
     }
     ShapePath {
         fillColor: root.fifth === "hatchway" ? (Theme.dark ? "#000000" : Qt.rgba(0, 0, 0, 0.4)) : root.fifth === "crooked" ? (Theme.dark ? "#000000" : Theme.c.ink) : "transparent"

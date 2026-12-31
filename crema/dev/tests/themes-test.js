@@ -57,7 +57,9 @@ const four={cupsaucer:"inked/inked/straw",dalgona:"pricked/pricked/",refill:"gab
     invaders:"bunker/bunker/march",overgrown:"ruin/ruin/ivy",puzzlehat:"jigsaw/jigsaw/pieces",pampas:"noren/noren/reeds",tavernsea:"sailcloth/sailcloth/pennants",
     leapoffaith:"rooftile/rooftile/leap",crystalmenu:"command/command/facetbar",huntcamp:"hide/hide/spit",crowbar:"hatchway/hatchway/conduit",hungryship:"crooked/crooked/footprints",
     dojo:"mat/mat/combo",ashfog:"peeling/peeling/static",mineshaft:"timbered/timbered/pitline",noirsepia:"impasto/impasto/smear",whiphall:"tracery/tracery/coils",
-    generator:"grate/grate/coalbed",slugrain:"girder/girder/downpour",bonfire:"quoins/quoins/embers",skygarden:"turf/turf/updraft",potatofarm:"habitat/habitat/furrow"};
+    generator:"grate/grate/coalbed",slugrain:"girder/girder/downpour",bonfire:"quoins/quoins/embers",skygarden:"turf/turf/updraft",potatofarm:"habitat/habitat/furrow",
+    // the older looks, five at a time (plans/looks-too-close.md)
+    dreamhouse:"vanity/vanity/lipstick",wayfinder:"outrigger/outrigger/starpath",woe:"collar/collar/plait",balloonhouse:"clapboard/clapboard/bunch",islandlife:"awning/awning/bobber"};
 for (const t of T.list) if (!T.cafeLooks[t.id]) a.strictEqual([T.worldOf(t.id).outline,T.worldOf(t.id).button,T.worldOf(t.id).slider].join("/"),four[t.id]??"//",t.id);
 // the shaped looks' switch and pip are theirs alone (SwitchMark.qml, ShapePip.qml; Centre.kt, Pages.kt), with props,
 // words and a sound family of their own; every text and its ground reads at 4.5:1 at least by day and by night: the
@@ -71,7 +73,8 @@ const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/la
     invaders:"critter/cannon",overgrown:"rollup/moth",puzzlehat:"tophat/riddle",pampas:"chime/maple",tavernsea:"chest/galleon",
     leapoffaith:"hood/pinion",crystalmenu:"potion/facetgem",huntcamp:"tentflap/haunch",crowbar:"breaker/prybar",hungryship:"ajar/raincoat",
     dojo:"headband/knot",ashfog:"radio/handset",mineshaft:"torch/pickaxe",noirsepia:"necktie/cravat",whiphall:"chandelier/lash",
-    generator:"furnace/heattower",slugrain:"sluice/glowfruit",bonfire:"woodpile/ashsword",skygarden:"windmill/skystone",potatofarm:"solarwing/planttray"};
+    generator:"furnace/heattower",slugrain:"sluice/glowfruit",bonfire:"woodpile/ashsword",skygarden:"windmill/skystone",potatofarm:"solarwing/planttray",
+    dreamhouse:"compact/bow",wayfinder:"clawsail/wave",woe:"umbrella/candle",balloonhouse:"balloon/balloon",islandlife:"fossil/bell"};
 for (const t of T.list) {
     const w=T.worldOf(t.id);
     a.strictEqual([w.switch,shaped[t.id]?w.pip:""].join("/"),shaped[t.id]??"/",t.id);
