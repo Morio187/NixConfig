@@ -3,12 +3,14 @@ package dev.crema.launcher
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import org.junit.After
@@ -23,7 +25,7 @@ import java.io.File
 // cup it puts under the glance, the charger splash, and the weather on the glass (its own switch, off by default)
 class CentreTest {
     @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
-    @get:Rule val rule = queueRule()
+    @get:Rule val rule = createEmptyComposeRule()
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private fun has(tag: String) = rule.onAllNodes(hasTestTag(tag), true).fetchSemanticsNodes().isNotEmpty()
@@ -41,7 +43,7 @@ class CentreTest {
     }
 
     @Test fun theControlCentreShowsTheBarAndTheCoffeeLevel() {
-        rule.home {
+        ActivityScenario.launch(HomeActivity::class.java).use {
             open()
             for (t in listOf("flap-clock", "mug", "gauges", "bar-cup", "volume-media", "toggle-vibrate", "toggle-internet")) assertTrue(t, has(t))
             assertTrue("the specials board or its ask", has("media") || has("media-none") || has("media-allow"))
@@ -56,7 +58,7 @@ class CentreTest {
     }
 
     @Test fun aBrewDrainsTheCupAndShowsInTheLiveCup() {
-        rule.home {
+        ActivityScenario.launch(HomeActivity::class.java).use {
             open()
             rule.onNodeWithTag("brew-5", true).performScrollTo().performClick()
             d.pressBack() // the notifications question, if Android asks it, else the centre
@@ -74,7 +76,7 @@ class CentreTest {
     }
 
     @Test fun pluggingInSplashes() {
-        rule.home {
+        ActivityScenario.launch(HomeActivity::class.java).use {
             rule.waitUntil(8000) { has("home") }
             d.executeShellCommand("dumpsys battery unplug"); Thread.sleep(500)
             d.executeShellCommand("dumpsys battery set ac 1")
@@ -86,7 +88,7 @@ class CentreTest {
     @Test fun rainAndSnowSitOnTheGlance() {
         val before = weatherGlass(ctx)
         try {
-            rule.home {
+            ActivityScenario.launch(HomeActivity::class.java).use {
                 rule.waitUntil(8000) { has("home") }
                 // off (the default): page 1 as it was, rain or not
                 weatherGlass(ctx, false); Sky.kind = "rain"; rule.waitForIdle()
@@ -113,7 +115,7 @@ class CentreTest {
         val all = android.app.NotificationManager.INTERRUPTION_FILTER_ALL; val priority = android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY
         try {
             nm.setInterruptionFilter(all); freshModes()
-            rule.home {
+            ActivityScenario.launch(HomeActivity::class.java).use {
                 open()
                 assertTrue("no access line with the access", !has("mode-access"))
                 rule.onNodeWithTag("mode-work").performScrollTo().performClick()
@@ -148,7 +150,7 @@ class CentreTest {
         freshModes()
         val was = nm.currentInterruptionFilter
         try {
-            rule.home {
+            ActivityScenario.launch(HomeActivity::class.java).use {
                 open()
                 assertTrue("one line to Android's page", has("mode-access"))
                 rule.onNodeWithTag("mode-work").performScrollTo().performClick()
