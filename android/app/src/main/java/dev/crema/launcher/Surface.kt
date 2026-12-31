@@ -728,7 +728,7 @@ private fun DrawScope.trackSeven(k: String, w: Float, x: Float, u: Float, p: Pal
 }
 
 // group eight's outlines (Outline.qml), in dp: a mat and a painted wall, both plain; an opening under a beam; a block of paint cut with a knife; a wall
-// under stone brackets. "peeling-apps": no curls
+// under stone brackets. "peeling" on a low panel and "peeling-apps": a bare strip down one side, no curls
 internal fun groupEight(kind: String, w: Float, h: Float, tall: Boolean): String? { val y = riseEight(kind, tall); return when (kind.removeSuffix("-apps")) {
     "mat", "peeling" -> "M0 0H${w}V${h}H0Z"
     "timbered", "tracery" -> "M0 ${y}H${w}V${h}H0Z"
@@ -750,7 +750,11 @@ private fun partsEight(kind: String, size: Size, p: Palette, d: Density): Pair<D
             if (t) line(generateSequence(9f) { it + 9 }.takeWhile { it < h - 3 }.joinToString("") { "M$b ${it}H${w - b}" }, p.ink.copy(alpha = 0.09f))
             fill("M$a 0H${b}V${h}H${a}ZM${w - b} 0H${w - a}V${h}H${w - b}Z", brass)
             if (t) { val k = max(1, (h / 26).roundToInt()); fill((0 until k).joinToString("") { val z = (it + 0.5f) * h / k; listOf(m, w - m).joinToString("") { x -> "M$x ${z - 4.4f}L${x + 3} ${z}L$x ${z + 4.4f}L${x - 3} ${z}Z" } }, foam) } }
-        "peeling" -> if (t && h >= 160 && !kind.endsWith("-apps")) { val c = w * 0.64f; val z = h * 0.62f; val l = min(34f, w * 0.12f) // u along the edge, v in from it
+        "peeling" -> if (t && (h < 160 || kind.endsWith("-apps"))) { // the quiet form: down the right side the paint is gone, a ragged border, its broken edge pale over a shadow
+            val k = max(4, (h / 7).roundToInt()); val deeps = floatArrayOf(5f, 6.4f, 3.8f, 6.8f, 5.4f, 7f, 4.2f, 5.8f, 3.4f, 6.2f, 4.8f)
+            val ragged = (0..k).joinToString("L", "M") { i -> val e = min(1f, min(i, k - i) / 2f); "${w - deeps[i % 11] * (0.35f + 0.65f * e)} ${h * i / k}" }
+            fill("${ragged}L$w ${h}V0Z", p["liquid"]); line(ragged, Color.Black.copy(alpha = 0.45f), 2.6f); line(ragged, foam, 1.2f) }
+        else { val c = w * 0.64f; val z = h * 0.62f; val l = min(34f, w * 0.12f) // u along the edge, v in from it
             fun at(s: ((Float, Float) -> String) -> String) = s { a, v -> "${c + a * l} $v" } + s { a, v -> "${w - v * 0.7f} ${z + a * 28}" }
             fill(at { "M${it(-1.15f, 0f)}L${it(-0.94f, 3f)}L${it(-1.02f, 6f)}L${it(-0.8f, 8f)}L${it(0.86f, 10f)}L${it(1.02f, 6.4f)}L${it(0.9f, 4f)}L${it(1.2f, 0f)}Z" }, p["liquid"])
             fill(at { "M${it(-0.85f, 8f)}L${it(-0.6f, 12.4f)}L${it(-0.26f, 15.6f)}L${it(-0.06f, 21.4f)}L${it(0.18f, 18f)}L${it(0.4f, 19.2f)}L${it(0.72f, 13.4f)}L${it(1.1f, 8.6f)}L${it(0.4f, 11f)}L${it(-0.2f, 9.8f)}Z" }, Color.Black.copy(alpha = 0.45f))
@@ -871,7 +875,7 @@ fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
     "airlock", "carton" -> padding(top = 10.dp); "dome" -> padding(top = 12.dp, bottom = 10.dp); "falsefront" -> padding(start = 5.dp, top = 13.dp, end = 5.dp, bottom = 8.dp)
     "bunker" -> padding(start = 4.dp, top = 2.dp, end = 4.dp, bottom = 13.dp); "ruin" -> padding(top = 12.dp); "jigsaw" -> padding(top = 9.dp); "noren" -> padding(top = 9.dp); "sailcloth" -> padding(start = 6.dp, top = 9.dp, end = 6.dp, bottom = 9.dp)
     "rooftile" -> padding(top = 11.dp); "crooked" -> padding(top = 13.dp, bottom = 5.dp); "command" -> padding(3.dp); "hide" -> padding(start = 6.dp, top = 7.dp, end = 6.dp, bottom = 7.dp); "hatchway" -> padding(top = 9.dp, bottom = 6.dp)
-    "mat" -> padding(horizontal = 6.dp); "peeling" -> padding(top = 8.dp, end = 5.dp); "timbered" -> padding(start = 4.dp, top = 12.dp, end = 4.dp); "impasto" -> padding(4.dp); "tracery" -> padding(top = 14.dp, bottom = 5.dp); else -> this }
+    "mat" -> padding(horizontal = 6.dp); "peeling" -> padding(top = 8.dp, end = 6.dp); "timbered" -> padding(start = 4.dp, top = 12.dp, end = 4.dp); "impasto" -> padding(4.dp); "tracery" -> padding(top = 14.dp, bottom = 5.dp); else -> this }
 
 // the dock's tiles, clear of an edge that stands lower than the panel's top: the broken concrete, the knob, the rod, the spars
 fun Modifier.dockPad(look: Look): Modifier = when (look.world.outline) { "ruin", "jigsaw", "noren", "rooftile" -> padding(top = 9.dp); "crooked" -> padding(top = 11.dp, bottom = 3.dp); "hatchway" -> padding(top = 6.dp, bottom = 3.dp); "timbered" -> padding(top = 9.dp); "tracery" -> padding(top = 11.dp, bottom = 3.dp); "sailcloth", "hide" -> padding(vertical = 5.dp); else -> this }
