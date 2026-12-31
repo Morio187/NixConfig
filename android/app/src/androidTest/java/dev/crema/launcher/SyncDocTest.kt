@@ -52,6 +52,20 @@ class SyncDocTest {
     @Test fun anEmptyDocIsNoDoc() = cutShort("")
     @Test fun aHalfWrittenDocIsNoDoc() = cutShort("""{"fields":{"prefs.json:cafeTheme":{"v":"re""")
 
+    // the doc goes away while a screen may be reading it: gone at the read is no doc, not a crash
+    private fun readWhile(gone: () -> Unit) {
+        val tmp = File(ctx.filesDir, "sync-doc.race"); val end = System.currentTimeMillis() + 3000
+        val other = kotlin.concurrent.thread { var n = 0
+            while (System.currentTimeMillis() < end) { tmp.writeText("""{"fields":{},"counters":{},"n":"${"x".repeat(n++ % 50)}"}"""); tmp.renameTo(doc); gone() } }
+        try { while (other.isAlive) Sync.doc(ctx)?.let { assertTrue(it, it.startsWith("{\"fields\"")) } } finally { other.join(); tmp.delete() }
+        assertFalse("never taken for damaged", damaged.exists())
+    }
+    @Test fun aDocDeletedWhileItIsReadIsNoDoc() = readWhile { doc.delete() }
+    @Test fun pairingAgainWhileTheDocIsRead() {
+        org.junit.Assume.assumeFalse("this phone is really paired", Sync.paired(ctx))
+        try { readWhile { Sync.pair(ctx, """{"u":"https://crema-sync.invalid","s":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="}""") } } finally { Sync.unpair(ctx) }
+    }
+
     @Test fun aGoodDocReadsBack() {
         val good = """{"fields":{},"counters":{}}"""
         doc.writeText(good)

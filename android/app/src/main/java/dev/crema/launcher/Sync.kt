@@ -111,7 +111,8 @@ object Sync {
         // skins cost a parse on the main thread at every screen that asked)
         val stamp = f.lastModified() to f.length()
         kept?.let { (at, t) -> if (at == stamp) return t }
-        val t = f.readText()
+        // gone since the look above (deleted from outside): no doc. Any other read error is still an error: it must not pass for an empty doc
+        val t = try { f.readText() } catch (_: java.io.FileNotFoundException) { return null }
         if (runCatching { JSONObject(t) }.isSuccess) { kept = stamp to t; return t }
         android.util.Log.w("crema-sync", "the sync doc was damaged (${t.length} chars): set aside, the next pull brings it back")
         // nothing to send first: cut short between the two, a restart then finds no doc with nothing to send, never the reverse
@@ -140,7 +141,7 @@ object Sync {
         prefs(ctx).edit().putString("secret", java.util.Base64.getEncoder().encodeToString(wrapped)).putString("base", o.optString("u", BASE).ifEmpty { BASE })
             .putLong("version", 0).putBoolean("dirty", false).putString("device", "phone-" + java.util.UUID.randomUUID().toString().take(8))
             .remove("synced").remove("failed").apply()
-        docFile(ctx).delete()
+        synchronized(file) { docFile(ctx).delete(); kept = null } // not under a screen that is reading it
         state.intValue++
         return true
     }
