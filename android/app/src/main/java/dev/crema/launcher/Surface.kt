@@ -893,23 +893,23 @@ private fun DrawScope.trackNine(k: String, w: Float, x: Float, u: Float, p: Pale
 }
 
 // the older looks' first five outlines (Outline.qml), in dp: a mirror, its upper corners round; a hull over its float; round shoulders; boards stepping out
-// down both sides; a tent wider at its foot. "-apps", the quiet forms: bulbs at the upper corners only; no beams; no cuffs; one balloon; no pegs
-internal fun olderOne(kind: String, w: Float, h: Float, tall: Boolean): String? { val o = kind.removeSuffix("-apps"); val y = riseOlder(o, tall); return when (o) {
+// down both sides; a tent wider at its foot. "-apps", the quiet forms: bulbs at the upper corners only; no beams; no cuffs; no balloons; no pegs
+internal fun olderOne(kind: String, w: Float, h: Float, tall: Boolean): String? { val o = kind.removeSuffix("-apps"); val y = riseOlder(o, h); return when (o) {
     "vanity" -> { val r = vanityCorner(w, h, tall); val z = h - (if (tall) 6f else 2.4f); "M0 ${z}V${r}A$r $r 0 0 1 $r 0H${w - r}A$r $r 0 0 1 $w ${r}V${z}Z" }
-    "outrigger" -> { val f = h - (if (tall) 11 else 4); val c = if (tall) 6f else 4f; val a = if (tall) 30f else 12f; val b = if (tall) 52f else 24f; "M$c 0H${w - c}Q$w 0 $w ${c}V${f - a}Q$w $f ${w - b} ${f}H${b}Q0 $f 0 ${f - a}V${c}Q0 0 $c 0Z" }
+    "outrigger" -> { val f = h - (if (tall) 11 else 8); val c = if (tall) 6f else 4f; val a = if (tall) 30f else 12f; val b = if (tall) 52f else 24f; "M$c 0H${w - c}Q$w 0 $w ${c}V${f - a}Q$w $f ${w - b} ${f}H${b}Q0 $f 0 ${f - a}V${c}Q0 0 $c 0Z" }
     "collar" -> { val s = min(if (tall) 24f else (h - y) * 0.4f, w / 4); "M0 ${h}V${y + s}Q0 $y ${s * 1.3f} ${y}H${w - s * 1.3f}Q$w $y $w ${y + s}V${h}Z" }
     "clapboard" -> { val m = max(if (tall) 3 else 2, ((h - y) / (if (tall) 25 else 14)).roundToInt()); val s = (h - y) / m; val e = if (tall) 3.6f else 2f
         "M$e ${y}H${w - e}" + (1..m).joinToString("") { "L$w ${y + it * s}" + if (it < m) "H${w - e}" else "" } + "H0" + (m - 1 downTo 0).joinToString("") { "L$e ${y + it * s}" + if (it > 0) "H0" else "" } + "Z" }
     "awning" -> { val e = if (tall) 8f else 3f; "M$e ${y - 3}H${w - e}L$w ${h}H0Z" }
     else -> null
 } }
-private fun riseOlder(kind: String, tall: Boolean) = when (kind) { "collar" -> if (tall) 4f else 3f; "clapboard" -> if (tall) 7f else 5f; "awning" -> if (tall) 10f else 5f; else -> 0f }
+private fun riseOlder(kind: String, h: Float) = when (kind) { "collar" -> if (h >= 60) 4f else 3f; "clapboard" -> if (h > 95) 7f else 0f; "awning" -> if (h >= 60) 10f else 5f; else -> 0f }
 private fun vanityCorner(w: Float, h: Float, tall: Boolean) = min(if (tall) 30f else h * 0.45f, w / 4)
 
 // their parts, as Outline.qml's five(n): the shelf and the bulbs; the beams, the float and the lashings; the collar and the cuffs; the balloons, their
 // strings and the boards' edges; the awning's stripes, the ropes and the pegs
 private fun partsOlder(kind: String, size: Size, p: Palette, d: Density): Pair<DrawScope.() -> Unit, DrawScope.() -> Unit> {
-    val u = d.density; val w = size.width / u; val h = size.height / u; val t = h >= 60f; val o = kind.removeSuffix("-apps"); val y = riseOlder(o, t); val quiet = kind != o
+    val u = d.density; val w = size.width / u; val h = size.height / u; val t = h >= 60f; val o = kind.removeSuffix("-apps"); val y = riseOlder(o, h); val quiet = kind != o
     val brass = p["brass"]; val foam = p["foam"]; val deep = if (p.surface.luminance() < 0.4f) p["sunken"] else p.ink; val edge = p.ink.copy(alpha = 0.5f); val thin = p.ink.copy(alpha = 0.45f)
     val over = ArrayList<DrawScope.() -> Unit>()
     fun fill(s: String, c: Color) { val path = dpPath(s, u); over += { drawPath(path, c) } }
@@ -924,8 +924,8 @@ private fun partsOlder(kind: String, size: Size, p: Palette, d: Density): Pair<D
             else { val side = h - k - r; val m = max(1, (side / 34).roundToInt()); for (i in 0 until m) { val z = r + (i + 0.5f) * side / m; at += 0f to z; at += w to z }
                 val l = w - 2 * r; val g = max(2, (l / 34).roundToInt()); for (i in 0 until g) at += r + (i + 0.5f) * l / g to 0f }
             val bulbs = at.joinToString("") { (x, z) -> disc(x, z, b) }; fill(bulbs, foam); line(bulbs, deep) }
-        "outrigger" -> { val f = h - (if (t) 11 else 4); val a = h - (if (t) 5.6f else 2.2f); val e = if (t) 4f else 1.6f; val b = if (t) 5f else 2.4f; val at = listOf(w * 0.26f, w * 0.74f)
-            val wood = (if (quiet) "" else at.joinToString("") { x -> "M${x - b / 2} ${f - (if (t) 5 else 2)}H${x + b / 2}V${a}H${x - b / 2}Z" }) +
+        "outrigger" -> { val f = h - (if (t) 11 else 8); val a = h - (if (t) 5.6f else 3.4f); val e = if (t) 4f else 3f; val b = if (t) 5f else 4f; val at = listOf(w * 0.26f, w * 0.74f)
+            val wood = (if (quiet) "" else at.joinToString("") { x -> "M${x - b / 2} ${f - (if (t) 5 else 3)}H${x + b / 2}V${a}H${x - b / 2}Z" }) +
                 "M${w * 0.03f} ${a - e}Q${w * 0.08f} $a ${w * 0.16f} ${a}H${w * 0.84f}Q${w * 0.92f} $a ${w * 0.97f} ${a - e}Q${w * 0.94f} $h ${w * 0.82f} ${h}H${w * 0.18f}Q${w * 0.06f} $h ${w * 0.03f} ${a - e}Z"
             fill(wood, brass); line(wood, edge)
             if (t && !quiet) line(at.joinToString("") { x -> "M${x - 4} ${f - 4}l8 4.6M${x + 4} ${f - 4}l-8 4.6" }, deep) }
@@ -933,14 +933,14 @@ private fun partsOlder(kind: String, size: Size, p: Palette, d: Density): Pair<D
             val white = listOf(-1f, 1f).joinToString("") { s -> "M${c + s} ${a + e * 0.12f}Q${c + s * l * 0.5f} ${a - e * 0.06f} ${c + s * l} ${a}L${c + s * l * 1.04f} ${a + e * 0.3f}L${c + s * l * 0.46f} ${a + e}L${c + s} ${a + e * 0.34f}Z" } +
                 if (cuffs) "M-4 ${h - 24}H5V${h - 11}H-4ZM${w - 5} ${h - 24}H${w + 4}V${h - 11}H${w - 5}Z" else ""
             fill(white, foam); line(white, deep); if (cuffs) line("M1 ${h - 17.5f}h1M${w - 2} ${h - 17.5f}h1", deep) }
-        "clapboard" -> { val c = w * (if (quiet) 0.3f else 0.78f); val k = if (t) 1f else 0.56f
+        "clapboard" -> { val c = w * 0.78f; val k = 1f
             val all = listOf(floatArrayOf(-22f, 1.5f, 4.6f, 0f), floatArrayOf(-12f, 5f, 5f, 1f), floatArrayOf(-1f, 1.8f, 4.8f, 0f), floatArrayOf(9f, 5.4f, 5f, 1f), floatArrayOf(19.5f, 2f, 4.6f, 0f))
-            val balloons = if (quiet) listOf(floatArrayOf(-1f, 3f, 5f, 1f)) else all
+            val balloons = if (quiet || h <= 95) emptyList() else all
             fun balls(red: Float) = balloons.filter { it[3] == red }.joinToString("") { q -> val x = c + q[0] * k; val z = y - q[1] * k; val r = q[2] * k; "M${x + r} ${z}A$r ${r * 1.12f} 0 1 1 ${x - r} ${z}A$r ${r * 1.12f} 0 1 1 ${x + r} ${z}Z" }
-            val blue = balls(0f); if (blue.isNotEmpty()) { fill(blue, brass); line(blue, edge) }; fill(balls(1f), p["cherry"])
-            var lines = balloons.joinToString("") { q -> "M${c + q[0] * k} ${y - (q[1] - q[2] * 1.12f) * k}Q${c + q[0] * k * 0.8f} ${y + 7 * k} $c ${y + (if (quiet) 9 else 15) * k}" }
+            val blue = balls(0f); if (blue.isNotEmpty()) { fill(blue, brass); line(blue, edge) }; if (balloons.isNotEmpty()) fill(balls(1f), p["cherry"])
+            var lines = balloons.joinToString("") { q -> "M${c + q[0] * k} ${y - (q[1] - q[2] * 1.12f) * k}Q${c + q[0] * k * 0.8f} ${y + 7 * k} $c ${y + 15 * k}" }
             if (t) { val m = max(3, ((h - y) / 25).roundToInt()); val s = (h - y) / m; for (i in 1 until m) lines += "M1 ${y + i * s}H${if (quiet) 7 else if (i % 2 == 1) 24 else 15}M${w - 1} ${y + i * s}H${w - (if (quiet) 7 else if (i % 2 == 1) 15 else 24)}" }
-            line(lines, thin) }
+            if (lines.isNotEmpty()) line(lines, thin) }
         else -> { val e = if (t) 6f else 2f; val m = max(5, ((w + 2 * e) / (if (t) 17 else 10)).roundToInt() or 1); val s = (w + 2 * e) / m; val r = min(s / 2, if (t) 7f else 3.4f); val z = y - 1
             fun part(i: Int): String { val x = -e + i * s; return "M$x 0.5H${x + s}V${z}Q${x + s} ${z + r} ${x + s / 2} ${z + r}Q$x ${z + r} $x ${z}Z" }
             val pegs = t && !quiet; val cloth = (0 until m).joinToString("") { part(it) } + if (pegs) "M-8 ${h - 6}L-5 ${h - 7}L-3 ${h}H-6ZM${w + 8} ${h - 6}L${w + 5} ${h - 7}L${w + 3} ${h}H${w + 6}Z" else ""
@@ -976,7 +976,7 @@ private fun DrawScope.trackOlder(k: String, w: Float, x: Float, u: Float, p: Pal
         "bunch" -> { val c = x.coerceIn(9f, w - 9); "M${c + 2.0f} ${m + -12.0f}q7.8 0.4 7 8.4q-1.4 6.4 -8 8.6l0.6 3.4l-5 -1.8l2 -2.2q-5.6 -3.6 -5 -9.4q1.4 -7 8.4 -7z" }
         else -> { val c = x.coerceIn(8f, w - 8); "M${c + -1.1f} ${m + -13.0f}h2.2v5.6q5.9 0.8 6.3 6.5h-14.8q0.4 -5.7 6.3 -6.5zm-6.3 14h14.8q-0.4 5.8 -6.3 6.6v4h-2.2v-4q-5.9 -0.8 -6.3 -6.6z" } }
     translate(0f, size.height / 2 - m * u) {
-        if (fill.isNotEmpty()) drawPath(dpPath(fill, u), liquid)
+        if (fill.isNotEmpty()) drawPath(dpPath(fill, u), if (k == "bobber") p.accent else liquid)
         if (lines.isNotEmpty()) drawPath(dpPath(lines, u), lineInk, style = Stroke(1.5f * u))
         val body = dpPath(thumb, u)
         drawPath(body, when (k) { "starpath" -> p["foam"]; "plait" -> p["brass"]; else -> p["cherry"] }); drawPath(body, p.ink, style = Stroke(1.5f * u))
@@ -1053,7 +1053,7 @@ fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
     "vanity" -> padding(start = 3.dp, end = 3.dp, top = 3.dp, bottom = 6.dp); "outrigger" -> padding(bottom = 11.dp); "collar" -> padding(top = 16.dp); "clapboard" -> padding(top = 9.dp, start = 4.dp, end = 4.dp); "awning" -> padding(top = 14.dp, start = 4.dp, end = 4.dp); else -> this }
 
 // the dock's tiles, clear of an edge that stands lower than the panel's top: the broken concrete, the knob, the rod, the spars
-fun Modifier.dockPad(look: Look): Modifier = when (look.world.outline) { "ruin", "jigsaw", "noren", "rooftile" -> padding(top = 9.dp); "crooked" -> padding(top = 11.dp, bottom = 3.dp); "hatchway" -> padding(top = 6.dp, bottom = 3.dp); "timbered" -> padding(top = 9.dp); "tracery" -> padding(top = 11.dp, bottom = 3.dp); "grate" -> padding(bottom = 7.dp); "girder" -> padding(top = 6.dp, bottom = 5.dp); "turf" -> padding(top = 10.dp); "vanity" -> padding(bottom = 5.dp); "outrigger" -> padding(bottom = 9.dp); "collar" -> padding(top = 7.dp); "clapboard" -> padding(top = 7.dp); "awning" -> padding(top = 12.dp); "sailcloth", "hide" -> padding(vertical = 5.dp); else -> this }
+fun Modifier.dockPad(look: Look): Modifier = when (look.world.outline) { "ruin", "jigsaw", "noren", "rooftile" -> padding(top = 9.dp); "crooked" -> padding(top = 11.dp, bottom = 3.dp); "hatchway" -> padding(top = 6.dp, bottom = 3.dp); "timbered" -> padding(top = 9.dp); "tracery" -> padding(top = 11.dp, bottom = 3.dp); "grate" -> padding(bottom = 7.dp); "girder" -> padding(top = 6.dp, bottom = 5.dp); "turf" -> padding(top = 10.dp); "vanity" -> padding(bottom = 5.dp); "outrigger" -> padding(bottom = 9.dp); "collar" -> padding(top = 7.dp); "awning" -> padding(top = 12.dp); "sailcloth", "hide" -> padding(vertical = 5.dp); else -> this }
 
 // A skewed panel's content kept inside its lean (Glass.qml's slant): padded on both sides by the lean at the panel's
 // height as laid out (the tall lean until it is). Put it after the panel's border, before its own padding.

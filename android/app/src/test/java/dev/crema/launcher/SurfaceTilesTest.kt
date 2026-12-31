@@ -117,6 +117,8 @@ class SurfaceTilesTest {
             "dojo" to ("headband" to "knot"), "ashfog" to ("radio" to "handset"), "mineshaft" to ("torch" to "pickaxe"), "noirsepia" to ("necktie" to "cravat"), "whiphall" to ("chandelier" to "lash"),
             "generator" to ("furnace" to "heattower"), "slugrain" to ("sluice" to "glowfruit"), "bonfire" to ("woodpile" to "ashsword"), "skygarden" to ("windmill" to "skystone"), "potatofarm" to ("solarwing" to "planttray"),
             "dreamhouse" to ("compact" to "prop"), "wayfinder" to ("clawsail" to "prop"), "woe" to ("umbrella" to "prop"), "balloonhouse" to ("balloon" to "prop"), "islandlife" to ("fossil" to "prop"))
+        // these older looks keep their picture marks, which Pages.kt paints (LookSheets shows them): no drawn page mark to check below
+        assertEquals(setOf("dreamhouse", "wayfinder", "woe", "balloonhouse", "islandlife"), want.filterValues { it.second == "prop" }.keys)
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id]?.first ?: "", w.optString("switch"))
@@ -128,7 +130,7 @@ class SurfaceTilesTest {
             // the coin seen from its edge, the bare ball, the dull crystal and the palm in thin lines are outlines: their lines stand for the solid part
             assertTrue("$sw draws its solid part", states.withIndex().all { (on, p) -> p.first.isNotEmpty() || sw in setOf("coin", "ball", "crystal", "palm") && on == 0 && p.second.isNotEmpty() })
             assertTrue("$sw: on and off differ", states[0] != states[1] || sw == "lid") // the lid turns instead
-            if (pip == "prop") continue // an older look keeps its picture marks (Pages.kt)
+            if (pip == "prop") continue
             val marks = listOf(false to false, false to true, true to false).map { (f, o) -> pipPaths(pip, f, o) }
             for (m in marks) for (d in m.toList().filter { it.isNotEmpty() }) assertTrue("$pip: $d", PathParser().parsePathString(d).toNodes().isNotEmpty())
             assertTrue("$pip: empty, windows and here differ", marks.toSet().size == 3 || pip == "fin") // the fin marks here over the wave

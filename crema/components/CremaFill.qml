@@ -100,7 +100,7 @@ Rectangle {
         visible: root.kind !== ""
         preferredRendererType: Shape.CurveRenderer
         ShapePath { // the filled part
-            fillColor: root.kind === "lasso" ? Theme.c.brass : root.liquid // a rope is not the drink's colour
+            fillColor: root.kind === "lasso" ? Theme.c.brass : root.kind === "bobber" ? Theme.c.accent : root.liquid // a rope is not the drink's colour, nor is the sea
             strokeColor: "transparent"
             PathSvg {
                 path: {

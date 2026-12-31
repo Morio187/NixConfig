@@ -39,7 +39,7 @@ Item {
     Item {
         id: slip
         width: parent.width - 4
-        height: content.implicitHeight + 16 + cut.rise // a gable's text under its roof
+        height: content.implicitHeight + 16 + cut.rise + (cut.kind === "outrigger" ? 6 : 0) // a gable's text under its roof, a hull's above its float
         opacity: 1 - root.pull
         // Slips never land square: each hangs a little off true, turned around its hole.
         transform: [

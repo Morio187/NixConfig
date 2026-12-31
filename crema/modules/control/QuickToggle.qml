@@ -73,7 +73,8 @@ Tap {
 
     RowLayout {
         anchors.fill: parent
-        anchors.topMargin: ["ogee", "ironwork", "airlock", "carton", "ruin", "jigsaw", "noren", "rooftile", "crooked", "timbered", "tracery", "girder", "turf", "collar", "clapboard", "awning"].includes(root.button) ? face.rise : 0 // centred in the body under the point
+        anchors.topMargin: ["ogee", "ironwork", "airlock", "carton", "ruin", "jigsaw", "noren", "rooftile", "crooked", "timbered", "tracery", "girder", "turf", "collar", "awning"].includes(root.button) ? face.rise : 0 // centred in the body under the point
+        anchors.bottomMargin: root.button === "outrigger" ? 7 : 0 // in the hull, above its float
         anchors.leftMargin: root.button === "pill" ? 16 : 12 // clear of a pill's round ends
         anchors.rightMargin: root.button === "pill" ? 16 : 12
         spacing: 10

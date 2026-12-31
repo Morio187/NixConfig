@@ -59,7 +59,7 @@ Shape {
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
     readonly property real cut: kind === "tag" ? (tall ? 16 : Math.round(height * 0.3)) : kind === "shield" ? (tall ? 0 : Math.round(height * 0.32))
         : kind === "skew" ? (tall ? 14 : Math.round(height * 0.3)) : 0
-    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : kind === "airlock" ? (tall ? 10 : 5) : kind === "dome" ? (tall ? 12 : 6) : kind === "falsefront" || kind === "carton" ? (tall ? 10 : 5) : kind === "ruin" ? (tall ? 12 : 6) : kind === "jigsaw" ? (tall ? 9 : 5) : kind === "noren" || kind === "sailcloth" ? (tall ? 9 : 5) : kind === "rooftile" ? (tall ? 10 : 6) : kind === "crooked" || kind === "timbered" ? (tall ? 11 : 5) : kind === "tracery" ? (tall ? 13 : 5) : kind === "girder" ? (tall ? 9 : 4) : kind === "turf" ? (tall ? 9 : 5) : kind === "collar" ? (tall ? 4 : 3) : kind === "clapboard" ? (tall ? 7 : 5) : kind === "awning" ? (height > 130 ? 10 : tall ? 7 : 5) : 0 // the gable's rise above its eaves, the ogee's point
+    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : kind === "airlock" ? (tall ? 10 : 5) : kind === "dome" ? (tall ? 12 : 6) : kind === "falsefront" || kind === "carton" ? (tall ? 10 : 5) : kind === "ruin" ? (tall ? 12 : 6) : kind === "jigsaw" ? (tall ? 9 : 5) : kind === "noren" || kind === "sailcloth" ? (tall ? 9 : 5) : kind === "rooftile" ? (tall ? 10 : 6) : kind === "crooked" || kind === "timbered" ? (tall ? 11 : 5) : kind === "tracery" ? (tall ? 13 : 5) : kind === "girder" ? (tall ? 9 : 4) : kind === "turf" ? (tall ? 9 : 5) : kind === "collar" ? (tall ? 4 : 3) : kind === "clapboard" ? (height > 95 ? 7 : 0) : kind === "awning" ? (height > 130 ? 10 : tall ? 7 : 5) : 0 // the gable's rise above its eaves, the ogee's point
     readonly property real foot: kind === "shield" && tall ? 18 : 0 // below the panel
     // the hull's chamfer, the screen's corner and bow, the notch's radius, the tape's band (from the corner, along it)
     readonly property real chamfer: tall ? 10 : Math.min(8, Math.round(height * 0.22))
@@ -267,8 +267,8 @@ Shape {
             return "";
         }
         if (kind === "outrigger") {
-            const f = h - (h > 130 ? 11 : t ? 7 : 3), a = h - (h > 130 ? 5.6 : t ? 3.6 : 1.8), e = t ? 4 : 1.6, b = t ? 5 : 2.4, at = [w * 0.26, w * 0.74];
-            if (n === 2) return at.map(x => `M${x - b / 2} ${f - (t ? 5 : 2)}H${x + b / 2}V${a}H${x - b / 2}Z`).join("") + `M${w * 0.03} ${a - e}Q${w * 0.08} ${a} ${w * 0.16} ${a}H${w * 0.84}Q${w * 0.92} ${a} ${w * 0.97} ${a - e}Q${w * 0.94} ${h} ${w * 0.82} ${h}H${w * 0.18}Q${w * 0.06} ${h} ${w * 0.03} ${a - e}Z`; // two beams, the float
+            const pill = h < 44, f = h - (h > 130 ? 11 : pill ? 3 : 8), a = h - (h > 130 ? 5.6 : pill ? 1.8 : 3.4), e = t ? 4 : pill ? 1.6 : 3, b = t ? 5 : 4, at = [w * 0.26, w * 0.74];
+            if (n === 2) return at.map(x => `M${x - b / 2} ${f - (t ? 5 : pill ? 2 : 3)}H${x + b / 2}V${a}H${x - b / 2}Z`).join("") + `M${w * 0.03} ${a - e}Q${w * 0.08} ${a} ${w * 0.16} ${a}H${w * 0.84}Q${w * 0.92} ${a} ${w * 0.97} ${a - e}Q${w * 0.94} ${h} ${w * 0.82} ${h}H${w * 0.18}Q${w * 0.06} ${h} ${w * 0.03} ${a - e}Z`; // two beams, the float
             if (n === 4 && h > 130) return at.map(x => `M${x - 4} ${f - 4}l8 4.6M${x + 4} ${f - 4}l-8 4.6`).join(""); // the lashings
             return "";
         }
@@ -279,7 +279,7 @@ Shape {
             return "";
         }
         if (kind === "clapboard") {
-            const c = w * (!t && w > h * 5 ? 0.5 : 0.78), k = t ? 1 : 0.56, p = [[-22, 1.5, 4.6, 0], [-12, 5, 5, 1], [-1, 1.8, 4.8, 0], [9, 5.4, 5, 1], [19.5, 2, 4.6, 0]];
+            const c = w * 0.78, k = 1, p = h <= 95 ? [] : [[-22, 1.5, 4.6, 0], [-12, 5, 5, 1], [-1, 1.8, 4.8, 0], [9, 5.4, 5, 1], [19.5, 2, 4.6, 0]];
             const ball = q => { const X = c + q[0] * k, Y = y - q[1] * k, r = q[2] * k; return `M${X + r} ${Y}A${r} ${r * 1.12} 0 1 1 ${X - r} ${Y}A${r} ${r * 1.12} 0 1 1 ${X + r} ${Y}Z`; };
             if (n === 2) return p.filter(q => !q[3]).map(ball).join("");
             if (n === 3) return p.filter(q => q[3]).map(ball).join("");
@@ -546,7 +546,7 @@ Shape {
         }
         if (kind === "hatchway") { const b = tall ? 30 : 11; return `M${i} ${i}H${w - b}L${w - i} ${b}V${h - i}H${i}Z`; }
         if (kind === "vanity") { const R = Math.min(tall ? 30 : h * 0.45, w / 4), z = h - (tall ? 6 : 2.4); return `M${i} ${z}V${R}A${R - i} ${R - i} 0 0 1 ${R} ${i}H${w - R}A${R - i} ${R - i} 0 0 1 ${w - i} ${R}V${z}Z`; }
-        if (kind === "outrigger") { const f = h - (h > 130 ? 11 : tall ? 7 : 3), c = tall ? 6 : 4, a = tall ? 30 : 12, b = tall ? 52 : 24; return `M${i + c} ${i}H${w - i - c}Q${w - i} ${i} ${w - i} ${i + c}V${f - a}Q${w - i} ${f} ${w - i - b} ${f}H${i + b}Q${i} ${f} ${i} ${f - a}V${i + c}Q${i} ${i} ${i + c} ${i}Z`; }
+        if (kind === "outrigger") { const f = h - (h > 130 ? 11 : h < 44 ? 3 : 8), c = tall ? 6 : 4, a = tall ? 30 : 12, b = tall ? 52 : 24; return `M${i + c} ${i}H${w - i - c}Q${w - i} ${i} ${w - i} ${i + c}V${f - a}Q${w - i} ${f} ${w - i - b} ${f}H${i + b}Q${i} ${f} ${i} ${f - a}V${i + c}Q${i} ${i} ${i + c} ${i}Z`; }
         if (kind === "collar") { const s = Math.min(tall ? 24 : (h - rise) * 0.4, w / 4); return `M${i} ${h - i}V${rise + s}Q${i} ${rise} ${i + s * 1.3} ${rise}H${w - i - s * 1.3}Q${w - i} ${rise} ${w - i} ${rise + s}V${h - i}Z`; }
         if (kind === "clapboard") { const m = Math.max(tall ? 3 : 2, Math.round((h - rise) / (tall ? 25 : 14))), s = (h - i - rise) / m, o = tall ? 3.6 : 2; let d = `M${i + o} ${rise}H${w - i - o}`; for (let n = 1; n <= m; n++) d += `L${w - i} ${rise + n * s}` + (n < m ? `H${w - i - o}` : ""); d += `H${i}`; for (let n = m - 1; n >= 0; n--) d += `L${i + o} ${rise + n * s}` + (n ? `H${i}` : ""); return d + "Z"; }
         if (kind === "awning") { const e = tall ? 8 : 3; return `M${i + e} ${rise - 3}H${w - i - e}L${w - i} ${h - i}H${i}Z`; }

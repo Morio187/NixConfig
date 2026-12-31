@@ -55,7 +55,8 @@ Rectangle {
     }
     RowLayout {
         anchors.fill: parent
-        anchors.topMargin: ["rooftile", "timbered", "tracery", "girder", "turf", "collar", "clapboard", "awning"].includes(root.button) ? face.rise : 0 // two lines of text, clear of the tiles
+        anchors.topMargin: ["rooftile", "timbered", "tracery", "girder", "turf", "collar", "awning"].includes(root.button) ? face.rise : 0 // two lines of text, clear of the tiles
+        anchors.bottomMargin: root.button === "outrigger" ? 7 : 0 // in the hull, above its float
         anchors.leftMargin: root.button === "pill" ? 12 : 6
         anchors.rightMargin: root.button === "pill" ? 16 : 12
         spacing: 8
