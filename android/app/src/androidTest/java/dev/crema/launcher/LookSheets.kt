@@ -77,6 +77,7 @@ class LookSheets {
         fun k(pkg: String) = mine.firstOrNull { it.componentName.packageName == pkg }?.let { it.componentName.flattenToString() + "#" + it.user.hashCode() }
         val pins = listOf(Folder("", listOfNotNull(k("com.google.android.apps.maps"), k("com.google.android.gm"), k("com.google.android.calendar"))).entry()) +
             listOfNotNull(k("com.google.android.youtube"), k("com.android.chrome"), k("com.google.android.deskclock"))
+        val home = List(InstrumentationRegistry.getArguments().getString("pins")?.toInt() ?: pins.size) { pins[it % pins.size] } // `-e pins 7`: from five on, home is a grid
         val root = java.io.File(ctx.filesDir, "sheets").apply { mkdirs() }
         val centreOnly = InstrumentationRegistry.getArguments().getString("frames") == "centre"
         val cut = mutableListOf<String>()
@@ -84,7 +85,7 @@ class LookSheets {
             Looks.all(ctx).withIndex().filter { it.index in from..to }.forEach { (i, l) ->
                 val dir = java.io.File(root, "%02d-%s".format(i, l.id.ifEmpty { "house" })).apply { deleteRecursively(); mkdirs() }
                 java.io.File(dir, "name.txt").writeText(l.name)
-                prefs.edit().putString("look", l.id).putString("pins", pins.joinToString("\n")).remove("pages").putBoolean("wallFollows", false)
+                prefs.edit().putString("look", l.id).putString("pins", home.joinToString("\n")).remove("pages").putBoolean("wallFollows", false)
                     .putBoolean("systemColors", false).commit()
                 launch()
                 Thread.sleep(1200) // the live wallpaper turns to the look

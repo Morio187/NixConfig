@@ -127,7 +127,7 @@ fun Modifier.lookSurface(look: Look, p: Palette, shape: Shape, texture: Boolean 
         val rivets = if (w.outline == "hull" && tall) listOf(Offset(rivet, rivet), Offset(size.width - rivet, rivet),
             Offset(rivet, size.height - rivet), Offset(size.width - rivet, size.height - rivet)) else emptyList()
         val tape = if (w.outline == "taped") tapePath(size.width, size.height, this) else null
-        val parts = if (w.outline in partedOutlines && !(plain && w.outline in bareTiles)) parts(w.outline, size, p, this) else null
+        val parts = if (w.outline in partedOutlines && !(plain && w.outline in bareTiles)) parts(if (shape === shapes["ledge"]) "ledge" else w.outline, size, p, this) else null
         val marks = if (w.outline in shapedOutlines) shapedMarks(w.outline, size, tall, p, edge, this, plain) else null
         onDrawWithContent {
             marks?.invoke(this)
@@ -165,7 +165,7 @@ fun Modifier.lookInk(look: Look, p: Palette, shape: Shape, plain: Boolean = fals
 
 // a shaped look's outline and marks where the other looks keep their rounded box: home's glance and greeting, page 1's
 // apps, the control centre (homeShape, lookMarks)
-fun homeShape(look: Look, radius: Dp): Shape = if (look.world.outline in shapedOutlines) lookShape(look, radius) else RoundedCornerShape(radius)
+fun homeShape(look: Look, radius: Dp, apps: Boolean = false): Shape = if (look.world.outline in shapedOutlines) lookShape(look, radius, apps) else RoundedCornerShape(radius)
 // an app tile's: no knobs, ice or iron round so small a thing, so no room kept for them
 private val bareTiles = setOf("knobs", "shards", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges")
 fun tileShape(look: Look, radius: Dp): Shape = if (look.world.outline in setOf("knobs", "ironwork", "dome", "falsefront", "carton")) RoundedCornerShape(radius) else homeShape(look, radius)
@@ -191,7 +191,7 @@ internal val shapedOutlines = setOf("stepped", "waterline", "suitcase", "box", "
 // groups four and five: parts of these stand behind the panel and over its edge, outside its silhouette (partsFour, partsFive)
 internal val partedOutlines = setOf("ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges")
 // group five's, drawn on the panel itself, under its words
-private val fiveOutlines = setOf("airlock", "dome", "falsefront", "carton", "ledges")
+private val fiveOutlines = setOf("airlock", "dome", "falsefront", "carton", "ledges", "ledge")
 
 // Outline.qml's marks of the shaped looks, under the content: the hull band under its wave (14 dp, 6 on a short panel),
 // the suitcase's straps and buckles (tall) and its handle standing up above the top, the box's string and bow (tall),
@@ -453,12 +453,13 @@ internal fun groupFive(kind: String, w: Float, h: Float, tall: Boolean, i: Float
     "falsefront" -> { val o = if (tall) 5 else 2; val g = w * 0.27f; val top = if (tall) 3f else 1.5f
         "M$o ${y}H${w / 2 - g}V${top}H${w / 2 + g}V${y}H${w - o}V${h - legsFive(kind, tall)}H${o}Z" }
     "carton" -> "M0 ${y}H${w}V${h}H0Z"
-    "ledges" -> { val q = max(1f, bendFive(h, tall) - i); "M$i ${i}H${w - i - q}A$q $q 0 0 1 ${w - i} ${i + q}V${h - i}H${i}Z" }
+    "ledges", "ledge" -> { val q = max(1f, bendFive(kind, h, tall) - i); "M$i ${i}H${w - i - q}A$q $q 0 0 1 ${w - i} ${i + q}V${h - i}H${i}Z" }
     else -> null
 } }
 private fun riseFive(kind: String, tall: Boolean) = when (kind) { "airlock", "carton" -> if (tall) 10f else 5f; "dome" -> if (tall) 12f else 6f; "falsefront" -> if (tall) 13f else 6f; else -> 0f }
 private fun legsFive(kind: String, tall: Boolean) = when (kind) { "dome" -> if (tall) 10f else 5f; "falsefront" -> if (tall) 8f else 4f; else -> 0f }
-private fun bendFive(h: Float, tall: Boolean) = if (tall) 46f else (h * 0.42f).roundToInt().toFloat()
+// "ledge": the ledges round a panel of app tiles, its corner tighter and with one band, clear of the last tile
+private fun bendFive(kind: String, h: Float, tall: Boolean) = if (tall) (if (kind == "ledge") 24f else 46f) else (h * 0.42f).roundToInt().toFloat()
 
 private fun parts(kind: String, size: Size, p: Palette, d: Density) = if (kind in fiveOutlines) partsFive(kind, size, p, d) else partsFour(kind, size, p, d)
 
@@ -496,8 +497,8 @@ internal fun partsFive(kind: String, size: Size, p: Palette, d: Density): Pair<D
             val a = if (t) 13f else 7f; val z = h - (if (t) 10 else 8)
             over += fill("M${m - a} ${h}V${z}L${m - a / 2} ${z + 2.5f}L$m ${z}L${m + a / 2} ${z + 2.5f}L${m + a} ${z}V${h}Z", brass.copy(alpha = 0.6f))
             if (t) over += line(buildString { var x = 5f; while (x < w - 3) { if (abs(x - m) > 15) append("M$x ${h - 1}V${h - 4.5f}"); x += 5 } }, brass, 1f) }
-        else -> { val q = bendFive(h, t); val k = 1.8f
-            over += fill((if (t) listOf(8f to 34, 11.4f to 24, 14.8f to 14) else listOf(7f to 4)).joinToString("") { (o, c) -> val r = q - o; val s = r - k; val l = if (t) c * ((h - q - 9) / 34).coerceIn(0f, 1f) else c.toFloat() // short panels, short ends
+        else -> { val q = bendFive(kind, h, t); val k = 1.8f
+            over += fill((if (kind == "ledge") listOf(7.5f to 34) else if (t) listOf(8f to 34, 11.4f to 24, 14.8f to 14) else listOf(7f to 4)).joinToString("") { (o, c) -> val r = q - o; val s = r - k; val l = if (t) c * ((h - q - 9) / 34).coerceIn(0f, 1f) else c.toFloat() // short panels, short ends
                 "M${w - q - l} ${o}H${w - q}A$r $r 0 0 1 ${w - o} ${q}V${q + l}H${w - o - k}V${q}A$s $s 0 0 0 ${w - q} ${o + k}H${w - q - l}Z" }, brass)
             over += line(groupFive(kind, w, h, t, 1f)!!, p.accent, if (t) 2f else 1.4f); over += line(groupFive(kind, w, h, t, if (t) 5f else 3.5f)!!, brass, if (t) 2f else 1.4f) }
     }
@@ -586,8 +587,8 @@ private fun pixelPath(w: Float, h: Float, i: Float, d: Density): Path = with(d) 
 // One shape per outline, kept; its path is made when a panel's size changes, never per frame.
 private val shapes = ConcurrentHashMap<String, Shape>()
 
-fun lookShape(look: Look, radius: Dp): Shape = when (val o = look.world.outline) {
-    "arch", "tag", "shield", "gable", "skew", "hull", "crt", "notched", "stepped", "waterline", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges" -> shapes.getOrPut(o) { OutlineShape(o) }
+fun lookShape(look: Look, radius: Dp, apps: Boolean = false): Shape = when (val o = if (apps && look.world.outline == "ledges") "ledge" else look.world.outline) { // apps: the panel holds app tiles
+    "arch", "tag", "shield", "gable", "skew", "hull", "crt", "notched", "stepped", "waterline", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "ledge" -> shapes.getOrPut(o) { OutlineShape(o) }
     else -> RoundedCornerShape(radius)
 }
 

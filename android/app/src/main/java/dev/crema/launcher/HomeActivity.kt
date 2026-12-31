@@ -895,7 +895,7 @@ fun Home(apps: LauncherApps) {
                         // a short row: the glass fits its apps and sits centred, each at the grid's cell width (in line with the dock)
                         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                             val w = maxWidth / 5
-                            Row(Modifier.panel(1, still).background(pal(1).glass, homeShape(look, radius)).lookInk(look, pal(1), homeShape(look, radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), homeShape(look, radius))
+                            Row(Modifier.panel(1, still).background(pal(1).glass, homeShape(look, radius, apps = true)).lookInk(look, pal(1), homeShape(look, radius, apps = true)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), homeShape(look, radius, apps = true))
                                 .lookPad(look).padding(vertical = 12.dp, horizontal = 6.dp).testTag("curated")) {
                                 // keyed by place and entry: an entry that shifts gets a fresh node that reports its place again
                                 entries.forEachIndexed { i, e -> androidx.compose.runtime.key(i, e) { Box(Modifier.width(w).landing("grid:$i", { hot }, look, pal(1), dot = false), contentAlignment = Alignment.TopCenter) { cell(e, "grid:$i", "grid:$i", pal(1), Modifier) } } }
@@ -904,7 +904,7 @@ fun Home(apps: LauncherApps) {
                     else
                         // the glass's 12 dp inside the grid, not around it: a last name's descenders and shadow draw in it, unclipped
                         LazyVerticalGrid(GridCells.Fixed(5), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
-                            modifier = Modifier.panel(1, still).background(pal(1).glass, homeShape(look, radius)).lookInk(look, pal(1), homeShape(look, radius)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), homeShape(look, radius)).lookPad(look)) {
+                            modifier = Modifier.panel(1, still).background(pal(1).glass, homeShape(look, radius, apps = true)).lookInk(look, pal(1), homeShape(look, radius, apps = true)).border((look.world.border).dp, pal(1).inkFaint.copy(alpha = 0.3f), homeShape(look, radius, apps = true)).lookPad(look).padding(horizontal = if (look.world.outline == "ledges") 6.dp else 0.dp)) { // its inner line, clear of the names
                             // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
                             itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> Box { Box(Modifier.landing("grid:$i", { hot }, look, pal(1), dot = false)) { cell(e, "grid:$i", "grid:$i", pal(1), Modifier) } } } // place + entry: unique, and fresh when shifted
                         }
@@ -1025,7 +1025,7 @@ fun Home(apps: LauncherApps) {
             }
             // the dock: the phone's everyday five, on the look's glass
             Row(
-                Modifier.fillMaxWidth().testTag("dock").keyPart(keyParts, 1).semantics { this[GlassDark] = panelDark[2] }.panel(2) { drawer.progress == 0f }.background(pal(2).glass, lookShape(look, radius)).lookSurface(look, pal(2), lookShape(look, radius)).border((look.world.border).dp, pal(2).inkFaint.copy(alpha = 0.3f), lookShape(look, radius)).lookInset(look).padding(10.dp),
+                Modifier.fillMaxWidth().testTag("dock").keyPart(keyParts, 1).semantics { this[GlassDark] = panelDark[2] }.panel(2) { drawer.progress == 0f }.background(pal(2).glass, lookShape(look, radius, apps = true)).lookSurface(look, pal(2), lookShape(look, radius, apps = true)).border((look.world.border).dp, pal(2).inkFaint.copy(alpha = 0.3f), lookShape(look, radius, apps = true)).lookInset(look).padding(10.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 // five places, always: an empty one is still somewhere to drop, and shows itself while an app is carried
