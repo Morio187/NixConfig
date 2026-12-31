@@ -1127,8 +1127,8 @@ var boulevard = {
 // Invaders: an old arcade's things, every edge square
 var coinop = {
     // the launcher: my own critter in blocks, one eye, three legs; the eye solid
-    prop_blockcritter: { d: "M8 4h8v3h3v7h-3v6h-2.6v-4h-2.8v4H8v-6H5V7h3Z",
-        fill: "M10 8.4h4v3.4h-4Z" },
+    prop_blockcritter: { d: "M9 3.4h6v2.2h2.6v2.6H20v4.8h-2.4v2.6H6.4V13H4V8.2h2.4V5.6H9ZM7.6 15.6v4.6M12 15.6v5M16.4 15.6v4.6",
+        fill: "M9.8 8.2h4.4v4H9.8Z" },
     // the tool: a stick on its box; the ball and the button solid
     prop_ballstick: { d: "M4 15h16v5.5H4ZM10 15V8.6",
         fill: "M12.7 5.8a2.7 2.7 0 1 1-5.4 0a2.7 2.7 0 1 1 5.4 0ZM14.4 12.4h3.4V15h-3.4Z" },
@@ -1194,10 +1194,10 @@ var riddler = {
 var reedwind = {
     // the launcher: a round red sun; one leaf before it solid
     prop_maplesun: { d: "M4.4 15.6A8.6 8.6 0 1 1 19.6 15.6M12 17.4V21",
-        fill: "M12 17.4L13.41 15.25L14.9 15.12L17.85 15.2L15.81 13.07L14.69 12.41L16.64 11.36L18.78 8.36L15.15 8.98L13.31 10.24L13.54 7.55L12 3.8L10.46 7.55L10.69 10.24L8.85 8.98L5.22 8.36L7.36 11.36L9.31 12.41L8.19 13.07L6.15 15.2L9.1 15.12L10.59 15.25Z" },
+        fill: "M12.0 15.2L13.6 14.7L15.1 14.9L17.6 14.3L16.2 12.2L15.9 11.7L16.9 10.9L18.1 8.1L15.0 8.0L13.8 8.7L13.9 6.8L12.0 4.0L10.1 6.8L10.2 8.7L9.0 8.0L5.9 8.1L7.1 10.9L8.1 11.7L7.8 12.2L6.4 14.3L8.9 14.9L10.4 14.7Z" },
     // the tool: a glass bell in the wind; its paper strip solid
-    prop_glasschime: { d: "M7.8 12.4C3.4 9.8 4 3.4 12 3.4S20.6 9.8 16.2 12.4M12 1.6v1.8M10.4 10h3.2M12 10v5",
-        fill: "M9.2 15h5.6v7L12 20.6L9.2 22Z" },
+    prop_glasschime: { d: "M9.6 13.6A5.9 5.9 0 1 1 14.4 13.6M12 1v1.2M10.8 10.4h2.4M12 10.4v6",
+        fill: "M9.4 16.4h5.2v6L12 21L9.4 22.4Z" },
     // the battery: a gourd to drink from, filling; the stopper solid
     prop_ricegourd: { d: "M12 5.6a3.4 3.4 0 0 1 2.4 5.8C17.6 12.4 19 14.2 19 16c0 3-3 4.6-7 4.6S5 19 5 16c0-1.8 1.4-3.6 4.6-4.6A3.4 3.4 0 0 1 12 5.6ZM9.2 11.6Q12 12.8 14.8 11.6",
         fill: "M10.6 2.4h2.8v3.2h-2.8Z", level: "M12 5.6a3.4 3.4 0 0 1 2.4 5.8C17.6 12.4 19 14.2 19 16c0 3-3 4.6-7 4.6S5 19 5 16c0-1.8 1.4-3.6 4.6-4.6A3.4 3.4 0 0 1 12 5.6Z" },

@@ -902,7 +902,7 @@ object CatGeometry {
         fun curve(a: DoubleArray, b: DoubleArray, e: DoubleArray) { p!!.p.add(a); p!!.p.add(b); p!!.p.add(e); x = e[0]; y = e[1] }
         // long straight edges get points in between, or they would cut across a curved back
         fun line(a: Double, b: Double) {
-            val n = ceil(hypot(a - x, b - y) / 3).toInt().let { if (it == 0) 1 else it }
+            val n = ceil(hypot(a - x, b - y) / 3 - 1e-9).toInt().let { if (it == 0) 1 else it }
             val sx = x; val sy = y
             fun at(j: Double) = pt(sx + (a - sx) * j / n, sy + (b - sy) * j / n)
             for (k in 0 until n) curve(at(k + 1.0 / 3), at(k + 2.0 / 3), at(k + 1.0))

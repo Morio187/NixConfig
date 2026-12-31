@@ -621,7 +621,7 @@ private fun DrawScope.trackSix(k: String, w: Float, x: Float, u: Float, p: Palet
             "M$c ${m - 3}Q${c + 4} ${m - 9.5f} ${c + 10.5f} ${m - 8}Q${c + 10.5f} ${m - 0.5f} ${c + 4} ${m + 1}Q${c + 8} ${m + 2.5f} ${c + 6.5f} ${m + 8.5f}Q${c + 2} ${m + 8} $c ${m + 3.5f}Q${c - 2} ${m + 8} ${c - 6.5f} ${m + 8.5f}Q${c - 8} ${m + 2.5f} ${c - 4} ${m + 1}Q${c - 10.5f} ${m - 0.5f} ${c - 10.5f} ${m - 8}Q${c - 4} ${m - 9.5f} $c ${m - 3}Z" }
         "pieces" -> { val c = x.coerceIn(9f, w - 12); val y = m - 6 // a knob on top and at the right, a hollow at the left
             "M${c - 8} ${y}H${c - 1.8f}A3.4 3.4 0 1 1 ${c + 1.8f} ${y}H${c + 8}V${y + 6.2f}A3.4 3.4 0 1 1 ${c + 8} ${y + 9.8f}V${y + 16}H${c - 8}V${y + 9.8f}A3.4 3.4 0 1 0 ${c - 8} ${y + 6.2f}Z" }
-        "reeds" -> "M${x.coerceIn(9f, w - 9)} ${m + 3}l-1.3 -0.2l-1.9 1.0l0.7 -2.0l-1.0 0.1l-1.4 0.1l-3.6 -1.0l3.2 -1.7l1.5 -0.5l-1.5 -1.4l-1.9 -3.6l3.9 1.3l1.6 1.3l0.1 -2.4l1.6 -4.0l1.6 4.0l0.1 2.4l1.6 -1.3l3.9 -1.3l-1.9 3.6l-1.5 1.4l1.5 0.5l3.2 1.7l-3.6 1.0l-1.4 -0.1l-1.0 -0.1l0.7 2.0l-1.9 -1.0z"
+        "reeds" -> "M${x.coerceIn(9f, w - 9)} ${m + 3}l1.9 -0.5l1.7 0.2l2.8 -0.7l-1.6 -2.5l-0.4 -0.6l1.3 -0.9l1.3 -3.3l-3.5 -0.1l-1.4 0.7l0.1 -2.2l-2.3 -3.2l-2.3 3.2l0.1 2.2l-1.4 -0.7l-3.5 0.1l1.3 3.3l1.3 0.9l-0.4 0.6l-1.6 2.5l2.8 0.7l1.7 -0.2z"
         else -> { val c = x.coerceIn(11f, w - 11); val y = m + 1 // a spyglass pulled out, its wide end ahead
             "M${c - 11} ${y - 2.5f}H${c - 4}V${y - 4}H${c + 3}V${y - 5.5f}H${c + 11}V${y + 5.5f}H${c + 3}V${y + 4}H${c - 4}V${y + 2.5f}H${c - 11}ZM${c - 4} ${y - 2.5f}V${y + 2.5f}M${c + 3} ${y - 4}V${y + 4}" } }
     translate(0f, size.height / 2 - m * u) {

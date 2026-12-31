@@ -373,7 +373,7 @@ Rectangle {
                         const c = Math.max(9, Math.min(w - 12, x)), a = h / 2 - 6, b = h / 2 + 10;
                         return `M${c - 8} ${a}H${c - 1.8}A3.4 3.4 0 1 1 ${c + 1.8} ${a}H${c + 8}V${a + 6.2}A3.4 3.4 0 1 1 ${c + 8} ${a + 9.8}V${b}H${c - 8}V${a + 9.8}A3.4 3.4 0 1 0 ${c - 8} ${a + 6.2}Z`;
                     }
-                    if (k === "reeds") { const c = Math.max(9, Math.min(w - 9, x)); return `M${c} ${h / 2 + 3}l-1.3 -0.2l-1.9 1.0l0.7 -2.0l-1.0 0.1l-1.4 0.1l-3.6 -1.0l3.2 -1.7l1.5 -0.5l-1.5 -1.4l-1.9 -3.6l3.9 1.3l1.6 1.3l0.1 -2.4l1.6 -4.0l1.6 4.0l0.1 2.4l1.6 -1.3l3.9 -1.3l-1.9 3.6l-1.5 1.4l1.5 0.5l3.2 1.7l-3.6 1.0l-1.4 -0.1l-1.0 -0.1l0.7 2.0l-1.9 -1.0z`; }
+                    if (k === "reeds") { const c = Math.max(9, Math.min(w - 9, x)); return `M${c} ${h / 2 + 3}l1.9 -0.5l1.7 0.2l2.8 -0.7l-1.6 -2.5l-0.4 -0.6l1.3 -0.9l1.3 -3.3l-3.5 -0.1l-1.4 0.7l0.1 -2.2l-2.3 -3.2l-2.3 3.2l0.1 2.2l-1.4 -0.7l-3.5 0.1l1.3 3.3l1.3 0.9l-0.4 0.6l-1.6 2.5l2.8 0.7l1.7 -0.2z`; }
                     if (k === "pennants") { // a spyglass pulled out, its wide end ahead
                         const c = Math.max(11, Math.min(w - 11, x)), m = h / 2 + 1;
                         return `M${c - 11} ${m - 2.5}H${c - 4}V${m - 4}H${c + 3}V${m - 5.5}H${c + 11}V${m + 5.5}H${c + 3}V${m + 4}H${c - 4}V${m + 2.5}H${c - 11}ZM${c - 4} ${m - 2.5}V${m + 2.5}M${c + 3} ${m - 4}V${m + 4}`;

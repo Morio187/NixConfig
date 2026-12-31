@@ -1788,7 +1788,7 @@ function pieces(d) {
     let i = 0, cmd = "", p = null, x = 0, y = 0, qx = 0, qy = 0;
     const num = () => +t[i++], curve = (a, b, e) => { p.p.push(a, b, e); x = e[0]; y = e[1]; };
     // long straight edges get points in between, or they would cut across a curved back
-    const line = (a, b) => { const n = Math.ceil(Math.hypot(a - x, b - y) / 3) || 1, sx = x, sy = y; for (let k = 0; k < n; k++) { const f = j => [sx + (a - sx) * j / n, sy + (b - sy) * j / n]; curve(f(k + 1 / 3), f(k + 2 / 3), f(k + 1)); } };
+    const line = (a, b) => { const n = Math.ceil(Math.hypot(a - x, b - y) / 3 - 1e-9) || 1, sx = x, sy = y; for (let k = 0; k < n; k++) { const f = j => [sx + (a - sx) * j / n, sy + (b - sy) * j / n]; curve(f(k + 1 / 3), f(k + 2 / 3), f(k + 1)); } };
     const quad = (a, b, e, f) => { const s = [x, y]; qx = a; qy = b; curve(mixP(s, [a, b], 2 / 3), mixP([e, f], [a, b], 2 / 3), [e, f]); };
     while (i < t.length) {
         if (/[A-Z]/.test(t[i]))
