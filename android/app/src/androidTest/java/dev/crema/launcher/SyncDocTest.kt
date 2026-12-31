@@ -66,6 +66,28 @@ class SyncDocTest {
         try { readWhile { Sync.pair(ctx, """{"u":"https://crema-sync.invalid","s":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="}""") } } finally { Sync.unpair(ctx) }
     }
 
+    // paired with another laptop while the first one's answer is on its way: that answer is dropped. The new pairing keeps its empty doc and
+    // its version 0, so the next pull takes everything from the new laptop and nothing of the old one's goes over to it
+    private fun pairedAnew(during: suspend (c: Sync.Copy, again: () -> Unit) -> Unit) {
+        org.junit.Assume.assumeFalse("this phone is really paired", Sync.paired(ctx))
+        val code = { s: String -> """{"u":"https://crema-sync.invalid","s":"$s"}""" }
+        try {
+            assertTrue(Sync.pair(ctx, code("AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=")))
+            Sync.Kept(ctx).run { doc = """{"fields":{},"counters":{},"of":"first"}"""; dirty = true; version = 6 }
+            runCatching { kotlinx.coroutines.runBlocking { during(Sync.Kept(ctx)) { assertTrue(Sync.pair(ctx, code("HxECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="))) } } }
+            assertNull("the old laptop's doc is not in the new pairing", Sync.doc(ctx))
+            assertEquals("the next pull starts from nothing", 0L, prefs.getLong("version", -1))
+            assertFalse("nothing to send to the new laptop", prefs.getBoolean("dirty", true))
+        } finally { Sync.unpair(ctx) }
+    }
+    private val old = """{"version":7,"blob":"theirs"}"""
+    @Test fun aPullAnsweredAfterPairingAnewIsDropped() = pairedAnew { c, again -> Sync.take(c, org.json.JSONObject(old)) { mine, _ -> again(); mine } }
+    @Test fun aSendAnsweredAfterPairingAnewIsDropped() {
+        var sent = 0
+        pairedAnew { c, again -> Sync.send(c, { _, _ -> sent++; again(); 409 to old }, { mine, _ -> mine }) }
+        assertEquals("the new pairing's doc never goes to the old laptop", 1, sent)
+    }
+
     @Test fun aGoodDocReadsBack() {
         val good = """{"fields":{},"counters":{}}"""
         doc.writeText(good)

@@ -67,7 +67,7 @@ object Sync {
     fun paired(ctx: Context) = prefs(ctx).contains("secret")
     // forget the laptop on this phone only: the secret and its bookkeeping go, the doc (the café, the look, the cat) stays.
     // Nothing is sent: the laptop and the server never hear of it
-    fun unpair(ctx: Context) { prefs(ctx).edit().clear().commit(); state.intValue++ }
+    fun unpair(ctx: Context) { synchronized(file) { prefs(ctx).edit().clear().commit() }; state.intValue++ }
 
     // ---- what the sync page shows (Settings.kt), all from this phone's own record ----
     val state = androidx.compose.runtime.mutableIntStateOf(0) // goes up when a sync is tried or the pairing changes
@@ -138,10 +138,12 @@ object Sync {
         if (o.optString("u", BASE).let { it.isNotEmpty() && !it.startsWith("https://") }) return false // a scanned code names the server: never plain HTTP
         val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, keystoreKey()) }
         val wrapped = c.iv + c.doFinal(s)
-        prefs(ctx).edit().putString("secret", java.util.Base64.getEncoder().encodeToString(wrapped)).putString("base", o.optString("u", BASE).ifEmpty { BASE })
-            .putLong("version", 0).putBoolean("dirty", false).putString("device", "phone-" + java.util.UUID.randomUUID().toString().take(8))
-            .remove("synced").remove("failed").apply()
-        synchronized(file) { docFile(ctx).delete(); kept = null } // not under a screen that is reading it
+        synchronized(file) { // the secret and the doc in one step: a sync still under way for the last laptop finds itself outdated (Kept), and no screen is reading the doc
+            prefs(ctx).edit().putString("secret", java.util.Base64.getEncoder().encodeToString(wrapped)).putString("base", o.optString("u", BASE).ifEmpty { BASE })
+                .putLong("version", 0).putBoolean("dirty", false).putString("device", "phone-" + java.util.UUID.randomUUID().toString().take(8))
+                .remove("synced").remove("failed").apply()
+            docFile(ctx).delete(); kept = null
+        }
         state.intValue++
         return true
     }
@@ -177,22 +179,27 @@ object Sync {
     // ---- the phone's copy: the doc, the server version it was last in step with, and whether it holds a change the server
     // doesn't. A change is saved here before it is sent, so a lost connection or a closed app only delays it ----
     interface Copy { var doc: String; var version: Long; var dirty: Boolean }
+    internal class PairedAnew : java.io.IOException("paired anew meanwhile")
+    // the copy of the pairing it was made under: paired anew or unpaired since, it reads and writes nothing more (PairedAnew), so what the
+    // last laptop's server still answers never gets into the new pairing. Make it before the keys are read
     internal class Kept(val ctx: Context) : Copy { // internal: SyncDocTest saves through it
+        private val of = prefs(ctx).getString("secret", null)
+        private fun <T> now(f: () -> T): T = synchronized(file) { if (prefs(ctx).getString("secret", null) != of) throw PairedAnew(); f() }
         override var doc: String
-            get() = doc(ctx) ?: EMPTY
+            get() = now { doc(ctx) ?: EMPTY }
             set(v) { // on the disk before the rename: else a sudden power-off can leave the renamed file empty
-                synchronized(file) {
+                now {
                     val t = File(ctx.filesDir, "sync-doc.tmp"); java.io.FileOutputStream(t).use { it.write(v.toByteArray()); it.fd.sync() }
                     check(t.renameTo(docFile(ctx))) { "sync doc not saved" }
                     kept = docFile(ctx).let { f -> (f.lastModified() to f.length()) to v } // what was written, as written
                 }
                 saved.intValue++ }
         override var version: Long
-            get() = prefs(ctx).getLong("version", 0)
-            set(v) { prefs(ctx).edit().putLong("version", v).commit() }
+            get() = now { prefs(ctx).getLong("version", 0) }
+            set(v) { now { prefs(ctx).edit().putLong("version", v).commit() } }
         override var dirty: Boolean
-            get() = prefs(ctx).getBoolean("dirty", false)
-            set(v) { prefs(ctx).edit().putBoolean("dirty", v).commit() }
+            get() = now { prefs(ctx).getBoolean("dirty", false) }
+            set(v) { now { prefs(ctx).edit().putBoolean("dirty", v).commit() } }
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO) // outlives a home screen: a look switch re-creates it
     private val net = Mutex() // one exchange with the server at a time
@@ -221,27 +228,29 @@ object Sync {
             }
         }
     }
-    private suspend fun send(ctx: Context, k: Keys, js: CatJs?) = send(Kept(ctx), { doc, version ->
+    private suspend fun send(ctx: Context, c: Copy, k: Keys, js: CatJs?) = send(c, { doc, version ->
         val body = seal(k.key, doc).toRequestBody("text/plain".toMediaType()) // the body is the sealed blob itself (worker.js)
         (try { call(Request.Builder().url(url(ctx, k, "state")).put(body).header("If-Match", version.toString()), k) } catch (e: java.io.IOException) { mark(ctx, false); throw e })
             .use { mark(ctx, it.code == 200 || it.code == 409); it.code to it.body!!.string() }
     }, { mine, blob -> (js ?: CatJs.open(ctx))?.call("syncMerge", mine, open(k.key, blob)) })
 
+    // the server's answer to a pull, merged into the copy
+    internal suspend fun take(c: Copy, o: JSONObject, merge: suspend (mine: String, blob: String) -> String) = copy.withLock {
+        if (!o.isNull("blob")) c.doc = merge(c.doc, o.getString("blob"))
+        c.version = o.optLong("version")
+    }
+
     // the laptop's state, merged into the phone's; returns what the phone should wear (WEARS ids → values), or null
     suspend fun pull(ctx: Context, js: CatJs): JSONObject? = withContext(Dispatchers.IO) {
-        val k = secret(ctx)?.let { keys(it) } ?: return@withContext null
+        val c = Kept(ctx); val k = secret(ctx)?.let { keys(it) } ?: return@withContext null
         net.withLock {
             val o = (try { call(Request.Builder().url(url(ctx, k, "state")), k) } catch (e: java.io.IOException) { mark(ctx, false); throw e })
                 .use { mark(ctx, it.isSuccessful); if (!it.isSuccessful) return@withContext null; JSONObject(it.body!!.string()) }
-            val c = Kept(ctx)
-            copy.withLock {
-                if (!o.isNull("blob")) c.doc = js.call("syncMerge", c.doc, open(k.key, o.getString("blob")))
-                c.version = o.optLong("version")
-            }
-            try { send(ctx, k, js) } catch (e: java.io.IOException) { android.util.Log.w("crema-sync", "push", e) } // what came in still counts
+            take(c, o) { mine, blob -> js.call("syncMerge", mine, open(k.key, blob)) }
+            try { send(ctx, c, k, js) } catch (e: PairedAnew) { throw e } catch (e: java.io.IOException) { android.util.Log.w("crema-sync", "push", e) } // what came in still counts
         }
         // read last: a look picked while the server answered stays on
-        val f = copy.withLock { JSONObject(Kept(ctx).doc) }.getJSONObject("fields")
+        val f = copy.withLock { JSONObject(c.doc) }.getJSONObject("fields")
         JSONObject().also { w -> WEARS.forEach { id -> f.optJSONObject(id)?.let { w.put(id, it.get("v")) } } }
     }
 
@@ -250,14 +259,13 @@ object Sync {
         val app = ctx.applicationContext
         scope.launch {
             try {
-                val k = secret(app)?.let { keys(it) } ?: return@launch
-                val c = Kept(app)
+                val c = Kept(app); val k = secret(app)?.let { keys(it) } ?: return@launch
                 copy.withLock {
                     val doc = set(c.doc, id, valueJson, prefs(app).getString("device", "phone")!!, System.currentTimeMillis()) ?: return@launch
                     c.dirty = true // first: a save cut short then sends an unchanged doc, never keeps a change to itself
                     c.doc = doc
                 }
-                net.withLock { send(app, k, null) }
+                net.withLock { send(app, c, k, null) }
             } catch (e: Exception) { android.util.Log.w("crema-sync", "push", e) }
         }
     }
@@ -265,12 +273,12 @@ object Sync {
     // a change made from the whole doc (tins bought or opened): saved before the caller hears of it, then sent
     suspend fun change(ctx: Context, make: suspend (doc: String, device: String) -> JSONObject?): JSONObject? = withContext(Dispatchers.IO) {
         val app = ctx.applicationContext; val c = Kept(app)
-        val got = copy.withLock {
+        val got = try { copy.withLock {
             val o = make(c.doc, prefs(app).getString("device", "phone")!!) ?: return@withContext null
             c.dirty = true; c.doc = o.getString("doc"); o
-        }
+        } } catch (_: PairedAnew) { return@withContext null } // made from the last pairing's doc
         scope.launch {
-            try { val k = secret(app)?.let { keys(it) } ?: return@launch; net.withLock { send(app, k, null) } }
+            try { val k = secret(app)?.let { keys(it) } ?: return@launch; net.withLock { send(app, c, k, null) } }
             catch (e: Exception) { android.util.Log.w("crema-sync", "push", e) }
         }
         got
