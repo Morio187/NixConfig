@@ -18,7 +18,7 @@ Rectangle {
     property real shown: level
     // the shaped looks' own sliders (Theme.world.slider), on a lying track tall enough for a thumb; a standing fill (the
     // mug's coffee) and a thin bar keep the house's liquid
-    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "rail", "radar", "boulevard"].includes(Theme.world.slider) ? Theme.world.slider : ""
+    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "lasso", "radar", "boulevard"].includes(Theme.world.slider) ? Theme.world.slider : ""
     readonly property bool open: kind !== "" && kind !== "strap" && kind !== "shutter" // no trough: the ropes, the line, the rail
 
     color: open ? "transparent" : Theme.c.sunken
@@ -65,7 +65,7 @@ Rectangle {
     // "belt" a conveyor on its rollers, an onion riding it; "clump" a ball that grows as it rolls, things stuck to it; "climb" a
     // rope on ice pegs, a strawberry; "trail" a winding path in dashes, dots after the pin; "wick" a wick burnt up to a flame that grows;
     // "wires" three wires joined up to the level, cut ends after the spark; "depth" floats on a diver's line, full or empty, a
-    // flare; "rail" rails on sleepers, a handcar; "radar" sweeps running out from the left, a blip on its line; "boulevard" a road
+    // flare; "lasso" a slack rope, a thin line ahead, its loop; "radar" sweeps running out from the left, a blip on its line; "boulevard" a road
     // with a dashed middle, an open car
     Shape {
         id: shaped
@@ -76,13 +76,14 @@ Rectangle {
         readonly property real cell: (w + 3) / cells - 3
         function tall(p: real): real { return (h / 2 - 1) * (0.35 + 0.65 * (1 - Math.abs(2 * p / Math.max(1, w) - 1))); }
         function bend(x: real): real { return h * 0.66 - Math.sin(x / 11) * 2.5; } // the trail
+        function slack(x: real): real { return h / 2 + Math.sin(x / 19) * 1.6; } // the lasso
         function big(): real { return 4.5 + (h / 2 - 7.5) * root.shown; } // the ball's radius
         function rail(x: real): real { return h - 4 - (h - 8) * x / Math.max(1, w); }
         anchors.fill: parent
         visible: root.kind !== ""
         preferredRendererType: Shape.CurveRenderer
         ShapePath { // the filled part
-            fillColor: root.liquid
+            fillColor: root.kind === "lasso" ? Theme.c.brass : root.liquid // a rope is not the drink's colour
             strokeColor: "transparent"
             PathSvg {
                 path: {
@@ -153,10 +154,10 @@ Rectangle {
                     if (k === "wick") { return x > 0 ? `M0 ${h - 5}H${x}V${h - 2}H0Z` : ""; }
                     if (k === "wires") return x > 1 ? [-6.5, -1.5, 3.5].map(o => `M0 ${h / 2 + o}H${x}V${h / 2 + o + 3}H0Z`).join("") : "";
                     if (k === "depth") { let d = ""; for (let p = 6; p + 4 <= x; p += 13) d += `M${p - 4} ${h / 2}a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z`; return d; }
-                    if (k === "rail") { // the rail, a sleeper under it every 11 px
-                        let d = x > 0 ? `M0 ${h - 6.5}H${x}V${h - 4}H0Z` : "";
-                        for (let p = 2; p + 6 <= x; p += 11) d += `M${p} ${h - 3.2}H${p + 6}V${h - 0.4}H${p}Z`;
-                        return d;
+                    if (k === "lasso") { // the rope, 4.5 px thick, hanging a little slack
+                        if (x < 1) return "";
+                        const at = [...Array(Math.ceil(x / 6) + 1).keys()].map(i => Math.min(x, i * 6));
+                        return "M" + at.map(p => `${p} ${(shaped.slack(p) - 2.3).toFixed(1)}`).join("L") + "L" + at.reverse().map(p => `${p} ${(shaped.slack(p) + 2.3).toFixed(1)}`).join("L") + "Z";
                     }
                     if (k === "radar") { let d = ""; for (let p = 1; p + 8 <= x; p += 11) d += `M${p} 1.5Q${p + 11} ${h / 2} ${p} ${h - 1.5}Q${p + 4} ${h / 2} ${p} 1.5Z`; return d; }
                     if (k === "boulevard") { // the road, its middle line left open
@@ -172,7 +173,7 @@ Rectangle {
         ShapePath { // the lines: ropes, the fishing line, the rail, the slats, the strap's holes
             fillColor: root.kind === "strap" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.45) : "transparent"
             strokeColor: root.kind === "strap" ? "transparent" : Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, root.kind === "shutter" ? 0.4 : 0.6)
-            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller", "belt", "clump", "climb", "wick", "wires", "depth", "rail", "radar", "boulevard"].includes(root.kind) ? 1.5 : 2
+            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller", "belt", "clump", "climb", "wick", "wires", "depth", "lasso", "radar", "boulevard"].includes(root.kind) ? 1.5 : 2
             PathSvg {
                 path: {
                     const k = root.kind, w = shaped.w, h = shaped.h, x = shaped.x0;
@@ -238,9 +239,10 @@ Rectangle {
                         for (let p = 6; p + 4 <= w; p += 13) { if (p + 4 > x) d += `M${p - 4} ${h / 2}a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z`; if (p + 13 + 4 <= w) d += `M${p + 4} ${h / 2}H${p + 9}`; else last = p + 4; }
                         return d + `M${last} ${h / 2}H${w}`;
                     }
-                    if (k === "rail") { // the rail ahead, its sleepers thin
-                        let d = `M${x} ${h - 5.2}H${w}`;
-                        for (let p = 2; p + 6 <= w; p += 11) if (p + 6 > x) d += `M${p} ${h - 1.8}H${p + 6}`;
+                    if (k === "lasso") { // the twist across the rope, then the line ahead
+                        let d = "";
+                        for (let p = 3; p + 2 < x; p += 5) d += `M${p - 1.8} ${shaped.slack(p) + 2.1}L${p + 1.8} ${shaped.slack(p) - 2.1}`;
+                        for (let p = x; p < w; p += 6) d += `${p === x ? "M" : "L"}${p} ${shaped.slack(p)}`;
                         return d;
                     }
                     if (k === "radar") { let d = ""; for (let p = 1; p + 8 <= w; p += 11) if (p + 8 > x) d += `M${p} 1.5Q${p + 9} ${h / 2} ${p} ${h - 1.5}`; return d; }
@@ -274,7 +276,7 @@ Rectangle {
             }
         }
         ShapePath { // the thumb
-            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" || ["climb", "trail", "depth", "radar"].includes(root.kind) ? Theme.c.cherry : root.kind === "boulevard" ? Theme.c.accent : root.kind === "rail" ? Theme.c.brass : root.kind === "clump" ? Theme.c.brass : root.kind === "wick" ? Theme.c.liquid : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
+            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" || ["climb", "trail", "depth", "radar"].includes(root.kind) ? Theme.c.cherry : root.kind === "boulevard" ? Theme.c.accent : root.kind === "lasso" ? Theme.c.brass : root.kind === "clump" ? Theme.c.brass : root.kind === "wick" ? Theme.c.liquid : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
             strokeColor: Theme.c.ink
             strokeWidth: root.kind === "strap" || root.kind === "tanks" ? 2.5 : root.kind === "dial" || root.kind === "strike" ? 0.5 : 1.5
             joinStyle: ShapePath.MiterJoin
@@ -322,12 +324,12 @@ Rectangle {
                         return "M" + [...Array(16).keys()].map(i => { const a = i * Math.PI / 8, r = i % 2 ? 3 : i % 4 ? 5.5 : 9.2; return `${(c + r * Math.sin(a)).toFixed(1)} ${(m - r * Math.cos(a)).toFixed(1)}`; }).join("L") + "Z";
                     }
                     if (k === "depth") { // a flare held up: the stick, the burst at its head
-                        const c = Math.max(7, Math.min(w - 7, x)), y = 6.5;
-                        return `M${c - 2} ${y + 3}H${c + 2}V${h - 0.8}H${c - 2}ZM` + [...Array(12).keys()].map(i => { const a = i * Math.PI / 6, r = i % 2 ? 2.9 : 6; return `${(c + r * Math.sin(a)).toFixed(1)} ${(y - r * Math.cos(a)).toFixed(1)}`; }).join("L") + "Z";
+                        const c = Math.max(9, Math.min(w - 9, x)), y = 8.2;
+                        return `M${c - 2.6} ${y + 4.6}H${c + 2.6}V${h}H${c - 2.6}ZM` + [...Array(12).keys()].map(i => { const a = i * Math.PI / 6, r = i % 2 ? 4 : 8; return `${(c + r * Math.sin(a)).toFixed(1)} ${(y - r * Math.cos(a)).toFixed(1)}`; }).join("L") + "Z";
                     }
-                    if (k === "rail") { // the handcar: its deck, two wheels, the post and the pump bar across it
-                        const c = Math.max(11, Math.min(w - 11, x)), b = h - 6.5;
-                        return `M${c - 10} ${b - 5.5}H${c + 10}V${b - 3}H${c - 10}ZM${c - 8.5} ${b - 1.8}a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0ZM${c + 3.9} ${b - 1.8}a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0ZM${c - 2.5} ${b - 5.5}L${c} ${b - 10}L${c + 2.5} ${b - 5.5}M${c - 8} ${b - 8}L${c + 8} ${b - 12}`;
+                    if (k === "lasso") { // the open loop, the knot the rope runs through
+                        const c = Math.max(14, Math.min(w - 12, x)), m = h / 2, e = (a, b) => `M${c - a} ${m}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0Z`;
+                        return e(11.5, m - 0.8) + e(8, m - 4.2) + `M${c - 14} ${m - 3}H${c - 9.5}V${m + 3}H${c - 14}Z`;
                     }
                     if (k === "radar") { const c = Math.max(5, Math.min(w - 5, x)), m = h / 2; return `M${c} 0.5V${h - 0.5}M${c - 4.5} ${m}a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z`; }
                     if (k === "boulevard") { // a low open car: long bonnet, raked windscreen, two wheels

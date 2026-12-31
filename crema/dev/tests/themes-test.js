@@ -53,7 +53,7 @@ const four={cupsaucer:"inked/inked/straw",dalgona:"pricked/pricked/",refill:"gab
     erdgold:"ogee/ogee/bough",underworld:"pillars/pillars/river",vaultbrew:"cog/cog/dial",powersuit:"pauldron/pauldron/tanks",determination:"pixel/pixel/strike",
     inkturf:"splat/splat/roller",sumie:"brushed/brushed/stroke",impossible:"block/block/stairs",gardenhonk:"picket/picket/hose",rapture:"fan/fan/gauge",
     lineon:"ticket/ticket/belt",rollroast:"knobs/knobs/clump",summit:"shards/shards/climb",lookout:"cabin/cabin/trail",gaslamp:"ironwork/ironwork/wick",
-    crewshift:"airlock/airlock/wires",deepbase:"dome/dome/depth",frontiertown:"falsefront/falsefront/rail",box:"carton/carton/radar",sunsetcity:"awning/awning/boulevard"};
+    crewshift:"airlock/airlock/wires",deepbase:"dome/dome/depth",frontiertown:"falsefront/falsefront/lasso",box:"carton/carton/radar",sunsetcity:"ledges/ledges/boulevard"};
 for (const t of T.list) if (!T.cafeLooks[t.id]) a.strictEqual([T.worldOf(t.id).outline,T.worldOf(t.id).button,T.worldOf(t.id).slider].join("/"),four[t.id]??"//",t.id);
 // the shaped looks' switch and pip are theirs alone (SwitchMark.qml, ShapePip.qml; Centre.kt, Pages.kt), with props,
 // words and a sound family of their own; every text and its ground reads at 4.5:1 at least by day and by night: the

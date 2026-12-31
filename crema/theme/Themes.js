@@ -162,9 +162,9 @@ const shaped = [
     { id: "gaslamp", name: "Gaslamp hunt", price: 2000, about: "Wet cobbles, wrought iron and one lantern still lit.", aboutDe: "Nasses Pflaster, Schmiedeeisen und eine Laterne, die noch brennt." },
     { id: "crewshift", name: "Emergency meeting", price: 1600, about: "A hull plate, loose wires to join and one red button.", aboutDe: "Eine Bordwand, lose Kabel zum Verbinden und ein roter Knopf." },
     { id: "deepbase", name: "Deep base", price: 1900, about: "A glass dome on the sea floor, floats on a line and a flare.", aboutDe: "Eine Glaskuppel am Meeresgrund, Schwimmer an der Leine und eine Fackel." },
-    { id: "frontiertown", name: "Frontier town", price: 1700, about: "Painted shop fronts, a handcar on the rails and swing doors.", aboutDe: "Bemalte Ladenfronten, eine Draisine auf den Schienen und Schwingtüren." },
+    { id: "frontiertown", name: "Frontier town", price: 1700, about: "Painted shop fronts, a lasso and swing doors.", aboutDe: "Bemalte Ladenfronten, ein Lasso und Schwingtüren." },
     { id: "box", name: "Cardboard box", price: 1500, about: "Brown card, a strip of tape and somebody looking out.", aboutDe: "Brauner Karton, ein Streifen Klebeband und jemand, der herausschaut." },
-    { id: "sunsetcity", name: "Sunset city", price: 1800, about: "Striped awnings, an open car and a palm before the sun.", aboutDe: "Gestreifte Markisen, ein offener Wagen und eine Palme vor der Sonne." }
+    { id: "sunsetcity", name: "Sunset city", price: 1800, about: "A rounded hotel corner in neon, an open car and a palm before the sun.", aboutDe: "Eine runde Hotelecke in Neon, ein offener Wagen und eine Palme vor der Sonne." }
 ];
 for (const t of shaped)
     list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
@@ -639,15 +639,15 @@ const worlds = {
     // glass over a white hull, floats on a line, a flare
     deepbase: { round: 1, border: 2, solid: true, display: "Jost*", ui: "B612", weight: 600,
         outline: "dome", button: "dome", slider: "depth", switch: "flare", pip: "pod" },
-    // timber, rails, swing doors, a wagon wheel
+    // timber, a lasso, swing doors, a wagon wheel
     frontiertown: { round: 0, border: 1, solid: true, display: "Besley", ui: "Literata", weight: 700,
-        outline: "falsefront", button: "falsefront", slider: "rail", switch: "saloon", pip: "wagon" },
+        outline: "falsefront", button: "falsefront", slider: "lasso", switch: "saloon", pip: "wagon" },
     // card, tape, sweeps and a blip, eyes in a slot
     box: { round: 0, border: 1, solid: true, display: "Oswald", ui: "IBM Plex Sans Condensed", figures: "ui", caps: true, track: 1, weight: 600,
         outline: "carton", button: "carton", slider: "radar", switch: "lurk", pip: "crate" },
-    // a striped awning, a road, a palm
+    // a hotel corner in neon, a road, a palm
     sunsetcity: { round: 0.4, border: 1, solid: true, display: "Dancing Script", ui: "Jost*", figures: "ui", displayFrom: 18, weight: 700,
-        outline: "awning", button: "awning", slider: "boulevard", switch: "palm", pip: "sundown" }
+        outline: "ledges", button: "ledges", slider: "boulevard", switch: "palm", pip: "sundown" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
