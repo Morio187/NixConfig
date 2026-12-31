@@ -13853,9 +13853,42 @@
     "caps": true,
     "track": 1,
     "signature": "",
-    "props": null,
-    "words": null,
-    "sound": "",
+    "props": {
+     "emblem": "prop_blockcritter",
+     "tool": "prop_ballstick",
+     "battery": "prop_blockcell",
+     "money": [
+      "token",
+      "tokens",
+      "prop_arcadetoken"
+     ],
+     "counter": "prop_arcadebox",
+     "tray": "prop_coindoor",
+     "rail": "card"
+    },
+    "words": {
+     "away": "BEHIND THE SHELTER",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "The shelter",
+     "lockWord": "Is shut",
+     "unlockLead": "Cannon",
+     "unlockWord": "at the ready",
+     "lightFrom": "Screen light from",
+     "darkFrom": "Dark screen from",
+     "power": "Leave the game",
+     "awake": "Hold the line",
+     "awakeIcon": "videogame_asset",
+     "notes": [
+      "lower the shutter",
+      "pause the wave",
+      "leave the arcade",
+      "next wave",
+      "other player",
+      "pull the plug"
+     ]
+    },
+    "sound": "arcade",
     "trim": "",
     "outline": "bunker",
     "button": "bunker",
@@ -13870,9 +13903,13 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true,
-    "pen": "house",
+    "house": false,
+    "pen": "coinop",
     "icons": {}
+   },
+   "system": {
+    "seed": "060806",
+    "style": "VIBRANT"
    }
   },
   {
@@ -13928,9 +13965,42 @@
     "caps": false,
     "track": 1,
     "signature": "",
-    "props": null,
-    "words": null,
-    "sound": "",
+    "props": {
+     "emblem": "prop_leafmoth",
+     "tool": "prop_angletorch",
+     "battery": "prop_rainbarrel",
+     "money": [
+      "bottle cap",
+      "bottle caps",
+      "prop_crowncap"
+     ],
+     "counter": "prop_ivyshutter",
+     "tray": "prop_trailpack",
+     "rail": "plank"
+    },
+    "words": {
+     "away": "OUT PAST THE WALL",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "The gate",
+     "lockWord": "Barred",
+     "unlockLead": "The path",
+     "unlockWord": "is clear",
+     "lightFrom": "Green light from",
+     "darkFrom": "Torchlight from",
+     "power": "Leave the ruins",
+     "awake": "Keep a torch lit",
+     "awakeIcon": "flashlight_on",
+     "notes": [
+      "bar the gate",
+      "rest in the grass",
+      "move on",
+      "start the generator",
+      "other traveller",
+      "let the ivy win"
+     ]
+    },
+    "sound": "creepers",
     "trim": "",
     "outline": "ruin",
     "button": "ruin",
@@ -13945,9 +14015,13 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true,
-    "pen": "house",
+    "house": false,
+    "pen": "thicket",
     "icons": {}
+   },
+   "system": {
+    "seed": "74B256",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -14003,9 +14077,42 @@
     "caps": false,
     "track": 0,
     "signature": "",
-    "props": null,
-    "words": null,
-    "sound": "",
+    "props": {
+     "emblem": "prop_silkhat",
+     "tool": "prop_readglass",
+     "battery": "prop_inkvial",
+     "money": [
+      "riddle coin",
+      "riddle coins",
+      "prop_riddlecoin"
+     ],
+     "counter": "prop_standtrunk",
+     "tray": "prop_puzzlebox",
+     "rail": "card"
+    },
+    "words": {
+     "away": "OUT FOR A CLUE",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "The case",
+     "lockWord": "Is closed",
+     "unlockLead": "A riddle",
+     "unlockWord": "is waiting",
+     "lightFrom": "Parlour light from",
+     "darkFrom": "Gaslight from",
+     "power": "Close the book",
+     "awake": "Think it over",
+     "awakeIcon": "extension",
+     "notes": [
+      "lock the drawer",
+      "sleep on it",
+      "close the case",
+      "start over",
+      "other solver",
+      "clear the table"
+     ]
+    },
+    "sound": "parlour",
     "trim": "",
     "outline": "jigsaw",
     "button": "jigsaw",
@@ -14020,9 +14127,13 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true,
-    "pen": "house",
+    "house": false,
+    "pen": "riddler",
     "icons": {}
+   },
+   "system": {
+    "seed": "8F6F75",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -14078,9 +14189,42 @@
     "caps": false,
     "track": 0,
     "signature": "",
-    "props": null,
-    "words": null,
-    "sound": "",
+    "props": {
+     "emblem": "prop_maplesun",
+     "tool": "prop_glasschime",
+     "battery": "prop_ricegourd",
+     "money": [
+      "old coin",
+      "old coins",
+      "prop_holecoin"
+     ],
+     "counter": "prop_stonelamp",
+     "tray": "prop_lacquerbox",
+     "rail": "tag"
+    },
+    "words": {
+     "away": "OUT IN THE GRASS",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "The doorway",
+     "lockWord": "Is shut",
+     "unlockLead": "The wind",
+     "unlockWord": "is up",
+     "lightFrom": "Morning mist from",
+     "darkFrom": "Lanterns from",
+     "power": "Follow the wind",
+     "awake": "Sit by the fire",
+     "awakeIcon": "air",
+     "notes": [
+      "draw the cloth",
+      "rest in the reeds",
+      "ride on",
+      "wake with the wind",
+      "other rider",
+      "let the fire die"
+     ]
+    },
+    "sound": "windbell",
     "trim": "",
     "outline": "noren",
     "button": "noren",
@@ -14095,9 +14239,13 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true,
-    "pen": "house",
+    "house": false,
+    "pen": "reedwind",
     "icons": {}
+   },
+   "system": {
+    "seed": "9A1F22",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -14153,9 +14301,42 @@
     "caps": false,
     "track": 0,
     "signature": "",
-    "props": null,
-    "words": null,
-    "sound": "",
+    "props": {
+     "emblem": "prop_onesail",
+     "tool": "prop_brasstube",
+     "battery": "prop_notebottle",
+     "money": [
+      "doubloon",
+      "doubloons",
+      "prop_doubloon"
+     ],
+     "counter": "prop_tavernboard",
+     "tray": "prop_seachest",
+     "rail": "plank"
+    },
+    "words": {
+     "away": "OUT ON THE WAVES",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "The hatch",
+     "lockWord": "Is shut",
+     "unlockLead": "All hands",
+     "unlockWord": "on deck",
+     "lightFrom": "Fair wind from",
+     "darkFrom": "Lanterns lit from",
+     "power": "Row ashore",
+     "awake": "Keep the watch",
+     "awakeIcon": "sailing",
+     "notes": [
+      "lock the chest",
+      "doze in a hammock",
+      "row ashore",
+      "raise the anchor",
+      "other sailor",
+      "drop the anchor"
+     ]
+    },
+    "sound": "squeezebox",
     "trim": "",
     "outline": "sailcloth",
     "button": "sailcloth",
@@ -14170,9 +14351,13 @@
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true,
-    "pen": "house",
+    "house": false,
+    "pen": "deckhand",
     "icons": {}
+   },
+   "system": {
+    "seed": "30B8AC",
+    "style": "RAINBOW"
    }
   }
  ]

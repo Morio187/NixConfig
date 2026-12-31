@@ -180,6 +180,9 @@ def tremolo(samples, rate=6, depth=0.4):
     return shape(samples, lambda t, d: 1 - depth * (0.5 + 0.5 * math.sin(2 * math.pi * rate * t)))
 
 
+STR = ((1, 1), (2, 0.6), (3, 0.35), (4, 0.2), (5, 0.1))  # a gut string
+PNO = ((1, 1), (2, 0.45), (3, 0.25), (4, 0.12), (6, 0.05))  # a small piano
+REED = ((1, 1), (1.006, 0.8), (2, 0.5), (3, 0.4), (4, 0.2))  # two reeds a hair apart
 families = {
     "blip": {  # the pixel games: square-wave arpeggios, no tails
         "notification": blip((988, 1319)), "unlock": blip((523, 659, 784, 1047), 0.05),
@@ -487,6 +490,56 @@ families = {
         "quest": struck((330, 415, 494, 659, 831, 988), ((1, 1), (1.005, 0.6), (2, 0.4), (3, 0.2)), 4, 0.1, 0.9),
         "click": tone(210, 0.03, wood, decay=140, attack=0.001),
         "whoosh": shape(noise(0.7, 0.96), lambda t, d: (t / d) * (1 - t / d) * 4),
+    },
+    "arcade": {  # Invaders: four low steps of a march, square waves
+        "notification": mix(tone(988, 0.07, square, decay=8, attack=0.001), tone(1319, 0.22, square, decay=11, attack=0.001, start=0.08)),
+        "unlock": mix(*(tone(f, 0.08, square, decay=9, attack=0.001, start=i * 0.07) for i, f in enumerate((262, 330, 392, 523, 659)))),
+        "lock": mix(*(tone(f, 0.1, square, decay=14, attack=0.001, start=i * 0.14) for i, f in enumerate((147, 131, 117, 110)))),
+        "dismiss": glide(740, 370, 0.07, square, attack=0.001, release=0.02),
+        "bell": mix(*(tone(f, 0.11, square, decay=8, attack=0.001, start=i * 0.13) for i, f in enumerate((784, 988, 784, 988, 784, 988)))),
+        "quest": mix(*(tone(f, 0.12, square, decay=8, attack=0.001, start=i * 0.09) for i, f in enumerate((392, 523, 659, 784, 659, 1047)))),
+        "click": tone(523, 0.025, square, decay=150, attack=0.001),
+        "whoosh": shape(noise(0.3, 0.5), lambda t, d: (1 - t / d) ** 2 * (0.6 + 0.4 * (1 if math.sin(2 * math.pi * 40 * t) > 0 else -1))),
+    },
+    "creepers": {  # Overgrown city: leaves brushed aside, a knock on wood, a low plucked string
+        "notification": mix(tone(196, 0.6, STR, decay=7, attack=0.002), tone(294, 0.6, STR, decay=7, attack=0.002, start=0.15)),
+        "unlock": mix(shape(noise(0.4, 0.7), lambda t, d: 0.35 * math.sin(math.pi * t / d) * (0.6 + 0.4 * math.sin(2 * math.pi * 19 * t))), struck((147, 220, 294), STR, 6, 0.14, 0.7)),
+        "lock": mix(struck((220, 147), STR, 7, 0.16, 0.6), tone(98, 0.25, wood, decay=20, attack=0.001, start=0.36)),
+        "dismiss": shape(noise(0.12, 0.55), lambda t, d: (1 - t / d) ** 2 * (0.5 + 0.5 * math.sin(2 * math.pi * 30 * t))),
+        "bell": struck((294, 294, 220), STR, 6, 0.3, 0.7),
+        "quest": struck((147, 196, 220, 294, 392), STR, 5, 0.13, 0.9),
+        "click": tone(330, 0.03, wood, decay=140, attack=0.001),
+        "whoosh": shape(noise(0.6, 0.75), lambda t, d: math.sin(math.pi * t / d) ** 2 * (0.65 + 0.35 * math.sin(2 * math.pi * 13 * t))),
+    },
+    "parlour": {  # Puzzle top hat: two notes on a parlour piano, a clock's tick, a wooden piece pushed home
+        "notification": struck((784, 1047), PNO, 6, 0.14, 0.7),
+        "unlock": mix(tone(262, 0.06, wood, decay=50, attack=0.001), struck((523, 659, 784, 1047), PNO, 6, 0.1, 0.7)),
+        "lock": mix(struck((784, 523), PNO, 7, 0.15, 0.5), tone(196, 0.09, wood, decay=36, attack=0.001, start=0.38)),
+        "dismiss": tone(1568, 0.05, wood, decay=70, attack=0.001),
+        "bell": mix(*(tone(f, 0.05, wood, decay=70, attack=0.001, start=i * 0.25) for i, f in enumerate((1568, 1319, 1568, 1319))), tone(523, 0.8, PNO, decay=5, attack=0.002, start=1.0)),
+        "quest": struck((523, 587, 659, 784, 988, 1047), PNO, 6, 0.1, 0.8),
+        "click": tone(1319, 0.02, wood, decay=170, attack=0.001),
+        "whoosh": shape(noise(0.32, 0.88), lambda t, d: math.sin(math.pi * t / d) ** 2),
+    },
+    "windbell": {  # Pampas wind: a glass bell touched by its clapper, breath in the grass, a wooden block
+        "notification": mix(tone(2093, 1.0, glass, decay=5, attack=0.001), [0.4 * x for x in tone(2093, 0.8, glass, decay=6, attack=0.001, start=0.21)]),
+        "unlock": mix(shape(noise(0.6, 0.94), lambda t, d: 0.5 * math.sin(math.pi * t / d) ** 2), struck((1568, 2093), glass, 5, 0.18, 0.8)),
+        "lock": mix(tone(330, 0.1, wood, decay=34, attack=0.001), tone(294, 0.16, wood, decay=26, attack=0.001, start=0.24)),
+        "dismiss": tone(2794, 0.12, glass, decay=30, attack=0.001),
+        "bell": mix(*([k * x for x in tone(2093, 0.9, glass, decay=5, attack=0.001, start=s)] for s, k in ((0, 1), (0.27, 0.6), (0.47, 0.8), (0.86, 0.5)))),
+        "quest": struck((1175, 1397, 1568, 2093, 2349), glass, 5, 0.12, 0.9),
+        "click": tone(660, 0.03, wood, decay=140, attack=0.001),
+        "whoosh": shape(noise(0.8, 0.95), lambda t, d: math.sin(math.pi * t / d) ** 2 * (0.75 + 0.25 * math.sin(2 * math.pi * 3.5 * t))),
+    },
+    "squeezebox": {  # Tavern at sea: a squeezebox chord, a rope drawn tight, coins on a table
+        "notification": mix(*(tone(f, 0.3, REED, decay=5, attack=0.03, start=s) for f, s in ((587, 0), (740, 0), (880, 0.14)))),
+        "unlock": mix(*(tone(f, 0.55, REED, decay=3, attack=0.05, start=s) for f, s in ((294, 0), (440, 0), (587, 0.16), (740, 0.3)))),
+        "lock": mix(*(tone(f, 0.4, REED, decay=5, attack=0.04, start=s) for f, s in ((440, 0), (294, 0.18), (220, 0.18))), tone(98, 0.2, wood, decay=22, attack=0.001, start=0.52)),
+        "dismiss": mix(tone(3136, 0.07, glass, decay=45, attack=0.001), tone(2637, 0.08, glass, decay=40, attack=0.001, start=0.05)),
+        "bell": mix(*(tone(f, 0.3, glass, decay=12, attack=0.001, start=i * 0.2) for i, f in enumerate((1760, 1760, 1760, 1760)))),
+        "quest": mix(*(tone(f, 0.24, REED, decay=5, attack=0.02, start=i * 0.13) for i, f in enumerate((294, 370, 440, 587, 740, 880)))),
+        "click": tone(233, 0.03, wood, decay=130, attack=0.001),
+        "whoosh": shape(noise(0.75, 0.96), lambda t, d: math.sin(math.pi * t / d) ** 2),
     },
 }
 # the house set's average loudness (RMS), kept per sound in every family

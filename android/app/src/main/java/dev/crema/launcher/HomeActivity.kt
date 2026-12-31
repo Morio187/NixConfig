@@ -1726,17 +1726,18 @@ fun TileLabel(text: String, look: Look, p: Palette, onWall: Boolean) {
 }
 
 // the size a look's names take, the same in every cell (the Pixel keeps one per grid): the largest from 12sp down to
-// 10sp at which a long everyday name fits the 72dp a name has, measured once per world font
-private val labelSizes = HashMap<androidx.compose.ui.text.font.FontFamily?, androidx.compose.ui.unit.TextUnit>()
+// 10sp at which a long everyday name fits the 72dp a name has, measured once per look
+private val labelSizes = HashMap<String, androidx.compose.ui.unit.TextUnit>()
 @Composable
 fun labelSize(look: Look): androidx.compose.ui.unit.TextUnit {
-    labelSizes[look.world.ui]?.let { return it }
+    labelSizes[look.id]?.let { return it }
     val measure = androidx.compose.ui.text.rememberTextMeasurer()
     val room = with(androidx.compose.ui.platform.LocalDensity.current) { 72.dp.toPx() }
-    val size = generateSequence(12f) { it - 0.5f }.takeWhile { it >= 10f }.firstOrNull { sp ->
+    val least = if (look.id == "invaders") 9f else 10f // its pixel letters are all as wide as the widest
+    val size = generateSequence(12f) { it - 0.5f }.takeWhile { it >= least }.firstOrNull { sp ->
         measure.measure("Productivity", androidx.compose.ui.text.TextStyle(fontFamily = look.world.ui, fontSize = sp.sp), maxLines = 1).size.width <= room
     }?.sp ?: 10.sp
-    labelSizes[look.world.ui] = size
+    labelSizes[look.id] = size
     return size
 }
 

@@ -79,8 +79,9 @@ Rectangle {
         function tall(p: real): real { return (h / 2 - 1) * (0.35 + 0.65 * (1 - Math.abs(2 * p / Math.max(1, w) - 1))); }
         function bend(x: real): real { return h * 0.66 - Math.sin(x / 11) * 2.5; } // the trail
         function slack(x: real): real { return h / 2 + Math.sin(x / 19) * 1.6; } // the lasso
-        readonly property var critters: [[[3, 4, "h1v-1h-1z"], [3, 1, "h1v1h2v-1h1v-1h1v2h1v3h1v2h-1v-1h-1v2h-1v-1h-1v1h-2v-1h-1v1h-1v-2h-1v1h-1v-2h1v-3h1v-2h1z"], [6, 5, "h-2v1h2z"], [7, 3, "h-1v1h1z"]], [[3, 4, "h1v-1h-1z"], [3, 1, "h1v1h2v-1h1v-1h1v2h1v-2h1v3h-1v4h1v1h-2v-1h-6v1h-2v-1h1v-4h-1v-3h1v2h1v-2h1z"], [6, 5, "h-2v1h2z"], [7, 3, "h-1v1h1z"]]] // two steps, 10 x 8
-        function critter(p: real, y: real, n: int): string { return critters[n % 2].map(([a, b, d]) => `M${p + a} ${y + b}${d}`).join(""); }
+        readonly property var critters: [[[4, 0, "h3v1h2v1h1v2h1v3h-1v-2h-1v4h-1v-2h-2v2h-1v-2h-2v2h-1v-4h-1v2h-1v-3h1v-2h1v-1h2z"], [4, 4, "v2h3v-3h-3z"], [5, 4, "h1v1h-1z"]], [[4, 0, "h3v1h2v1h1v-1h1v2h-1v3h-1v2h-1v-1h-2v2h-1v-2h-2v1h-1v-2h-1v-3h-1v-2h1v1h1v-1h2z"], [4, 4, "v2h3v-3h-3z"], [5, 4, "h1v1h-1z"], [9, 8, "h1v1h-1z"], [2, 8, "v1h-1v-1z"]]] // arms down, arms up: 11 x 9
+        function critter(p: real, y: real, n: int): string { return critters[n % 2].map(([a, b, d]) => `M${p + a * dot} ${y + b * dot}${d.replace(/-?\d+/g, v => v * dot)}`).join(""); }
+        readonly property int dot: h >= 24 ? 2 : 1 // a critter's pixel
         function ivy(p: real, y: real): string { return `M${p} ${y + 5}Q${p - 2} ${y + 2} ${p - 5} ${y + 2}Q${p - 3.5} ${y} ${p - 4} ${y - 3}Q${p - 1.5} ${y - 2.5} ${p} ${y - 5}Q${p + 1.5} ${y - 2.5} ${p + 4} ${y - 3}Q${p + 3.5} ${y} ${p + 5} ${y + 2}Q${p + 2} ${y + 2} ${p} ${y + 5}Z`; }
         // a jigsaw piece's right edge from (p, a) down to (p, b), its knob standing out to the right
         function knob(p: real, a: real, b: real): string { const m = (a + b) / 2; return `V${m - 1.6}A3 3 0 1 1 ${p} ${m + 1.6}V${b}`; }
@@ -172,7 +173,7 @@ Rectangle {
                         for (let p = 4; p + 7 <= x; p += 13) d += `M${p} ${h - 5.6}H${p + 7}V${h - 3.9}H${p}Z`;
                         return d;
                     }
-                    if (k === "march") { let d = ""; for (let p = 1, n = 0; p + 10 <= x; p += 13, n++) d += shaped.critter(p, n % 2 ? 2 : 4, n); return d; }
+                    if (k === "march") { let d = ""; const s = 13.5 * shaped.dot; for (let p = 1, n = 0; p + 11 * shaped.dot <= x; p += s, n++) d += shaped.critter(p, 0, n); return d; }
                     if (k === "ivy") { let d = ""; for (let p = 5, n = 0; p + 5 <= x; p += 5.5, n++) d += shaped.ivy(p, n % 2 ? h * 0.72 : h * 0.3); return d; }
                     if (k === "pieces") { const a = h / 2 - 7, b = h / 2 + 7; return x > 1 ? `M0 ${a}H${x}V${b}H0Z` : ""; }
                     if (k === "reeds") { let d = ""; for (let p = 1, n = 0; p + 4 <= x; p += 5, n++) { const t = [0.3, 0.16, 0.38][n % 3] * h; d += `M${p} ${h}Q${p + 0.5} ${h * 0.45} ${p + 11} ${t}Q${p + 3.4} ${h * 0.55} ${p + 2.6} ${h}Z`; } return d; }
@@ -242,7 +243,7 @@ Rectangle {
                         return d;
                     }
                     if (k === "wick") return `M0 ${h - 2}H${w}`;
-                    if (k === "march") { let d = ""; for (let p = 6, n = 0; p + 4 <= w; p += 13, n++) if (p + 4 > x) d += `M${p - 1} ${n % 2 ? 7 : 9}h2`; return d; }
+                    if (k === "march") { let d = ""; const s = 13.5 * shaped.dot, m = 5.5 * shaped.dot; for (let p = 1 + m; p + m <= w; p += s) if (p + m > x) d += `M${p - shaped.dot} ${4.5 * shaped.dot}h${2 * shaped.dot}`; return d; }
                     if (k === "ivy") { // the wall's bricks, three courses
                         const r = (h - 2) / 3; let d = `M0.5 1H${w - 0.5}V${h - 1}H0.5ZM0 ${1 + r}H${w}M0 ${1 + 2 * r}H${w}`;
                         for (let n = 0; n < 3; n++) for (let p = n % 2 ? 8 : 16; p < w - 2; p += 16) if (p > x) d += `M${p} ${1 + n * r}V${1 + (n + 1) * r}`;
@@ -363,7 +364,7 @@ Rectangle {
                         return `M${c - 12} ${b - 1.5}V${b - 5}Q${c - 11} ${b - 6.5} ${c - 8} ${b - 6.5}H${c + 1}L${c - 1} ${b - 11}L${c + 4.5} ${b - 6.5}Q${c + 11} ${b - 6} ${c + 12} ${b - 1.5}Z`
                             + `M${c - 9.5} ${b - 1.5}a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM${c + 4.3} ${b - 1.5}a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z`;
                     }
-                    if (k === "march") { const c = Math.max(9, Math.min(w - 9, x)); return `M${c - 1.5} ${h - 11}H${c + 1.5}V${h - 7.5}H${c + 4.5}V${h - 5}H${c + 8}V${h - 0.8}H${c - 8}V${h - 5}H${c - 4.5}V${h - 7.5}H${c - 1.5}Z`; }
+                    if (k === "march") { const c = Math.max(9, Math.min(w - 9, x)); return `M${c - 1.5} ${h - 9}H${c + 1.5}V${h - 6.5}H${c + 4.5}V${h - 4.5}H${c + 8}V${h - 0.8}H${c - 8}V${h - 4.5}H${c - 4.5}V${h - 6.5}H${c - 1.5}Z`; }
                     if (k === "ivy") { // a moth, wings spread
                         const c = Math.max(11, Math.min(w - 11, x)), y = h / 2;
                         return `M${c} ${y - 3}Q${c + 4} ${y - 9.5} ${c + 10.5} ${y - 8}Q${c + 10.5} ${y - 0.5} ${c + 4} ${y + 1}Q${c + 8} ${y + 2.5} ${c + 6.5} ${y + 8.5}Q${c + 2} ${y + 8} ${c} ${y + 3.5}Q${c - 2} ${y + 8} ${c - 6.5} ${y + 8.5}Q${c - 8} ${y + 2.5} ${c - 4} ${y + 1}Q${c - 10.5} ${y - 0.5} ${c - 10.5} ${y - 8}Q${c - 4} ${y - 9.5} ${c} ${y - 3}Z`;

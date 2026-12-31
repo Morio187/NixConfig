@@ -85,5 +85,10 @@
  "deepbase": {"seed":"88ACAE","style":"TONAL_SPOT","error":0.047},
  "frontiertown": {"seed":"3F7F92","style":"TONAL_SPOT","error":0.051},
  "box": {"seed":"5C6B34","style":"CONTENT","error":0.087},
- "sunsetcity": {"seed":"A06581","style":"VIBRANT","error":0.064}
+ "sunsetcity": {"seed":"A06581","style":"VIBRANT","error":0.064},
+ "invaders": {"seed":"060806","style":"VIBRANT","error":0.05},
+ "overgrown": {"seed":"74B256","style":"TONAL_SPOT","error":0.047},
+ "puzzlehat": {"seed":"8F6F75","style":"EXPRESSIVE","error":0.058},
+ "pampas": {"seed":"9A1F22","style":"TONAL_SPOT","error":0.058},
+ "tavernsea": {"seed":"30B8AC","style":"RAINBOW","error":0.041}
 }

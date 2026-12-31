@@ -50,7 +50,7 @@ Shape {
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
     readonly property real cut: kind === "tag" ? (tall ? 16 : Math.round(height * 0.3)) : kind === "shield" ? (tall ? 0 : Math.round(height * 0.32))
         : kind === "skew" ? (tall ? 14 : Math.round(height * 0.3)) : 0
-    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : kind === "airlock" ? (tall ? 10 : 5) : kind === "dome" ? (tall ? 12 : 6) : kind === "falsefront" || kind === "carton" ? (tall ? 10 : 5) : kind === "ruin" ? (tall ? 12 : 6) : kind === "jigsaw" ? (tall ? 7 : 4) : kind === "noren" || kind === "sailcloth" ? (tall ? 9 : 5) : 0 // the gable's rise above its eaves, the ogee's point
+    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : kind === "airlock" ? (tall ? 10 : 5) : kind === "dome" ? (tall ? 12 : 6) : kind === "falsefront" || kind === "carton" ? (tall ? 10 : 5) : kind === "ruin" ? (tall ? 12 : 6) : kind === "jigsaw" ? (tall ? 9 : 5) : kind === "noren" || kind === "sailcloth" ? (tall ? 9 : 5) : 0 // the gable's rise above its eaves, the ogee's point
     readonly property real foot: kind === "shield" && tall ? 18 : 0 // below the panel
     // the hull's chamfer, the screen's corner and bow, the notch's radius, the tape's band (from the corner, along it)
     readonly property real chamfer: tall ? 10 : Math.min(8, Math.round(height * 0.22))
@@ -350,16 +350,17 @@ Shape {
             return `M${i} ${i}H${w - i - q}A${q} ${q} 0 0 1 ${w - i} ${i + q}V${h - i}H${i}Z`;
         }
         if (kind === "bunker") { // three steps at each upper corner, an opening in the foot, a bite out of a tall one's top
-            const s = tall ? 5 : 3, m = w / 2, a = Math.min(w * 0.16, tall ? 40 : 14), g = tall ? 10 : plain ? 5 : 0, r = w - i; // the bar has no room for the opening
-            return `M${3 * s} ${i}` + (tall ? `H${w * 0.72 - 8}v4h4v4h8v-4h4v-4` : "") + `H${w - 3 * s}V${s + i}H${w - 2 * s}V${2 * s + i}H${w - s}V${3 * s + i}H${r}V${h - i}` + (g ? `H${m + a}V${h - g / 2}H${m + a - s}V${h - g}H${m - a + s}V${h - g / 2}H${m - a}V${h - i}` : "") + `H${i}V${3 * s + i}H${s}V${2 * s + i}H${2 * s}V${s + i}H${3 * s}Z`;
+            const s = tall ? 5 : 3, m = w / 2, a = Math.min(w * 0.18, tall ? 46 : 18), g = tall ? 15 : plain ? 8 : 0, b = tall ? 4 : 2.5, r = w - i; // the bar has no room for the opening
+            return `M${3 * s} ${i}` + (tall || plain ? `H${w * 0.72 - 2 * b}v${b}h${b}v${b}h${2 * b}v${-b}h${b}v${-b}` : "") + `H${w - 3 * s}V${s + i}H${w - 2 * s}V${2 * s + i}H${w - s}V${3 * s + i}H${r}V${h - i}` + (g ? `H${m + a}V${h - g / 2}H${m + a - s}V${h - g}H${m - a + s}V${h - g / 2}H${m - a}V${h - i}` : "") + `H${i}V${3 * s + i}H${s}V${2 * s + i}H${2 * s}V${s + i}H${3 * s}Z`;
         }
         if (kind === "ruin") {
             const y = rise, p = [[0, 0.1], [0.3, 0], [0.33, 0.45], [0.39, 0.3], [0.43, 1], [0.52, 0.8], [0.6, 1.1], [0.66, 0.55], [0.72, 0.7], [0.76, 0.15], [0.9, 0.25], [1, 0.05]];
             return "M" + p.map(([a, b]) => `${i + a * (w - 2 * i)} ${i + b * y}`).join("L") + `V${h - i}H${i}Z`;
         }
         if (kind === "jigsaw") {
-            const q = tall ? 6 : 4, r = tall ? 7.5 : 4.4, n = tall ? 4.4 : 2.6, y = rise + i, m = w * 0.3, s = h * 0.7, e = w - i;
-            return `M${i + q} ${y}H${m - n}A${r} ${r} 0 1 1 ${m + n} ${y}H${e - q}A${q} ${q} 0 0 1 ${e} ${y + q}` + (tall && h > 130 ? `V${s - n}A${r} ${r} 0 1 0 ${e} ${s + n}` : "")
+            const q = tall ? 6 : 4, r = tall ? 9.5 : 4.8, n = tall ? 5 : 2.6, k = tall ? 4 : 2, y = rise + i, m = w * 0.3, s = h * 0.86, e = w - i;
+            // the neck narrows, then the round head; the hollow the same, turned
+            return `M${i + q} ${y}H${m - n - k}Q${m - n} ${y} ${m - n} ${y - k}A${r} ${r} 0 1 1 ${m + n} ${y - k}Q${m + n} ${y} ${m + n + k} ${y}H${e - q}A${q} ${q} 0 0 1 ${e} ${y + q}` + (tall && h > 130 ? `V${s - n - k}Q${e} ${s - n} ${e - k} ${s - n}A${r} ${r} 0 1 0 ${e - k} ${s + n}Q${e} ${s + n} ${e} ${s + n + k}` : "")
                 + `V${h - i - q}A${q} ${q} 0 0 1 ${e - q} ${h - i}H${i + q}A${q} ${q} 0 0 1 ${i} ${h - i - q}V${y + q}A${q} ${q} 0 0 1 ${i + q} ${y}Z`;
         }
         if (kind === "noren") {

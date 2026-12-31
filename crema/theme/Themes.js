@@ -655,20 +655,20 @@ const worlds = {
         outline: "ledges", button: "ledges", slider: "boulevard", switch: "palm", pip: "sundown" },
     // group six, five games (plans/themes-g6-batch11.md)
     // a pixel shelter, critters in step, a cannon
-    invaders: { round: 0, border: 2, solid: true, display: "Ark Pixel 16px M latin", ui: "Pixel Code", caps: true, track: 1, weight: 700,
+    invaders: { glyphs: "coinop", round: 0, border: 2, solid: true, display: "Ark Pixel 16px M latin", ui: "Pixel Code", caps: true, track: 1, weight: 700,
         sizes: { small: 11, body: 12, label: 13, title: 16, large: 32, huge: 48, clock: 112 },
         outline: "bunker", button: "bunker", slider: "march", switch: "critter", pip: "cannon" },
     // broken concrete, ivy, a roller shutter, a moth
-    overgrown: { round: 0, border: 1, solid: true, display: "League Gothic", ui: "Barlow Semi Condensed", track: 1, weight: 600,
+    overgrown: { glyphs: "thicket", round: 0, border: 1, solid: true, display: "League Gothic", ui: "Barlow Semi Condensed", track: 1, weight: 600,
         outline: "ruin", button: "ruin", slider: "ivy", switch: "rollup", pip: "moth" },
     // a jigsaw's card, its pieces, a top hat, a magnifying glass
-    puzzlehat: { round: 0.5, border: 1, solid: true, display: "Fraunces 72pt", ui: "Literata", figures: "ui", weight: 600,
+    puzzlehat: { glyphs: "riddler", round: 0.5, border: 1, solid: true, display: "Fraunces 72pt", ui: "Literata", figures: "ui", weight: 600,
         outline: "jigsaw", button: "jigsaw", slider: "pieces", switch: "tophat", pip: "riddle" },
     // a cloth on a rod, grass in the wind, a wind chime, maple
-    pampas: { round: 0, border: 1, solid: true, display: "Cormorant Garamond", ui: "Spectral", weight: 700,
+    pampas: { glyphs: "reedwind", round: 0, border: 1, solid: true, display: "Cormorant Garamond", ui: "Spectral", weight: 700,
         outline: "noren", button: "noren", slider: "reeds", switch: "chime", pip: "maple" },
     // canvas and spars, flags on a line, a chest, a ship
-    tavernsea: { round: 0, border: 1, solid: true, display: "Cormorant SC", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 700,
+    tavernsea: { glyphs: "deckhand", round: 0, border: 1, solid: true, display: "Cormorant SC", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 700,
         outline: "sailcloth", button: "sailcloth", slider: "pennants", switch: "chest", pip: "galleon" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
@@ -755,7 +755,12 @@ const props = {
     deepbase: { emblem: "prop_minisub", tool: "prop_handflare", battery: "prop_airbottle", money: ["crystal", "crystals", "prop_seacrystal"], counter: "prop_floatbeacon", tray: "prop_seacase", rail: "card" },
     frontiertown: { emblem: "prop_widehat", tool: "prop_horseshoe", battery: "prop_oillamp", money: ["poker chip", "poker chips", "prop_pokerchip"], counter: "prop_swingdoors", tray: "prop_saddlebags", rail: "plank" },
     box: { emblem: "prop_lurkbox", tool: "prop_tapegun", battery: "prop_rationtin", money: ["label", "labels", "prop_parcellabel"], counter: "prop_sacktruck", tray: "prop_openflaps", rail: "tag" },
-    sunsetcity: { emblem: "prop_palmdusk", tool: "prop_brickphone", battery: "prop_sundowner", money: ["mixtape", "mixtapes", "prop_mixtape"], counter: "prop_motelsign", tray: "prop_opentop", rail: "polaroid" }
+    sunsetcity: { emblem: "prop_palmdusk", tool: "prop_brickphone", battery: "prop_sundowner", money: ["mixtape", "mixtapes", "prop_mixtape"], counter: "prop_motelsign", tray: "prop_opentop", rail: "polaroid" },
+    invaders: { emblem: "prop_blockcritter", tool: "prop_ballstick", battery: "prop_blockcell", money: ["token", "tokens", "prop_arcadetoken"], counter: "prop_arcadebox", tray: "prop_coindoor", rail: "card" },
+    overgrown: { emblem: "prop_leafmoth", tool: "prop_angletorch", battery: "prop_rainbarrel", money: ["bottle cap", "bottle caps", "prop_crowncap"], counter: "prop_ivyshutter", tray: "prop_trailpack", rail: "plank" },
+    puzzlehat: { emblem: "prop_silkhat", tool: "prop_readglass", battery: "prop_inkvial", money: ["riddle coin", "riddle coins", "prop_riddlecoin"], counter: "prop_standtrunk", tray: "prop_puzzlebox", rail: "card" },
+    pampas: { emblem: "prop_maplesun", tool: "prop_glasschime", battery: "prop_ricegourd", money: ["old coin", "old coins", "prop_holecoin"], counter: "prop_stonelamp", tray: "prop_lacquerbox", rail: "tag" },
+    tavernsea: { emblem: "prop_onesail", tool: "prop_brasstube", battery: "prop_notebottle", money: ["doubloon", "doubloons", "prop_doubloon"], counter: "prop_tavernboard", tray: "prop_seachest", rail: "plank" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -844,7 +849,12 @@ const words = {
     deepbase: vocab("The hatch", "Closed", "Welcome back,", "diver", "Shallow light from", "Deep dark from", "Go up for air", "Lamps on", "scuba_diving", ["close the hatch", "float a while", "swim up", "refill the tanks", "other diver", "shut the base"]),
     frontiertown: vocab("The doors", "Barred", "The town", "is awake", "High noon from", "Campfire from", "Ride out", "Keep the fire up", "local_fire_department", ["bar the doors", "nap on the porch", "ride off", "saddle up again", "other rider", "board up the town"]),
     box: vocab("The box", "Is empty", "Coast", "is clear", "Day shift from", "Night shift from", "Fold it up", "Keep still", "visibility", ["duck under", "nap in the box", "sneak out", "fresh box", "other box", "fold it flat"]),
-    sunsetcity: vocab("The car", "Is locked", "The strip", "is open", "Pool light from", "Neon from", "Leave the strip", "Drive all night", "wb_twilight", ["lock the car", "doze by the pool", "head home", "rewind the tape", "other driver", "switch off the neon"])
+    sunsetcity: vocab("The car", "Is locked", "The strip", "is open", "Pool light from", "Neon from", "Leave the strip", "Drive all night", "wb_twilight", ["lock the car", "doze by the pool", "head home", "rewind the tape", "other driver", "switch off the neon"]),
+    invaders: vocab("The shelter", "Is shut", "Cannon", "at the ready", "Screen light from", "Dark screen from", "Leave the game", "Hold the line", "videogame_asset", ["lower the shutter", "pause the wave", "leave the arcade", "next wave", "other player", "pull the plug"]),
+    overgrown: vocab("The gate", "Barred", "The path", "is clear", "Green light from", "Torchlight from", "Leave the ruins", "Keep a torch lit", "flashlight_on", ["bar the gate", "rest in the grass", "move on", "start the generator", "other traveller", "let the ivy win"]),
+    puzzlehat: vocab("The case", "Is closed", "A riddle", "is waiting", "Parlour light from", "Gaslight from", "Close the book", "Think it over", "extension", ["lock the drawer", "sleep on it", "close the case", "start over", "other solver", "clear the table"]),
+    pampas: vocab("The doorway", "Is shut", "The wind", "is up", "Morning mist from", "Lanterns from", "Follow the wind", "Sit by the fire", "air", ["draw the cloth", "rest in the reeds", "ride on", "wake with the wind", "other rider", "let the fire die"]),
+    tavernsea: vocab("The hatch", "Is shut", "All hands", "on deck", "Fair wind from", "Lanterns lit from", "Row ashore", "Keep the watch", "sailing", ["lock the chest", "doze in a hammock", "row ashore", "raise the anchor", "other sailor", "drop the anchor"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -867,6 +877,8 @@ const soundFamilies = {
     pans: ["lineon"], toybox: ["rollroast"], glacier: ["summit"], ridge: ["lookout"], cobble: ["gaslamp"],
     // group five: a panel's beeps; bubbles and a sonar; spurs, a struck triangle; paper and tape; a soft old synthesiser
     bulkhead: ["crewshift"], seabed: ["deepbase"], spurs: ["frontiertown"], carton: ["box"], neonwave: ["sunsetcity"],
+    // group six: square-wave steps; leaves and a low string; a parlour piano and a clock; a glass bell in the wind; a squeezebox and rope
+    arcade: ["invaders"], creepers: ["overgrown"], parlour: ["puzzlehat"], windbell: ["pampas"], squeezebox: ["tavernsea"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
@@ -895,7 +907,8 @@ const away = {
     underworld: "ACROSS THE RIVER", vaultbrew: "OUT IN THE DUST", powersuit: "DEEPER DOWN", determination: "SOMEWHERE ELSE",
     inkturf: "WHILE IT DRIES", sumie: "UNTIL THE INK DRIES", impossible: "ROUND THE CORNER", gardenhonk: "OUT ON THE LAWN", rapture: "GONE TO THE SURFACE",
     lineon: "OUT FOR ONIONS", rollroast: "ROLLED OFF", summit: "ABOVE THE CLOUDS", lookout: "OUT ON THE TRAIL", gaslamp: "OUT IN THE FOG",
-    crewshift: "OUT ON A TASK", deepbase: "DOWN IN THE KELP", frontiertown: "OUT ON THE RANGE", box: "NOBODY IN HERE", sunsetcity: "OUT FOR A DRIVE"
+    crewshift: "OUT ON A TASK", deepbase: "DOWN IN THE KELP", frontiertown: "OUT ON THE RANGE", box: "NOBODY IN HERE", sunsetcity: "OUT FOR A DRIVE",
+    invaders: "BEHIND THE SHELTER", overgrown: "OUT PAST THE WALL", puzzlehat: "OUT FOR A CLUE", pampas: "OUT IN THE GRASS", tavernsea: "OUT ON THE WAVES"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {
