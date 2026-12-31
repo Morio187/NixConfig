@@ -634,7 +634,7 @@ private fun DrawScope.trackSix(k: String, w: Float, x: Float, u: Float, p: Palet
 }
 
 // group seven's outlines (Outline.qml), in dp: a wall under a row of tiles; a window with its corners cut in two facets; a hide drawn in between
-// its laces; a steel plate, one corner gone; boards leaning one way. "-apps": the hide's edge almost straight, no seams between the boards
+// its laces; a steel plate, one corner gone; boards leaning one way. "-apps": the hide's edge almost straight, no seams between the boards and no crack
 internal fun groupSeven(kind: String, w: Float, h: Float, tall: Boolean): String? { val y = riseSeven(kind, tall); return when (kind.removeSuffix("-apps")) {
     "rooftile" -> "M0 ${y}H${w}V${h}H0Z"
     "command" -> facets(w, h, 0f, if (tall) 18f else 9f, 0.36f)
@@ -642,11 +642,11 @@ internal fun groupSeven(kind: String, w: Float, h: Float, tall: Boolean): String
         val e = if (!tall) 1.2f else if (kind.endsWith("-apps")) 1.5f else 4f; val a = (w - 2 * x) / k; val b = (h - 2 * z) / m
         "M$x $z" + (0 until k).joinToString("") { "Q${x + (it + 0.5f) * a} ${z + e} ${x + (it + 1) * a} $z" } + (0 until m).joinToString("") { "Q${w - x - e} ${z + (it + 0.5f) * b} ${w - x} ${z + (it + 1) * b}" } +
             (k downTo 1).joinToString("") { "Q${x + (it - 0.5f) * a} ${h - z - e} ${x + (it - 1) * a} ${h - z}" } + (m downTo 1).joinToString("") { "Q${x + e} ${z + (it - 0.5f) * b} $x ${z + (it - 1) * b}" } + "Z" }
-    "hatchway" -> { val b = if (tall) 20 else 8; "M0 0H${w - b}L$w ${b}V${h}H0Z" }
+    "hatchway" -> { val b = if (tall) 30 else 11; "M0 0H${w - b}L$w ${b}V${h}H0Z" }
     "crooked" -> { val l = if (tall) 3f else 1.5f; val s = if (tall) 3f else 1.2f; "M$l ${y}L$w ${y + s}L${w - l} ${h}H0Z" }
     else -> null
 } }
-private fun riseSeven(kind: String, tall: Boolean) = when (kind.removeSuffix("-apps")) { "rooftile" -> if (tall) 10f else 6f; "crooked" -> if (tall) 9f else 4.5f; else -> 0f }
+private fun riseSeven(kind: String, tall: Boolean) = when (kind.removeSuffix("-apps")) { "rooftile" -> if (tall) 10f else 6f; "crooked" -> if (tall) 11f else 5f; else -> 0f }
 // a rectangle g in from the edge, each corner cut in two facets
 private fun facets(w: Float, h: Float, g: Float, c: Float, k: Float): String { val f = k * c; val r = w - g; val b = h - g
     return "M${g + c} ${g}H${r - c}L${r - f} ${g + f}L$r ${g + c}V${b - c}L${r - f} ${b - f}L${r - c} ${b}H${g + c}L${g + f} ${b - f}L$g ${b - c}V${g + c}L${g + f} ${g + f}Z" }
@@ -675,15 +675,18 @@ private fun partsSeven(kind: String, size: Size, p: Palette, d: Density): Pair<D
             val sides = if (t) (1 until m).map { it * h / m } else (1..3).map { it * h / 4 }
             line((1 until n).joinToString("") { val x = it * w / n; "M${x - 1.5f} ${z - r}L${x + 1.5f} ${b + 3}M${x + 1.5f} ${h - z + r}L${x - 1.5f} ${h - b - 3}" } +
                 sides.joinToString("") { "M${a - r} ${it - 1.5f}L${b + 2} ${it + 1}M${w - a + r} ${it - 1.5f}L${w - b - 2} ${it + 1}" }, if (dark) foam else p.ink) }
-        "hatchway" -> { val b = if (t) 20f else 8f; val e = 7f
-            val flap = "M${w - b} 0L$w ${b}Q${w + b * 0.05f} ${b * 0.3f} ${w - b * 0.22f} ${-b * 0.24f}Q${w - b * 0.6f} ${-b * 0.14f} ${w - b} 0Z" + (if (t) disc(e, h - e, 2.6f) + disc(w - e, h - e, 2.6f) else "")
-            fill(flap, brass)
+        "hatchway" -> { val b = if (t) 30f else 11f; val e = 8f; val shade = if (dark) Color.Black else Color.Black.copy(alpha = 0.4f)
+            val flap = "M${w - b} 0L$w ${b}Q${w + b * 0.05f} ${b * 0.3f} ${w - b * 0.22f} ${-b * 0.24f}Q${w - b * 0.6f} ${-b * 0.14f} ${w - b} 0Z"
+            fill(flap, brass); fill("M${w - b} 0L$w ${b}V${b * 1.3f}L${w - b * 1.3f} 0Z", shade) // the shadow under the bent corner
             if (t) { fill((0 until 5).filter { 14 + (it + 1) * 18 < w * 0.6f }.joinToString("") { "M${14 + it * 18} 1h15v3.4h-15Z" }, p["liquid"]) // a stencil's marks, its bridges left bare
-                line("M${e - 1.6f} ${h - e - 1.2f}L${e + 1.6f} ${h - e + 1.2f}M${w - e - 1.6f} ${h - e + 1.2f}L${w - e + 1.6f} ${h - e - 1.2f}", if (dark) p["sunken"] else foam) } }
-        else -> { val l = if (t) 3f else 1.5f; val s = if (t) 3f else 1.2f; val o = if (t) 5f else 2f; val a = if (t) 7f else 3.6f; val z = y - a + 1
-            if (t && !kind.endsWith("-apps")) { val k = max(2, (w / 46).roundToInt()); line((1 until k).joinToString("") { "M${it * w / k + l} ${y + s * it / k}L${it * w / k} $h" }, p.ink.copy(alpha = 0.1f)) }
+                val bolts = disc(e, h - e, 4.8f) + disc(w - e, h - e, 4.8f); fill(bolts, brass); line(bolts, deep)
+                fill(listOf(e to 1f, w - e to -1f).joinToString("") { (x, s) -> "M${x - 3} ${h - e - 2 * s}L${x - 2.4f} ${h - e - 2.8f * s}L${x + 3} ${h - e + 2 * s}L${x + 2.4f} ${h - e + 2.8f * s}Z" }, shade) } }
+        else -> { val l = if (t) 3f else 1.5f; val s = if (t) 3f else 1.2f; val o = if (t) 5f else 2f; val a = if (t) 9f else 4.2f; val z = y - a + 1; val c = w * 0.8f; val f = h - 3; val quiet = kind.endsWith("-apps")
+            if (t && !quiet) { val k = max(2, (w / 46).roundToInt()); line((1 until k).joinToString("") { "M${it * w / k + l} ${y + s * it / k}L${it * w / k} $h" }, p.ink.copy(alpha = 0.19f)) }
             fill("M${-o} ${z - 0.5f}L${w + o} ${z + s + 0.5f}L${w + o - 1} ${z + s + a}L${-o - 1} ${z + a - 0.5f}Z", brass)
-            fill(listOf(0.03f, 0.97f).joinToString("") { disc(w * it, z + s * it + a / 2, if (t) 1.3f else 0.8f) }, foam) }
+            fill(listOf(0.03f, 0.97f).joinToString("") { disc(w * it, z + s * it + a / 2, if (t) 1.3f else 0.8f) }, foam)
+            if (t) { val plank = "M${c - 25} ${f - 2}L${c + 24} ${f - 7}L${c + 25} ${f + 2}L${c - 24} ${f + 7}Z"; val ink = if (dark) Color.Black else p.ink // nailed over a crack; the crack is left out over app tiles and under a low card's words
+                fill(plank, brass); line(plank, deep); fill(disc(c - 19, f + 2, 1.5f) + disc(c + 19, f - 2, 1.5f) + (if (quiet || h < 160) "" else "M${c - 2} ${f - 4}L${c + 1} ${f - 11}L${c - 2.4f} ${f - 15}L${c + 0.6f} ${f - 23}L${c - 0.6f} ${f - 15.4f}L${c + 3} ${f - 11}L${c + 1.6f} ${f - 4.4f}Z"), ink) } }
     }
     return Pair({}, { for (part in over) part() })
 }
@@ -787,10 +790,10 @@ fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
     "ticket" -> padding(start = 5.dp, top = 10.dp, end = 5.dp, bottom = 5.dp); "knobs" -> padding(8.dp); "cabin" -> padding(start = 7.dp, top = 8.dp, end = 7.dp, bottom = 13.dp); "ironwork" -> padding(top = 9.dp)
     "airlock", "carton" -> padding(top = 10.dp); "dome" -> padding(top = 12.dp, bottom = 10.dp); "falsefront" -> padding(start = 5.dp, top = 13.dp, end = 5.dp, bottom = 8.dp)
     "bunker" -> padding(start = 4.dp, top = 2.dp, end = 4.dp, bottom = 13.dp); "ruin" -> padding(top = 12.dp); "jigsaw" -> padding(top = 9.dp); "noren" -> padding(top = 9.dp); "sailcloth" -> padding(start = 6.dp, top = 9.dp, end = 6.dp, bottom = 9.dp)
-    "rooftile", "crooked" -> padding(top = 11.dp); "command" -> padding(3.dp); "hide" -> padding(start = 6.dp, top = 7.dp, end = 6.dp, bottom = 7.dp); "hatchway" -> padding(top = 3.dp, bottom = 5.dp); else -> this }
+    "rooftile" -> padding(top = 11.dp); "crooked" -> padding(top = 13.dp, bottom = 5.dp); "command" -> padding(3.dp); "hide" -> padding(start = 6.dp, top = 7.dp, end = 6.dp, bottom = 7.dp); "hatchway" -> padding(top = 9.dp, bottom = 6.dp); else -> this }
 
 // the dock's tiles, clear of an edge that stands lower than the panel's top: the broken concrete, the knob, the rod, the spars
-fun Modifier.dockPad(look: Look): Modifier = when (look.world.outline) { "ruin", "jigsaw", "noren", "rooftile", "crooked" -> padding(top = 9.dp); "sailcloth", "hide" -> padding(vertical = 5.dp); else -> this }
+fun Modifier.dockPad(look: Look): Modifier = when (look.world.outline) { "ruin", "jigsaw", "noren", "rooftile" -> padding(top = 9.dp); "crooked" -> padding(top = 11.dp, bottom = 3.dp); "hatchway" -> padding(top = 6.dp, bottom = 3.dp); "sailcloth", "hide" -> padding(vertical = 5.dp); else -> this }
 
 // A skewed panel's content kept inside its lean (Glass.qml's slant): padded on both sides by the lean at the panel's
 // height as laid out (the tall lean until it is). Put it after the panel's border, before its own padding.

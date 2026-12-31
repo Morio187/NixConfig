@@ -31,7 +31,8 @@ import qs.theme
 // in its foot), "ruin" (a broken concrete edge, bent steel bars, ivy over a corner), "jigsaw" (a card with a knob on top and a hollow in
 // its side), "noren" (a cloth on a rod, its foot slit, one flap blown aside) and "sailcloth" (canvas laced between two spars). Group seven: "rooftile" (a row of half-round
 // tiles on a wall, a hard shadow under them), "command" (a double line, its corners cut as facets), "hide" (laced into a wooden frame),
-// "hatchway" (a steel plate, one corner bent up, bolts, orange marks along the top) and "crooked" (boards leaning one way under a beam). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
+// "hatchway" (a steel plate, one corner bent up, bolts, orange marks along the top) and "crooked" (boards leaning one way under a beam, a short plank
+// nailed over a crack). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
 // outline runs again 3 px inside, in a thinner line (trim "double"). A button's face draws its own kind (QuickToggle).
 Shape {
     id: root
@@ -52,7 +53,7 @@ Shape {
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
     readonly property real cut: kind === "tag" ? (tall ? 16 : Math.round(height * 0.3)) : kind === "shield" ? (tall ? 0 : Math.round(height * 0.32))
         : kind === "skew" ? (tall ? 14 : Math.round(height * 0.3)) : 0
-    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : kind === "airlock" ? (tall ? 10 : 5) : kind === "dome" ? (tall ? 12 : 6) : kind === "falsefront" || kind === "carton" ? (tall ? 10 : 5) : kind === "ruin" ? (tall ? 12 : 6) : kind === "jigsaw" ? (tall ? 9 : 5) : kind === "noren" || kind === "sailcloth" ? (tall ? 9 : 5) : kind === "rooftile" ? (tall ? 10 : 6) : kind === "crooked" ? (tall ? 9 : 4.5) : 0 // the gable's rise above its eaves, the ogee's point
+    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : kind === "airlock" ? (tall ? 10 : 5) : kind === "dome" ? (tall ? 12 : 6) : kind === "falsefront" || kind === "carton" ? (tall ? 10 : 5) : kind === "ruin" ? (tall ? 12 : 6) : kind === "jigsaw" ? (tall ? 9 : 5) : kind === "noren" || kind === "sailcloth" ? (tall ? 9 : 5) : kind === "rooftile" ? (tall ? 10 : 6) : kind === "crooked" ? (tall ? 11 : 5) : 0 // the gable's rise above its eaves, the ogee's point
     readonly property real foot: kind === "shield" && tall ? 18 : 0 // below the panel
     // the hull's chamfer, the screen's corner and bow, the notch's radius, the tape's band (from the corner, along it)
     readonly property real chamfer: tall ? 10 : Math.min(8, Math.round(height * 0.22))
@@ -240,17 +241,20 @@ Shape {
             return d;
         }
         if (kind === "hatchway") {
-            const b = t ? 20 : 8, e = t ? 7 : 4;
-            if (n === 2) return `M${w - b} 0L${w} ${b}Q${w + b * 0.05} ${b * 0.3} ${w - b * 0.22} ${-b * 0.24}Q${w - b * 0.6} ${-b * 0.14} ${w - b} 0Z` + (t ? disc(e, h - e, 2.6) + disc(w - e, h - e, 2.6) : "");
+            const b = t ? 30 : 11, e = 8;
+            if (n === 2) return `M${w - b} 0L${w} ${b}Q${w + b * 0.05} ${b * 0.3} ${w - b * 0.22} ${-b * 0.24}Q${w - b * 0.6} ${-b * 0.14} ${w - b} 0Z`;
             if (n === 3 && (t || !plain)) { let d = ""; const s = t ? 15 : 7; for (let i = 0; i < 5 && 14 + (i + 1) * (s + 3) < w * 0.6; i++) d += `M${14 + i * (s + 3)} 1H${14 + i * (s + 3) + s}V${t ? 4.4 : 2.8}H${14 + i * (s + 3)}Z`; return d; } // a stencil's marks, its bridges left bare
-            if (n === 4 && t) return `M${e - 1.6} ${h - e - 1.2}L${e + 1.6} ${h - e + 1.2}M${w - e - 1.6} ${h - e + 1.2}L${w - e + 1.6} ${h - e - 1.2}`;
+            if (n === 5 && t) return disc(e, h - e, 4.8) + disc(w - e, h - e, 4.8);
+            if (n === 6) return `M${w - b} 0L${w} ${b}V${b * 1.3}L${w - b * 1.3} 0Z` + (t ? [[e, 1], [w - e, -1]].map(([x, s]) => `M${x - 3} ${h - e - 2 * s}L${x - 2.4} ${h - e - 2.8 * s}L${x + 3} ${h - e + 2 * s}L${x + 2.4} ${h - e + 2.8 * s}Z`).join("") : ""); // the shadow under the bent corner, the bolts' slots
             return "";
         }
         if (kind === "crooked") { // everything leans one way: the boards by l to the right, the beam down by s
-            const l = t ? 3 : 1.5, s = t ? 3 : 1.2, o = t ? 5 : 2, a = t ? 7 : 3.6, z = y - a + 1;
+            const l = t ? 3 : 1.5, s = t ? 3 : 1.2, o = t ? 5 : 2, a = t ? 9 : 4.2, z = y - a + 1, c = w * 0.8, f = h - 3;
             if (n === 2) return `M${-o} ${z - 0.5}L${w + o} ${z + s + 0.5}L${w + o - 1} ${z + s + a}L${-o - 1} ${z + a - 0.5}Z`;
             if (n === 3) return [0.03, 0.97].map(f => disc(w * f, z + s * f + a / 2, t ? 1.3 : 0.8)).join("");
             if (n === 4 && t) { const k = Math.max(2, Math.round(w / 46)); let d = ""; for (let i = 1; i < k; i++) d += `M${i * w / k + l} ${y + s * i / k}L${i * w / k} ${h}`; return d; }
+            if (n === 5 && t) return `M${c - 25} ${f - 2}L${c + 24} ${f - 7}L${c + 25} ${f + 2}L${c - 24} ${f + 7}Z`; // the short plank, the crack above it
+            if (n === 6 && t) return disc(c - 19, f + 2, 1.5) + disc(c + 19, f - 2, 1.5) + (h < 160 ? "" : `M${c - 2} ${f - 4}L${c + 1} ${f - 11}L${c - 2.4} ${f - 15}L${c + 0.6} ${f - 23}L${c - 0.6} ${f - 15.4}L${c + 3} ${f - 11}L${c + 1.6} ${f - 4.4}Z`); // no room for the crack under a low card's words
             return "";
         }
         if (kind === "sailcloth") { // the spars, thicker in the middle; the lacing over them
@@ -424,7 +428,7 @@ Shape {
             for (let j = m; j > 0; j--) d += `Q${x + e} ${z + (j - 0.5) * b} ${x} ${z + (j - 1) * b}`;
             return d + "Z";
         }
-        if (kind === "hatchway") { const b = tall ? 20 : 8; return `M${i} ${i}H${w - b}L${w - i} ${b}V${h - i}H${i}Z`; }
+        if (kind === "hatchway") { const b = tall ? 30 : 11; return `M${i} ${i}H${w - b}L${w - i} ${b}V${h - i}H${i}Z`; }
         if (kind === "crooked") { const l = tall ? 3 : 1.5, s = tall ? 3 : 1.2; return `M${i + l} ${rise}L${w - i} ${rise + s}L${w - i - l} ${h - i}H${i}Z`; }
         if (kind === "sailcloth") {
             const y = rise, b = tall ? Math.min(14, h * 0.08) : 5, f = h - (tall || plain ? y : 1);
@@ -630,9 +634,21 @@ Shape {
     }
     ShapePath {
         fillColor: "transparent"
-        strokeColor: root.fifth === "dome" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "falsefront" ? Theme.c.surface : root.fifth === "ledges" ? root.neon : root.fifth === "carton" ? root.line : root.fifth === "ruin" ? (Theme.dark ? Theme.c.liquid : Theme.c.accent) : root.fifth === "noren" ? Theme.c.inkFaint : root.fifth === "sailcloth" ? Theme.c.foam : root.fifth === "rooftile" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "command" ? root.line : root.fifth === "hide" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "hatchway" ? (Theme.dark ? Theme.c.sunken : Theme.c.foam) : root.fifth === "crooked" ? root.strap : "transparent"
+        strokeColor: root.fifth === "dome" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "falsefront" ? Theme.c.surface : root.fifth === "ledges" ? root.neon : root.fifth === "carton" ? root.line : root.fifth === "ruin" ? (Theme.dark ? Theme.c.liquid : Theme.c.accent) : root.fifth === "noren" ? Theme.c.inkFaint : root.fifth === "sailcloth" ? Theme.c.foam : root.fifth === "rooftile" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "command" ? root.line : root.fifth === "hide" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "crooked" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.19) : "transparent"
         strokeWidth: root.fifth === "rooftile" ? (root.tall ? 2 : 1.2) : root.fifth === "ledges" ? (root.tall ? 2 : 1.4) : root.fifth === "dome" ? 1.4 : 1
         PathSvg { path: root.fifth ? root.five(4) : "" }
+    }
+    // group seven, on top: the plate's bolts and what lies in shadow; the nailed plank, its nails and the crack
+    ShapePath {
+        fillColor: root.fifth === "hatchway" || root.fifth === "crooked" ? Theme.c.brass : "transparent"
+        strokeColor: root.fifth === "hatchway" || root.fifth === "crooked" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : "transparent"
+        strokeWidth: 1
+        PathSvg { path: root.fifth === "hatchway" || root.fifth === "crooked" ? root.five(5) : "" }
+    }
+    ShapePath {
+        fillColor: root.fifth === "hatchway" ? (Theme.dark ? "#000000" : Qt.rgba(0, 0, 0, 0.4)) : root.fifth === "crooked" ? (Theme.dark ? "#000000" : Theme.c.ink) : "transparent"
+        strokeColor: "transparent"
+        PathSvg { path: root.fifth === "hatchway" || root.fifth === "crooked" ? root.five(6) : "" }
     }
     // the double rule (a notched frame's only on a tall panel: a short piece's text would sit on it), or the needle's dashed line
     ShapePath {
