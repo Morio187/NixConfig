@@ -52,6 +52,11 @@ internal fun switchPaths(kind: String, on: Boolean): Pair<String, String> = when
     "crystal" -> (if (on) "M11 4L15 9V14L11 19L7 14V9Z" else "") to (if (on) "M11 0.8V1.8M11 21.2V20.8M2 5L4.5 7M20 5L17.5 7M1 11.5H4M21 11.5H18M2 18L4.5 16M20 18L17.5 16" else "M11 2L16 8V14.5L11 20.5L6 14.5V8ZM6 8L11 10.5L16 8M11 10.5V20.5")
     "beacon" -> ("M3 6L11 1L19 6ZM4 17H18V20H4Z" + (if (on) "M6 6H8V17H6ZM14 6H16V17H14ZM9.5 9H12.5V14H9.5Z" else "M6 6H16V8H6ZM6 9H16V11H6ZM6 12H16V14H6ZM6 15H16V17H6Z")) to (if (on) "M18.5 9L21.5 7.5M18.5 11.5H21.5M18.5 14L21.5 15.5M3.5 9L0.5 7.5M3.5 11.5H0.5M3.5 14L0.5 15.5" else "")
     "lantern" -> ("M11 2L17 7H5ZM7 18.5H15V21H7Z" + (if (on) "M11.2 8.5Q14.5 12.5 13 15.5Q12.4 17 11 17Q8.6 17 8.8 14.2Q10.8 12.5 11.2 8.5Z" else "")) to ("M6 7.5L7.5 18M16 7.5L14.5 18" + (if (on) "M3.5 11H1M3.8 15L1.5 16.5M18.5 11H21M18.2 15L20.5 16.5" else ""))
+    "vent" -> (if (on) "M3 10H19V20H3Z" else "M4 7.5H18V9.5H4ZM4 11H18V13H4ZM4 14.5H18V16.5H4Z") to (if (on) "M1.5 8.5H20.5V21H1.5ZM2 8L5 1.5H20L20.5 8M8.5 7L10 2.5M14 7L14.8 2.5" else "M1.5 4.5H20.5V19.5H1.5Z")
+    "flare" -> ("M9 10H13V21H9Z" + (if (on) "M11 0L12.4 3.2L15.6 1.8L14.4 5L17.6 6.2L14 7.6H8L4.4 6.2L7.6 5L6.4 1.8L9.6 3.2Z" else "M8.5 7H13.5V9H8.5Z")) to (if (on) "M3 10.5L1 12M19 10.5L21 12M3 2L1.4 1M19 2L20.6 1" else "")
+    "saloon" -> (if (on) "M2.2 6.5L6 9.2V20.5L2.2 18ZM19.8 6.5L16 9.2V20.5L19.8 18Z" else "M2.2 7Q3 4.6 5.6 5.4Q8.6 6.4 10.3 9V18.5H2.2ZM19.8 7Q19 4.6 16.4 5.4Q13.4 6.4 11.7 9V18.5H19.8Z") to ("M1 2V21M21 2V21")
+    "lurk" -> (if (on) "M2 5H20V20.5H2ZM4.5 9.5V14H17.5V9.5ZM7 10.5H9.5V13H7ZM12.5 10.5H15V13H12.5Z" else "M1 16H21V19.5H1Z") to (if (on) "M2 5L0.8 1.5M20 5L21.2 1.5M11 5V7.5" else "M4 13.5H18M7 16V13.5M15 16V13.5")
+    "palm" -> (if (on) "M9.6 21.5Q10.4 14.5 11.2 9.5L12.9 9.8Q12.3 15 12.6 21.5ZM12 9.8Q7.5 6 2.6 11.6Q3.4 5.6 8.6 6.2Q6 3.6 4 4.2Q7.6 0.8 12 7Q15.6 0.8 19.4 3.6Q17 3.8 15.2 6.2Q20.4 5.6 20.4 11.6Q16.4 6.4 12 9.8Z" else "") to (if (on) "M5.4 18.2A9.6 9.6 0 0 1 2.2 14M16.6 18.2A9.6 9.6 0 0 0 19.8 14M7 21.5H16" else "M10.6 21Q11.4 14 12 9M12 9Q8 5.5 3 11M12 9Q9 3.5 5 4M12 9Q15 3 19 4M12 9Q17 5.5 20 11")
     else -> "" to ""
 }
 
@@ -79,7 +84,7 @@ fun SwitchMark(kind: String, on: Boolean, color: Color, ground: Color, modifier:
 private fun cutPath(kind: String, d: String) = Pens.path(d).also { if (kind == "ball" || kind == "lump") it.fillType = PathFillType.EvenOdd }
 
 // the page marks' drawn kinds (ShapePip.qml): the outline, the solid part and the cut, by state
-internal val shapedPips = setOf("route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart", "splash", "blossom", "cube", "print", "porthole", "dish", "lump", "berry", "tower", "cobble")
+internal val shapedPips = setOf("route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart", "splash", "blossom", "cube", "print", "porthole", "dish", "lump", "berry", "tower", "cobble", "button", "pod", "wagon", "crate", "sundown")
 internal fun pipPaths(kind: String, focused: Boolean, full: Boolean): Triple<String, String, String> {
     val f = focused; val o = full
     return when (kind) {
@@ -107,6 +112,11 @@ internal fun pipPaths(kind: String, focused: Boolean, full: Boolean): Triple<Str
         "berry" -> Triple(if (f || o) "" else "M10 8L13.5 12L10 16L6.5 12Z", if (f) "M10 5Q18 2.5 17 9Q15.5 15.5 10 19.5Q4.5 15.5 3 9Q2 2.5 10 5ZM10 4L4.5 0.8L9 1.2L10 0L11 1.2L15.5 0.8Z" else if (o) "M10 2L14.5 7.5V13L10 18.5L5.5 13V7.5Z" else "", if (f) "M7 8.5V9M13 8.5V9M10 11V11.5M7.5 13V13.5M12.5 13V13.5" else "")
         "tower" -> Triple(if (f) "M5.5 11L3.5 19M14.5 11L16.5 19M5 13L16 18M15 13L4 18" else if (o) "" else "M7 12.5V17.5H13V12.5M7 12.5A3 1.4 0 1 0 13 12.5A3 1.4 0 1 0 7 12.5Z", if (f) "M2.5 5L10 0.5L17.5 5ZM5 6H15V11.5H5Z" else if (o) "M10 1L14.5 7.5H12.5L16 13H11.2V18.5H8.8V13H4L7.5 7.5H5.5Z" else "", "")
         "cobble" -> Triple(if (f) "M5.5 7L7 17M14.5 7L13 17M10 2.5V0.8" else if (o) "" else "M3 14Q3 8.5 9 8.5Q17 8.5 17 14Q17 17 13 17H7Q3 17 3 14Z", if (f) "M10 2L16 7H4ZM6.5 17H13.5V19H6.5ZM10.2 8Q13 11.5 11.8 14.2Q11.3 15.5 10 15.5Q7.8 15.5 8 13Q9.8 11.5 10.2 8Z" else if (o) "M2.5 14Q2.5 8 9 8Q17.5 8 17.5 14Q17.5 17.5 13 17.5H7Q2.5 17.5 2.5 14Z" else "", if (o && !f) "M5.5 12.5Q6.5 10.5 9 10.5" else "")
+        "button" -> Triple(if (f) "M2.5 13Q0.5 5 6.5 1.2L12.5 2.6" else if (o) "" else "M10 5L14.3 7.5V12.5L10 15L5.7 12.5V7.5ZM8 11.5L12 8.5", if (f) "M1.5 14.5H18.5V18.5H1.5Z" else if (o) "M2.5 4H17.5V16.5H2.5ZM2.5 6.5V8.7H17.5V6.5ZM5 11V13.8H9V11Z" else "", if (f) "M4.5 13.5Q4.5 7.5 10 7.5Q15.5 7.5 15.5 13.5Z" else "")
+        "pod" -> Triple(if (f) "M2.5 14A7.5 10 0 0 1 17.5 14" else if (o) "" else "M10 6A4 4 0 1 1 9.99 6ZM8.4 9.4Q8.8 8.3 9.9 8.1", if (f) "M1 14.5H19V18H1ZM10 8L11.8 11.2L10 14L8.2 11.2Z" else if (o) "M10 1Q16.5 6.5 14.8 12.5Q13.4 17 10 19Q6.6 17 5.2 12.5Q3.5 6.5 10 1Z" else "", if (o && !f) "M10 4.5V15.5M7.6 7.5Q7 11 8.4 14M12.4 7.5Q13 11 11.6 14" else "")
+        "wagon" -> Triple(if (f) "M10 1.5A8.5 8.5 0 1 1 9.99 1.5ZM10 2V18M2 10H18M4.3 4.3L15.7 15.7M15.7 4.3L4.3 15.7" else if (o) "" else "M10 4.5A5.5 5.5 0 1 1 9.99 4.5ZM5 12Q8 5 15 9M6 7Q12 8 12.5 15M7.5 14.5Q9 8 13.5 6", if (f) "M10 7A3 3 0 1 1 9.99 7Z" else if (o) "M3.5 2.5H7.2V10A2.8 3.6 0 0 0 12.8 10V2.5H16.5V10.5A6.5 7.5 0 0 1 3.5 10.5Z" else "", if (o && !f) "M5.3 5V5.4M5.4 9.6V10M14.7 5V5.4M14.6 9.6V10M10 15.6V15.9" else "")
+        "crate" -> Triple(if (f || o) "" else "M8 3Q11.8 2 12.4 6Q12.6 9.5 11.4 11.2H7.8Q6.4 6 8 3ZM8 13.4H11.6V15.6Q9.8 17.8 8 15.6Z", if (f) "M2.5 7H17.5V19H2.5ZM5 10.5V14H15V10.5ZM2.5 6L0.5 1.5L8.5 3.2L9.6 6ZM17.5 6L19.5 1.5L11.5 3.2L10.4 6Z" else if (o) "M2.5 3H17.5V18H2.5Z" else "", if (o && !f) "M4.5 5.2L15.5 15.8M15.5 5.2L4.5 15.8" else "")
+        "sundown" -> Triple(if (f || o) "" else "M4.5 12.5Q5 8.5 9.5 8.5Q15.5 8.5 15.5 12Q15.5 15 10 15Q4.5 15 4.5 12.5Z", if (f) "M10 0.8A9.2 9.2 0 1 1 9.99 0.8Z" else if (o) "M7.5 18L8 15.6L1.8 9.5Q2.6 2.5 10 2.5Q17.4 2.5 18.2 9.5L12 15.6L12.5 18Z" else "", if (f) "M9.4 18Q9.6 13 10.4 9.5M10.4 9.5Q7 7 3.8 11.5M10.4 9.5Q7.6 4.4 4.6 6M10.4 9.5Q12.6 4 15.8 5.6M10.4 9.5Q14.2 7 16.4 11.5" else if (o) "M10 15V5M8.5 15L5.2 6.6M11.5 15L14.8 6.6" else "")
         else -> Triple("", "", "")
     }
 }
@@ -115,7 +125,7 @@ internal const val FIN = "M4 14Q9 10 11 2Q14 9 17 14Z"
 
 // one page mark in a 20-unit box filling the canvas; `span` the units its cell spans either side of the box, for the
 // route and the key board, which run through every page
-internal fun DrawScope.shapePip(kind: String, focused: Boolean, full: Boolean, ink: Color, soft: Color, cut: Color, span: Float) =
+internal fun DrawScope.shapePip(kind: String, focused: Boolean, full: Boolean, ink: Color, soft: Color, cut: Color, span: Float, red: Color = cut) =
     scale(size.width / 20f, pivot = Offset.Zero) {
         val (line, solid, mark) = pipPaths(kind, focused, full)
         val through = soft.copy(alpha = 0.6f * soft.alpha)
@@ -125,5 +135,6 @@ internal fun DrawScope.shapePip(kind: String, focused: Boolean, full: Boolean, i
         val a = if (focused || full) 1f else 0.55f
         if (line.isNotEmpty()) drawPath(Pens.path(line), ink.copy(alpha = ink.alpha * a), style = Stroke(if (kind == "route" && focused) 2.5f else 1.5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         if (solid.isNotEmpty()) drawPath(cutPath(kind, solid), ink)
-        if (mark.isNotEmpty()) drawPath(Pens.path(mark), cut, style = Stroke(1.5f, cap = StrokeCap.Round))
+        if (kind == "button" && mark.isNotEmpty()) drawPath(Pens.path(mark), red) // the red button, the only red one in its look
+        else if (mark.isNotEmpty()) drawPath(Pens.path(mark), cut, style = Stroke(1.5f, cap = StrokeCap.Round))
     }

@@ -87,7 +87,9 @@ class SurfaceTilesTest {
             "inkturf" to listOf("splat", "splat", "roller"), "sumie" to listOf("brushed", "brushed", "stroke"), "impossible" to listOf("block", "block", "stairs"),
             "gardenhonk" to listOf("picket", "picket", "hose"), "rapture" to listOf("fan", "fan", "gauge"),
             "lineon" to listOf("ticket", "ticket", "belt"), "rollroast" to listOf("knobs", "knobs", "clump"), "summit" to listOf("shards", "shards", "climb"),
-            "lookout" to listOf("cabin", "cabin", "trail"), "gaslamp" to listOf("ironwork", "ironwork", "wick"))
+            "lookout" to listOf("cabin", "cabin", "trail"), "gaslamp" to listOf("ironwork", "ironwork", "wick"),
+            "crewshift" to listOf("airlock", "airlock", "wires"), "deepbase" to listOf("dome", "dome", "depth"), "frontiertown" to listOf("falsefront", "falsefront", "lasso"),
+            "box" to listOf("carton", "carton", "radar"), "sunsetcity" to listOf("ledges", "ledges", "boulevard"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id] ?: listOf("", "", ""), listOf(w.optString("outline"), w.optString("button"), w.optString("slider")))
@@ -101,7 +103,8 @@ class SurfaceTilesTest {
             "pastrybox" to ("bell" to "keys"), "checkpoint" to ("stamps" to "window"),
             "erdgold" to ("bud" to "leaf"), "underworld" to ("coin" to "seeds"), "vaultbrew" to ("vault" to "cap"), "powersuit" to ("door" to "rooms"), "determination" to ("choice" to "heart"),
             "inkturf" to ("ink" to "splash"), "sumie" to ("ring" to "blossom"), "impossible" to ("path" to "cube"), "gardenhonk" to ("gate" to "print"), "rapture" to ("valve" to "porthole"),
-            "lineon" to ("hob" to "dish"), "rollroast" to ("ball" to "lump"), "summit" to ("crystal" to "berry"), "lookout" to ("beacon" to "tower"), "gaslamp" to ("lantern" to "cobble"))
+            "lineon" to ("hob" to "dish"), "rollroast" to ("ball" to "lump"), "summit" to ("crystal" to "berry"), "lookout" to ("beacon" to "tower"), "gaslamp" to ("lantern" to "cobble"),
+            "crewshift" to ("vent" to "button"), "deepbase" to ("flare" to "pod"), "frontiertown" to ("saloon" to "wagon"), "box" to ("lurk" to "crate"), "sunsetcity" to ("palm" to "sundown"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id]?.first ?: "", w.optString("switch"))
@@ -110,8 +113,8 @@ class SurfaceTilesTest {
         for ((sw, pip) in want.values) {
             val states = listOf(false, true).map { switchPaths(sw, it) }
             for ((a, b) in states) for (d in listOf(a, b).filter { it.isNotEmpty() }) assertTrue("$sw: $d", PathParser().parsePathString(d).toNodes().isNotEmpty())
-            // the coin seen from its edge, the bare ball and the dull crystal are outlines: their lines stand for the solid part
-            assertTrue("$sw draws its solid part", states.withIndex().all { (on, p) -> p.first.isNotEmpty() || sw in setOf("coin", "ball", "crystal") && on == 0 && p.second.isNotEmpty() })
+            // the coin seen from its edge, the bare ball, the dull crystal and the palm in thin lines are outlines: their lines stand for the solid part
+            assertTrue("$sw draws its solid part", states.withIndex().all { (on, p) -> p.first.isNotEmpty() || sw in setOf("coin", "ball", "crystal", "palm") && on == 0 && p.second.isNotEmpty() })
             assertTrue("$sw: on and off differ", states[0] != states[1] || sw == "lid") // the lid turns instead
             val marks = listOf(false to false, false to true, true to false).map { (f, o) -> pipPaths(pip, f, o) }
             for (m in marks) for (d in m.toList().filter { it.isNotEmpty() }) assertTrue("$pip: $d", PathParser().parsePathString(d).toNodes().isNotEmpty())

@@ -193,6 +193,7 @@ PanelWindow {
                                 MIcon { anchors.centerIn: parent; icon: "settings"; size: 20; color: Theme.c.inkSoft }
                             }
                             DayNightSwitch {
+                                Layout.rightMargin: Theme.world.outline === "ledges" ? 24 : 0 // clear of the ledges round the corner
                                 onContainsMouseChanged: win.tip = !containsMouse ? "" : Theme.world.props ? (Theme.dark ? "Switch to day" : "Switch to night") : Theme.dark ? "Switch to latte (light)" : "Switch to espresso (dark)"
                             }
                         }

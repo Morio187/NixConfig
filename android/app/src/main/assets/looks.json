@@ -13293,9 +13293,42 @@
     "caps": false,
     "track": 0,
     "signature": "",
-    "props": null,
-    "words": null,
-    "sound": "",
+    "props": {
+     "emblem": "prop_callbutton",
+     "tool": "prop_wirecutter",
+     "battery": "prop_fuelcan",
+     "money": [
+      "vote",
+      "votes",
+      "prop_voteslip"
+     ],
+     "counter": "prop_meettable",
+     "tray": "prop_floorvent",
+     "rail": "panel"
+    },
+    "words": {
+     "away": "OUT ON A TASK",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "The doors",
+     "lockWord": "Sealed",
+     "unlockLead": "All crew",
+     "unlockWord": "on board",
+     "lightFrom": "Lights up from",
+     "darkFrom": "Lights low from",
+     "power": "Leave the ship",
+     "awake": "Reactor on",
+     "awakeIcon": "bolt",
+     "notes": [
+      "seal the doors",
+      "sleep in the pod",
+      "step off",
+      "restart the ship",
+      "other crew",
+      "cut the power"
+     ]
+    },
+    "sound": "bulkhead",
     "trim": "",
     "outline": "airlock",
     "button": "airlock",
@@ -13306,13 +13339,17 @@
     "displayFrom": 0,
     "second": [],
     "texture": null,
-    "pip": "bean",
+    "pip": "button",
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true,
-    "pen": "house",
+    "house": false,
+    "pen": "crewship",
     "icons": {}
+   },
+   "system": {
+    "seed": "0F5C74",
+    "style": "VIBRANT"
    }
   },
   {
@@ -13368,9 +13405,42 @@
     "caps": false,
     "track": 0,
     "signature": "",
-    "props": null,
-    "words": null,
-    "sound": "",
+    "props": {
+     "emblem": "prop_minisub",
+     "tool": "prop_handflare",
+     "battery": "prop_airbottle",
+     "money": [
+      "crystal",
+      "crystals",
+      "prop_seacrystal"
+     ],
+     "counter": "prop_floatbeacon",
+     "tray": "prop_seacase",
+     "rail": "card"
+    },
+    "words": {
+     "away": "DOWN IN THE KELP",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "The hatch",
+     "lockWord": "Closed",
+     "unlockLead": "Welcome back,",
+     "unlockWord": "diver",
+     "lightFrom": "Shallow light from",
+     "darkFrom": "Deep dark from",
+     "power": "Go up for air",
+     "awake": "Lamps on",
+     "awakeIcon": "scuba_diving",
+     "notes": [
+      "close the hatch",
+      "float a while",
+      "swim up",
+      "refill the tanks",
+      "other diver",
+      "shut the base"
+     ]
+    },
+    "sound": "seabed",
     "trim": "",
     "outline": "dome",
     "button": "dome",
@@ -13381,13 +13451,17 @@
     "displayFrom": 0,
     "second": [],
     "texture": null,
-    "pip": "bean",
+    "pip": "pod",
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true,
-    "pen": "house",
+    "house": false,
+    "pen": "sealab",
     "icons": {}
+   },
+   "system": {
+    "seed": "88ACAE",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -13443,9 +13517,42 @@
     "caps": false,
     "track": 0,
     "signature": "",
-    "props": null,
-    "words": null,
-    "sound": "",
+    "props": {
+     "emblem": "prop_widehat",
+     "tool": "prop_horseshoe",
+     "battery": "prop_oillamp",
+     "money": [
+      "poker chip",
+      "poker chips",
+      "prop_pokerchip"
+     ],
+     "counter": "prop_swingdoors",
+     "tray": "prop_saddlebags",
+     "rail": "plank"
+    },
+    "words": {
+     "away": "OUT ON THE RANGE",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "The doors",
+     "lockWord": "Barred",
+     "unlockLead": "The town",
+     "unlockWord": "is awake",
+     "lightFrom": "High noon from",
+     "darkFrom": "Campfire from",
+     "power": "Ride out",
+     "awake": "Keep the fire up",
+     "awakeIcon": "local_fire_department",
+     "notes": [
+      "bar the doors",
+      "nap on the porch",
+      "ride off",
+      "saddle up again",
+      "other rider",
+      "board up the town"
+     ]
+    },
+    "sound": "spurs",
     "trim": "",
     "outline": "falsefront",
     "button": "falsefront",
@@ -13456,13 +13563,17 @@
     "displayFrom": 0,
     "second": [],
     "texture": null,
-    "pip": "bean",
+    "pip": "wagon",
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true,
-    "pen": "house",
+    "house": false,
+    "pen": "frontier",
     "icons": {}
+   },
+   "system": {
+    "seed": "3F7F92",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -13518,9 +13629,42 @@
     "caps": true,
     "track": 1,
     "signature": "",
-    "props": null,
-    "words": null,
-    "sound": "",
+    "props": {
+     "emblem": "prop_lurkbox",
+     "tool": "prop_tapegun",
+     "battery": "prop_rationtin",
+     "money": [
+      "label",
+      "labels",
+      "prop_parcellabel"
+     ],
+     "counter": "prop_sacktruck",
+     "tray": "prop_openflaps",
+     "rail": "tag"
+    },
+    "words": {
+     "away": "NOBODY IN HERE",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "The box",
+     "lockWord": "Is empty",
+     "unlockLead": "Coast",
+     "unlockWord": "is clear",
+     "lightFrom": "Day shift from",
+     "darkFrom": "Night shift from",
+     "power": "Fold it up",
+     "awake": "Keep still",
+     "awakeIcon": "visibility",
+     "notes": [
+      "duck under",
+      "nap in the box",
+      "sneak out",
+      "fresh box",
+      "other box",
+      "fold it flat"
+     ]
+    },
+    "sound": "carton",
     "trim": "",
     "outline": "carton",
     "button": "carton",
@@ -13531,13 +13675,17 @@
     "displayFrom": 0,
     "second": [],
     "texture": null,
-    "pip": "bean",
+    "pip": "crate",
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true,
-    "pen": "house",
+    "house": false,
+    "pen": "kraft",
     "icons": {}
+   },
+   "system": {
+    "seed": "5C6B34",
+    "style": "CONTENT"
    }
   },
   {
@@ -13593,9 +13741,42 @@
     "caps": false,
     "track": 0,
     "signature": "",
-    "props": null,
-    "words": null,
-    "sound": "",
+    "props": {
+     "emblem": "prop_palmdusk",
+     "tool": "prop_brickphone",
+     "battery": "prop_sundowner",
+     "money": [
+      "mixtape",
+      "mixtapes",
+      "prop_mixtape"
+     ],
+     "counter": "prop_motelsign",
+     "tray": "prop_opentop",
+     "rail": "polaroid"
+    },
+    "words": {
+     "away": "OUT FOR A DRIVE",
+     "soundsSub": "Lock, notifications, timer, charger, panels, workspaces, the cat",
+     "stillSub": "Panels and notifications snap into place; the bar's loops rest",
+     "lockLead": "The car",
+     "lockWord": "Is locked",
+     "unlockLead": "The strip",
+     "unlockWord": "is open",
+     "lightFrom": "Pool light from",
+     "darkFrom": "Neon from",
+     "power": "Leave the strip",
+     "awake": "Drive all night",
+     "awakeIcon": "wb_twilight",
+     "notes": [
+      "lock the car",
+      "doze by the pool",
+      "head home",
+      "rewind the tape",
+      "other driver",
+      "switch off the neon"
+     ]
+    },
+    "sound": "neonwave",
     "trim": "",
     "outline": "ledges",
     "button": "ledges",
@@ -13606,13 +13787,17 @@
     "displayFrom": 18,
     "second": [],
     "texture": null,
-    "pip": "bean",
+    "pip": "sundown",
     "pieces": [],
     "pips": [],
     "counter": [],
-    "house": true,
-    "pen": "house",
+    "house": false,
+    "pen": "boulevard",
     "icons": {}
+   },
+   "system": {
+    "seed": "A06581",
+    "style": "VIBRANT"
    }
   }
  ]

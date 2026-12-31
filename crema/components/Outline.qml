@@ -107,7 +107,7 @@ Shape {
     // group four: how far the body stands in from the knobs, the roof's end or the rail's; the roof's and the rail's height, the legs'
     readonly property real stand: kind === "knobs" ? (tall ? 7 : 3.5) : kind === "cabin" ? (tall ? 7 : 3) : kind === "ticket" ? (tall ? 5 : 2) : kind === "falsefront" ? (tall ? 5 : 2) : 0
     readonly property real beam: tall ? 8 : 4
-    readonly property real legs: kind === "dome" ? (tall ? 10 : 5) : kind === "falsefront" ? (tall ? 8 : 4) : tall ? 13 : 6
+    readonly property real legs: kind === "dome" ? (tall ? 10 : plain ? 5 : 0) : kind === "falsefront" ? (tall ? 8 : plain ? 4 : 2) : tall ? 13 : 6 // the bar has no room under it: no feet there, a thin boardwalk
     function disc(x: real, y: real, r: real): string { return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`; }
     // what stands behind the body, in up to four colours: the knobs side by side, the ice's lit and shaded facets
     function behind(n: int): string {
@@ -134,6 +134,7 @@ Shape {
         return "";
     }
 
+    readonly property color neon: Qt.colorEqual(fill, line) ? Theme.c.accentInk : line // on a button that is on, the ledge and the inner line in the ink of its face
     readonly property real bend: tall ? 46 : Math.round(height * 0.42) // the hotel corner's radius
     // group five's parts: n 0 and 1 behind the body (solid, then edged), 2 and 3 over its edge, 4 lines on top
     function five(n: int): string {
@@ -148,7 +149,7 @@ Shape {
         }
         if (kind === "dome") {
             const a = Math.min(w * 0.24, t ? 58 : 24), top = t ? -9 : -4, b = h - legs;
-            if (n === 0) return [w * 0.14, w * 0.86].map(x => { const s = x < m ? -1 : 1, u = t ? 1 : 0.5; return `M${x - 3 * u} ${b - 1}H${x + 3 * u}L${x + s * 4 * u + 3 * u} ${h - 2.5 * u - 0.5}H${x + s * 4 * u - 3 * u}ZM${x + s * 4 * u - 10 * u} ${h - 2.5 * u - 0.5}H${x + s * 4 * u + 10 * u}V${h}H${x + s * 4 * u - 10 * u}Z`; }).join("");
+            if (n === 0) return !legs ? "" : [w * 0.14, w * 0.86].map(x => { const s = x < m ? -1 : 1, u = t ? 1 : 0.5; return `M${x - 3 * u} ${b - 1}H${x + 3 * u}L${x + s * 4 * u + 3 * u} ${h - 2.5 * u - 0.5}H${x + s * 4 * u - 3 * u}ZM${x + s * 4 * u - 10 * u} ${h - 2.5 * u - 0.5}H${x + s * 4 * u + 10 * u}V${h}H${x + s * 4 * u - 10 * u}Z`; }).join("");
             if (n === 1) return `M${m - a} ${y + 1}V${y - 1}A${a} ${y - 1 - top} 0 0 1 ${m + a} ${y - 1}V${y + 1}Z`;
             if (n === 2) return `M${m - a - (t ? 6 : 3)} ${y - (t ? 2 : 1)}H${m + a + (t ? 6 : 3)}V${y + (t ? 3 : 2)}H${m - a - (t ? 6 : 3)}Z`;
             if (n === 4) return `M${m - a * 0.4} ${y - 2}Q${m - a * 0.36} ${top + 4} ${m} ${top + 1}Q${m + a * 0.36} ${top + 4} ${m + a * 0.4} ${y - 2}`; // two ribs of the glass
@@ -184,8 +185,8 @@ Shape {
         if (kind === "ledges") {
             if (n === 4) return d(w, h, t ? 5 : 3.5); // the inner neon line
             let p = "";
-            if (n === 2) for (const [o, l] of t ? [[9.5, 34], [14.5, 24], [19.5, 14]] : [[7, 14]]) { // each ledge bent round the corner, the inner ones shorter
-                const k = t ? 2.6 : 1.8, r = bend - o, q = r - k;
+            if (n === 2) for (const [o, l] of t ? [[8, 34], [11.4, 24], [14.8, 14]] : [[7, 4]]) { // each ledge bent round the corner, the inner ones shorter
+                const k = 1.8, r = bend - o, q = r - k;
                 p += `M${w - bend - l} ${o}H${w - bend}A${r} ${r} 0 0 1 ${w - o} ${bend}V${bend + l}H${w - o - k}V${bend}A${q} ${q} 0 0 0 ${w - bend} ${o + k}H${w - bend - l}Z`;
             }
             return p;
@@ -511,7 +512,7 @@ Shape {
     // group five over the body's edge: the hazard band and its stripes, the dome's collar, the timber, the tape, the ledges
     ShapePath {
         fillColor: root.fifth === "airlock" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "dome" ? Theme.c.foam : root.fifth === "falsefront" ? Theme.c.brass
-            : root.fifth === "carton" ? Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 0.6) : root.fifth === "ledges" ? root.line : "transparent"
+            : root.fifth === "carton" ? Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 0.6) : root.fifth === "ledges" ? root.neon : "transparent"
         strokeColor: root.fifth === "dome" || root.fifth === "airlock" ? root.line : "transparent"
         strokeWidth: 1
         PathSvg { path: root.fifth ? root.five(2) : "" }
@@ -523,7 +524,7 @@ Shape {
     }
     ShapePath {
         fillColor: "transparent"
-        strokeColor: root.fifth === "dome" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "falsefront" ? Theme.c.surface : root.fifth === "carton" || root.fifth === "ledges" ? root.line : "transparent"
+        strokeColor: root.fifth === "dome" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "falsefront" ? Theme.c.surface : root.fifth === "ledges" ? root.neon : root.fifth === "carton" ? root.line : "transparent"
         strokeWidth: root.fifth === "ledges" ? (root.tall ? 2 : 1.4) : root.fifth === "dome" ? 1.4 : 1
         PathSvg { path: root.fifth ? root.five(4) : "" }
     }

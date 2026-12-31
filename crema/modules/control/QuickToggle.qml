@@ -151,6 +151,7 @@ Tap {
             visible: root.compact && kind !== ""
             Layout.preferredWidth: implicitWidth
             Layout.preferredHeight: implicitHeight
+            Layout.rightMargin: root.button === "ledges" ? 9 : 0 // the palm clear of the ledge
             on: root.on
             color: root.fg
             ground: root.on ? Theme.c.accent : Theme.c.raised

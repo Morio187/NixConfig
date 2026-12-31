@@ -552,11 +552,13 @@ Scope {
             Rectangle {
                 id: search
 
+                readonly property bool ledges: Theme.world.outline === "ledges" // its corner follows the ledges round the panel's
                 x: Theme.pad
-                y: Theme.pad
-                width: parent.width - 2 * Theme.pad
-                height: 44
+                y: Theme.pad + (ledges ? 5 : 0)
+                width: parent.width - 2 * Theme.pad - (ledges ? 6 : 0)
+                height: ledges ? 39 : 44
                 radius: Theme.radius
+                topRightRadius: ledges ? 28 : radius
                 color: Theme.c.sunken
                 Behavior on color { CAnim {} }
 

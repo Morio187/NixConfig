@@ -144,7 +144,7 @@ fun PageSelector(look: Look, p: Palette, dark: Boolean, pager: PagerState, occup
                             i == 0 -> coffee(Markers.cup, focused, ink, p.accentInk)
                             // a shaped look's drawn mark (Shaped.kt, ShapePip.qml): the route and the key board run through
                             // the whole cell (40 dp, the canvas 24: 6.7 units either side)
-                            w.pip in shapedPips -> shapePip(w.pip, focused, full, ink, p.inkSoft, p.surface, 20f * 8f / 24f)
+                            w.pip in shapedPips -> shapePip(w.pip, focused, full, ink, p.inkSoft, p.surface, 20f * 8f / 24f, p["cherry"])
                             w.pip == "piece" -> piece(i - 1, w.pieces.getOrElse((i - 1) % 7) { p.accent }, !focused && !full, p.inkSoft)
                             w.pip == "prop" && w.pips.isNotEmpty() -> paint(w.pips[(i - 1) % w.pips.size], p.surface)
                             else -> coffee(Markers.bean, focused || full, ink, p.accentInk)
