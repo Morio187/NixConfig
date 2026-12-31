@@ -13,7 +13,9 @@ import qs.theme
 // "path" a path to a dome, a gap in it (off) or joined (on); "gate" three pickets on two rails (off) or swung
 // open (on); "valve" a wheel over a pipe, dry (off) or full (on). Group four: "hob" a burner, cold (off) or alight (on); "ball" a bare ball (off) or one full of
 // what it rolled over (on); "crystal" dull (off) or bursting (on); "beacon" a lookout's lamp, shuttered (off) or sending its beam
-// (on); "lantern" dark (off) or lit (on). It moves only when the state changes.
+// (on); "lantern" dark (off) or lit (on). Group five: "vent" a floor grille shut (off) or swung up over a dark shaft (on); "flare" a stick unlit (off) or
+// burning (on); "saloon" two swing doors shut (off) or pushed open (on); "lurk" a box folded flat (off) or standing, eyes in its slot (on); "palm" a
+// palm in thin lines (off) or solid before a neon ring (on). It moves only when the state changes.
 Item {
     id: root
 
@@ -75,6 +77,11 @@ Item {
                     if (k === "crystal") return on ? "M11 4L15 9V14L11 19L7 14V9Z" : "";
                     if (k === "beacon") return "M3 6L11 1L19 6ZM4 17H18V20H4Z" + (on ? "M6 6H8V17H6ZM14 6H16V17H14ZM9.5 9H12.5V14H9.5Z" : "M6 6H16V8H6ZM6 9H16V11H6ZM6 12H16V14H6ZM6 15H16V17H6Z");
                     if (k === "lantern") return "M11 2L17 7H5ZM7 18.5H15V21H7Z" + (on ? "M11.2 8.5Q14.5 12.5 13 15.5Q12.4 17 11 17Q8.6 17 8.8 14.2Q10.8 12.5 11.2 8.5Z" : "");
+                    if (k === "vent") return on ? "M3 10H19V20H3Z" : "M4 7.5H18V9.5H4ZM4 11H18V13H4ZM4 14.5H18V16.5H4Z";
+                    if (k === "flare") return "M9 10H13V21H9Z" + (on ? "M11 0L12.4 3.2L15.6 1.8L14.4 5L17.6 6.2L14 7.6H8L4.4 6.2L7.6 5L6.4 1.8L9.6 3.2Z" : "M8.5 7H13.5V9H8.5Z");
+                    if (k === "saloon") return on ? "M2.2 6.5L6 9.2V20.5L2.2 18ZM19.8 6.5L16 9.2V20.5L19.8 18Z" : "M2.2 7Q3 4.6 5.6 5.4Q8.6 6.4 10.3 9V18.5H2.2ZM19.8 7Q19 4.6 16.4 5.4Q13.4 6.4 11.7 9V18.5H19.8Z";
+                    if (k === "lurk") return on ? "M2 5H20V20.5H2ZM4.5 9.5V14H17.5V9.5ZM7 10.5H9.5V13H7ZM12.5 10.5H15V13H12.5Z" : "M1 16H21V19.5H1Z";
+                    if (k === "palm") return on ? "M9.6 21.5Q10.4 14.5 11.2 9.5L12.9 9.8Q12.3 15 12.6 21.5ZM12 9.8Q7.5 6 2.6 11.6Q3.4 5.6 8.6 6.2Q6 3.6 4 4.2Q7.6 0.8 12 7Q15.6 0.8 19.4 3.6Q17 3.8 15.2 6.2Q20.4 5.6 20.4 11.6Q16.4 6.4 12 9.8Z" : "";
                     if (k === "door") return on ? "M1 4H6L4 18H1ZM18 4H21V18H16Z" : "M1 4H13L9 18H1ZM14.5 4H21V18H10.5Z";
                     if (k === "choice") return on ? "M3.33 1.33H6V2.67H7.33V1.33H10V2.67H11.33V5.33H10V6.67H8.67V8H7.33V9.33H6V8H4.67V6.67H3.33V5.33H2V2.67H3.33ZM2 15.33H11.33V18H2Z" : "M3.33 12.67H6V14H7.33V12.67H10V14H11.33V16.67H10V18H8.67V19.33H7.33V20.67H6V19.33H4.67V18H3.33V16.67H2V14H3.33ZM2 4H11.33V6.67H2Z";
                     return "";
@@ -105,6 +112,11 @@ Item {
                     if (k === "ink") return "M4 4V19.5Q4 21 5.5 21H16.5Q18 21 18 19.5V4";
                     if (k === "valve") return "M5 6.8A6 6 0 1 0 17 6.8A6 6 0 1 0 5 6.8ZM11 0.8V12.8M5 6.8H17M0 15.5H22M0 21H22";
                     if (k === "door") return "M1 2H21M1 20H21";
+                    if (k === "vent") return on ? "M1.5 8.5H20.5V21H1.5ZM2 8L5 1.5H20L20.5 8M8.5 7L10 2.5M14 7L14.8 2.5" : "M1.5 4.5H20.5V19.5H1.5Z";
+                    if (k === "flare") return on ? "M3 10.5L1 12M19 10.5L21 12M3 2L1.4 1M19 2L20.6 1" : "";
+                    if (k === "saloon") return "M1 2V21M21 2V21";
+                    if (k === "lurk") return on ? "M2 5L0.8 1.5M20 5L21.2 1.5M11 5V7.5" : "M4 13.5H18M7 16V13.5M15 16V13.5";
+                    if (k === "palm") return on ? "M5.4 18.2A9.6 9.6 0 0 1 2.2 14M16.6 18.2A9.6 9.6 0 0 0 19.8 14M7 21.5H16" : "M10.6 21Q11.4 14 12 9M12 9Q8 5.5 3 11M12 9Q9 3.5 5 4M12 9Q15 3 19 4M12 9Q17 5.5 20 11";
                     if (k === "ball") return on ? "" : "M11 3.5A7.5 7.5 0 1 1 10.9 3.5Z";
                     if (k === "hob") return "M2 18V12.5H5M20 18V12.5H17";
                     if (k === "crystal") return on ? "M11 0.8V1.8M11 21.2V20.8M2 5L4.5 7M20 5L17.5 7M1 11.5H4M21 11.5H18M2 18L4.5 16M20 18L17.5 16" : "M11 2L16 8V14.5L11 20.5L6 14.5V8ZM6 8L11 10.5L16 8M11 10.5V20.5";

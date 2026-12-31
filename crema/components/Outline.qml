@@ -24,7 +24,9 @@ import qs.theme
 // along the top) and "fan" (the upper corners scalloped like a shell, upright lines down both sides). Group four: "ticket" (an order slip under a
 // steel rail, two clips, its foot torn in zigzag), "knobs" (round knobs of two sizes all the way round, each side its own colour),
 // "shards" (ice crystals out of two opposite corners), "cabin" (a flat roof overhanging, crossed legs under the floor) and
-// "ironwork" (thin iron spears with wide gaps, a lantern hung from a scrolled bracket). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
+// "ironwork" (thin iron spears with wide gaps, a lantern hung from a scrolled bracket). Group five: "airlock" (a hull plate, a hazard band
+// along its top, latches cut into its sides), "dome" (a glass dome on a white hull, two legs on pads), "falsefront" (a stepped shop front
+// with cornices, a boardwalk at its foot), "carton" (two flaps standing open, tape at the foot) and "awning" (a striped, scalloped awning). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
 // outline runs again 3 px inside, in a thinner line (trim "double"). A button's face draws its own kind (QuickToggle).
 Shape {
     id: root
@@ -39,13 +41,13 @@ Shape {
     // a small toggle's face: the silhouette only (the dossier keeps its folded corner); the detail is the panels'
     property bool plain: false
     readonly property bool drawn: ["tag", "shield", "inked", "pricked", "gable", "skew", "hull", "crt", "taped", "notched",
-        "stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork"].includes(kind)
+        "stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "awning"].includes(kind)
     property real tallFrom: 60
     readonly property bool tall: height >= tallFrom
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
     readonly property real cut: kind === "tag" ? (tall ? 16 : Math.round(height * 0.3)) : kind === "shield" ? (tall ? 0 : Math.round(height * 0.32))
         : kind === "skew" ? (tall ? 14 : Math.round(height * 0.3)) : 0
-    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : 0 // the gable's rise above its eaves, the ogee's point
+    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : kind === "airlock" ? (tall ? 10 : 5) : kind === "dome" ? (tall ? 12 : 6) : kind === "falsefront" || kind === "carton" ? (tall ? 10 : 5) : kind === "awning" ? (tall ? 8 : 6) : 0 // the gable's rise above its eaves, the ogee's point
     readonly property real foot: kind === "shield" && tall ? 18 : 0 // below the panel
     // the hull's chamfer, the screen's corner and bow, the notch's radius, the tape's band (from the corner, along it)
     readonly property real chamfer: tall ? 10 : Math.min(8, Math.round(height * 0.22))
@@ -102,9 +104,9 @@ Shape {
     }
 
     // group four: how far the body stands in from the knobs, the roof's end or the rail's; the roof's and the rail's height, the legs'
-    readonly property real stand: kind === "knobs" ? (tall ? 7 : 3.5) : kind === "cabin" ? (tall ? 7 : 3) : kind === "ticket" ? (tall ? 5 : 2) : 0
+    readonly property real stand: kind === "knobs" ? (tall ? 7 : 3.5) : kind === "cabin" ? (tall ? 7 : 3) : kind === "ticket" ? (tall ? 5 : 2) : kind === "falsefront" ? (tall ? 5 : 2) : kind === "awning" ? (tall ? 4 : 2) : 0
     readonly property real beam: tall ? 8 : 4
-    readonly property real legs: tall ? 13 : 6
+    readonly property real legs: kind === "dome" ? (tall ? 10 : 5) : kind === "falsefront" ? (tall ? 8 : 4) : tall ? 13 : 6
     function disc(x: real, y: real, r: real): string { return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`; }
     // what stands behind the body, in up to four colours: the knobs side by side, the ice's lit and shaded facets
     function behind(n: int): string {
@@ -127,6 +129,63 @@ Shape {
             const from = (x, y, turn) => [[-4, 4, -45, 24, 6], [-20, 5, -72, 16, 4.5], [-5, 20, -18, 15, 4.5], [-34, 5, -100, 10, 3], [-5, 34, 8, 9, 3]]
                 .map(i => ice(x + turn * i[0] * u, y + turn * i[1] * u, (i[2] + (turn < 0 ? 180 : 0)) * A, i[3] * u, i[4] * u)).join("");
             return from(w, 0, 1) + from(0, h, -1);
+        }
+        return "";
+    }
+
+    // group five's parts: n 0 and 1 behind the body (solid, then edged), 2 and 3 over its edge, 4 lines on top
+    function five(n: int): string {
+        const w = width, h = height, t = tall, y = rise, m = w / 2;
+        if (w <= 0) return "";
+        if (kind === "airlock") { // the band between the cut corners, its stripes leaning with the left one
+            const c = t ? 16 : 8, p = t ? 18 : 11;
+            if (n === 2) return `M${c} 0H${w - c}L${w - c + y} ${y}H${c - y}Z`;
+            let d = "";
+            if (n === 3) for (let x = c + p * 0.4; x + p / 2 < w - c; x += p) d += `M${x} 0H${x + p / 2}L${x + p / 2 - y} ${y}H${x - y}Z`;
+            return d;
+        }
+        if (kind === "dome") {
+            const a = Math.min(w * 0.24, t ? 58 : 24), top = t ? -9 : -4, b = h - legs;
+            if (n === 0) return [w * 0.14, w * 0.86].map(x => { const s = x < m ? -1 : 1, u = t ? 1 : 0.5; return `M${x - 3 * u} ${b - 1}H${x + 3 * u}L${x + s * 4 * u + 3 * u} ${h - 1}H${x + s * 4 * u - 3 * u}ZM${x + s * 4 * u - 10 * u} ${h - 2.5 * u - 0.5}H${x + s * 4 * u + 10 * u}V${h}H${x + s * 4 * u - 10 * u}Z`; }).join("");
+            if (n === 1) return `M${m - a} ${y + 1}V${y - 1}A${a} ${y - 1 - top} 0 0 1 ${m + a} ${y - 1}V${y + 1}Z`;
+            if (n === 2) return `M${m - a - (t ? 6 : 3)} ${y - (t ? 2 : 1)}H${m + a + (t ? 6 : 3)}V${y + (t ? 3 : 2)}H${m - a - (t ? 6 : 3)}Z`;
+            if (n === 4) return `M${m - a * 0.4} ${y - 2}Q${m - a * 0.36} ${top + 4} ${m} ${top + 1}Q${m + a * 0.36} ${top + 4} ${m + a * 0.4} ${y - 2}`; // two ribs of the glass
+            return "";
+        }
+        if (kind === "falsefront") {
+            const g = w * 0.27, top = t ? -7 : -3, u = t ? 1 : 0.5, b = h - legs, o = stand;
+            if (n === 2) {
+                let d = `M${m - g - 6 * u} ${top - 3 * u}H${m + g + 6 * u}L${m + g + 3 * u} ${top + 2 * u}H${m - g - 3 * u}ZM0 ${y - 3 * u}H${m - g}V${y + 1.5 * u}H${2 * u}ZM${w} ${y - 3 * u}H${m + g}V${y + 1.5 * u}H${w - 2 * u}Z`
+                    + `M0 ${b}H${w}V${h}H0ZM${o} ${y + 1.5 * u}H${o + 3 * u}V${b}H${o}ZM${w - o - 3 * u} ${y + 1.5 * u}H${w - o}V${b}H${w - o - 3 * u}Z`;
+                if (t) for (let x = m - g + 5, k = Math.max(1, Math.round((2 * g - 13) / 13)), i = 0; i <= k; i++) { const q = x + i * (2 * g - 13) / k; d += `M${q} ${top + 3.5}H${q + 3}V${top + 7}H${q}Z`; }
+                return d;
+            }
+            let d = "";
+            if (n === 4) for (let x = t ? 13 : 9, i = 0; x < w - 4; x += t ? [19, 23, 16][i++ % 3] : 13) d += `M${x} ${b + 1}V${h}`;
+            return d;
+        }
+        if (kind === "carton") {
+            const T = t ? 17 : 9, out = t ? 5 : 2;
+            if (n === 0) return `M${w * 0.3} ${y}V${y - T * 0.45}H${w * 0.7}V${y}Z`; // the inside, dark between the flaps
+            if (n === 1) return `M0.5 ${y + 1}L${-out} ${y - T}L${w * 0.4} ${y - T * 0.6}L${m - 2} ${y + 1}ZM${w - 0.5} ${y + 1}L${w + out} ${y - T * 0.8}L${w * 0.58} ${y - T * 0.72}L${m + 2} ${y + 1}Z`;
+            if (n === 2) { // the tape round the foot, its end torn; the strip still stuck to the left flap
+                const a = t ? 13 : 7, z = t ? 17 : 8;
+                return `M${m - a} ${h}V${h - z}L${m - a * 0.5} ${h - z + 2.5}L${m} ${h - z}L${m + a * 0.5} ${h - z + 2.5}L${m + a} ${h - z}V${h}Z`;
+            }
+            if (n === 4 && t) { // the card's fluted edge along the foot, clear of the tape
+                let d = "";
+                for (let x = 5; x < w - 3; x += 5) if (Math.abs(x - m) > 15) d += `M${x} ${h - 1}V${h - 4.5}`;
+                return d;
+            }
+            return "";
+        }
+        if (kind === "awning") {
+            const y0 = t ? -9 : -4, y1 = t ? 4 : 3, s = t ? 9 : 4, k = Math.max(5, Math.round(w / (t ? 25 : 14)) | 1), p = w / k, q = (w - 2 * s) / k;
+            if (n === 4) return `M${s} ${y0}H${w - s}`;
+            if (n !== 2 && n !== 3) return "";
+            let d = "";
+            for (let i = n - 2; i < k; i += 2) d += `M${s + i * q} ${y0}H${s + (i + 1) * q}L${(i + 1) * p} ${y1}A${p / 2} ${t ? 8 : 4.5} 0 0 1 ${i * p} ${y1}Z`;
+            return d;
         }
         return "";
     }
@@ -243,6 +302,22 @@ Shape {
         }
         if (kind === "ironwork")
             return `M${i} ${rise + i}H${w - i}V${h - i}H${i}Z`;
+        if (kind === "airlock") {
+            const c = tall ? 16 : 8, b = tall ? 6 : 3, m = h / 2 + 4, latch = (x, s) => tall && h > 130 ? `V${m - s * 24}L${x - s * 5} ${m - s * 18}V${m + s * 18}L${x} ${m + s * 24}` : "";
+            return `M${c} ${i}H${w - c}L${w - i} ${c}${latch(w - i, 1)}V${h - b}L${w - b} ${h - i}H${b}L${i} ${h - b}${latch(i, -1)}V${c}Z`;
+        }
+        if (kind === "dome") {
+            const q = tall ? 12 : 8, y = rise + i, b = h - legs - i;
+            return `M${i + q} ${y}H${w - i - q}A${q} ${q} 0 0 1 ${w - i} ${y + q}V${b - q}A${q} ${q} 0 0 1 ${w - i - q} ${b}H${i + q}A${q} ${q} 0 0 1 ${i} ${b - q}V${y + q}A${q} ${q} 0 0 1 ${i + q} ${y}Z`;
+        }
+        if (kind === "falsefront") {
+            const o = stand + i, g = w * 0.27, top = tall ? -7 : -3;
+            return `M${o} ${rise}H${w / 2 - g}V${top}H${w / 2 + g}V${rise}H${w - o}V${h - legs}H${o}Z`;
+        }
+        if (kind === "carton")
+            return `M${i} ${rise + i}H${w - i}V${h - i}H${i}Z`;
+        if (kind === "awning")
+            return `M${stand + i} 0H${w - stand - i}V${h - i}H${stand + i}Z`;
         if (kind === "suitcase") {
             const q = Math.max(0, Math.min(radius, h / 2, w / 2) - i);
             return `M${i + q} ${i}H${w - i - q}A${q} ${q} 0 0 1 ${w - i} ${i + q}V${h - i - q}A${q} ${q} 0 0 1 ${w - i - q} ${h - i}`
@@ -296,6 +371,20 @@ Shape {
         fillColor: root.kind === "knobs" ? Theme.c.sage : "transparent"
         strokeColor: "transparent"
         PathSvg { path: root.kind === "knobs" ? root.behind(3) : "" }
+    }
+    // group five's parts behind the body: the dome's legs, the carton's inside; then the glass, the flaps
+    readonly property string fifth: ["airlock", "dome", "falsefront", "carton", "awning"].includes(kind) ? kind : ""
+    ShapePath {
+        fillColor: root.fifth === "dome" ? root.line : root.fifth === "carton" ? Qt.darker(Theme.c.brass, 1.6) : "transparent"
+        strokeColor: "transparent"
+        PathSvg { path: root.fifth ? root.five(0) : "" }
+    }
+    ShapePath {
+        fillColor: root.fifth === "dome" ? Qt.rgba(Theme.c.liquid.r, Theme.c.liquid.g, Theme.c.liquid.b, 0.6) : root.fifth === "carton" ? Theme.c.raised : "transparent"
+        strokeColor: root.fifth === "dome" || root.fifth === "carton" ? root.line : "transparent"
+        strokeWidth: root.edge
+        joinStyle: ShapePath.MiterJoin
+        PathSvg { path: root.fifth ? root.five(1) : "" }
     }
     ShapePath {
         fillColor: root.fill
@@ -413,6 +502,27 @@ Shape {
                 return `M${p} ${y}V${a + 5 * u}Q${p} ${a} ${p - 6 * u} ${a}H${x - 8 * u}q${-6 * u} 0 ${-6 * u} ${5 * u}q0 ${4 * u} ${4 * u} ${4 * u}q${3 * u} 0 ${3 * u} ${-3 * u}M${x} ${a}V${y - 16.5 * u}M${p} ${a + 12 * u}Q${p - 8 * u} ${a + 10 * u} ${p - 9 * u} ${a}`;
             }
         }
+    }
+    // group five over the body's edge: the hazard band and its stripes, the dome's collar, the timber, the tape, the awning's two cloths
+    ShapePath {
+        fillColor: root.fifth === "airlock" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "dome" ? Theme.c.foam : root.fifth === "falsefront" ? Theme.c.brass
+            : root.fifth === "carton" ? Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 0.6) : root.fifth === "awning" ? Theme.c.accent : "transparent"
+        strokeColor: root.fifth === "dome" || root.fifth === "airlock" ? root.line : "transparent"
+        strokeWidth: 1
+        PathSvg { path: root.fifth ? root.five(2) : "" }
+    }
+    ShapePath {
+        fillColor: root.fifth === "airlock" || root.fifth === "awning" ? Theme.c.foam : "transparent"
+        strokeColor: root.fifth === "awning" ? Theme.c.accent : "transparent"
+        strokeWidth: 0.8
+        PathSvg { path: root.fifth ? root.five(3) : "" }
+    }
+    ShapePath {
+        fillColor: "transparent"
+        strokeColor: root.fifth === "dome" ? Theme.c.foam : root.fifth === "falsefront" ? Theme.c.surface : root.fifth === "carton" ? root.line : root.fifth === "awning" ? root.line : "transparent"
+        strokeWidth: root.fifth === "awning" ? (root.tall ? 3 : 2) : root.fifth === "dome" ? 1.2 : 1
+        capStyle: root.fifth === "awning" ? ShapePath.RoundCap : ShapePath.FlatCap
+        PathSvg { path: root.fifth ? root.five(4) : "" }
     }
     // the double rule (a notched frame's only on a tall panel: a short piece's text would sit on it), or the needle's dashed line
     ShapePath {

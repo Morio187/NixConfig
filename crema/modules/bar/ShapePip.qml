@@ -13,7 +13,9 @@ import qs.theme
 // a splat with its spatter; "blossom" five petals, on a branch where the guest is; "cube" a tile, a cube, a domed one;
 // "print" a webbed foot, a large one with its toes cut in; "porthole" a ring, a lit pane, one with bolts;
 // "dish" a plate, food on it, steam over it; "lump" a knob, a ball, a big one with things stuck to it; "berry" a chip of ice, a
-// crystal, a strawberry; "tower" a stump, a pine, a lookout on its legs; "cobble" a stone, a wet one, a lit lantern. `span` is the workspace's width:
+// crystal, a strawberry; "tower" a stump, a pine, a lookout on its legs; "cobble" a stone, a wet one, a lit lantern;
+// "button" a bolt, a keycard, the red button under its lid; "pod" a bubble, a seed pod, a dome with its light on; "wagon" a tumbleweed, a horseshoe,
+// a wheel; "crate" a boot sole, a crate, an open box with a slot; "sundown" a pebble, a shell, a palm on the sun. `span` is the workspace's width:
 // the route and the key board run through all of them.
 Shape {
     id: root
@@ -65,6 +67,11 @@ Shape {
                 if (k === "berry") return f || o ? "" : "M10 8L13.5 12L10 16L6.5 12Z";
                 if (k === "tower") return f ? "M5.5 11L3.5 19M14.5 11L16.5 19M5 13L16 18M15 13L4 18" : o ? "" : "M7 12.5V17.5H13V12.5M7 12.5A3 1.4 0 1 0 13 12.5A3 1.4 0 1 0 7 12.5Z";
                 if (k === "cobble") return f ? "M5.5 7L7 17M14.5 7L13 17M10 2.5V0.8" : o ? "" : "M3 14Q3 8.5 9 8.5Q17 8.5 17 14Q17 17 13 17H7Q3 17 3 14Z";
+                if (k === "button") return f ? "M2.5 13Q0.5 5 6.5 1.2L12.5 2.6" : o ? "" : "M10 5L14.3 7.5V12.5L10 15L5.7 12.5V7.5ZM8 11.5L12 8.5";
+                if (k === "pod") return f ? "M2.5 14A7.5 10 0 0 1 17.5 14" : o ? "" : "M10 6A4 4 0 1 1 9.99 6ZM8.4 9.4Q8.8 8.3 9.9 8.1";
+                if (k === "wagon") return f ? "M10 1.5A8.5 8.5 0 1 1 9.99 1.5ZM10 2V18M2 10H18M4.3 4.3L15.7 15.7M15.7 4.3L4.3 15.7" : o ? "" : "M10 4.5A5.5 5.5 0 1 1 9.99 4.5ZM5 12Q8 5 15 9M6 7Q12 8 12.5 15M7.5 14.5Q9 8 13.5 6";
+                if (k === "crate") return f || o ? "" : "M8 3Q11.8 2 12.4 6Q12.6 9.5 11.4 11.2H7.8Q6.4 6 8 3ZM8 13.4H11.6V15.6Q9.8 17.8 8 15.6Z";
+                if (k === "sundown") return f || o ? "" : "M4.5 12.5Q5 8.5 9.5 8.5Q15.5 8.5 15.5 12Q15.5 15 10 15Q4.5 15 4.5 12.5Z";
                 if (k === "rooms") return f ? "M3 3H17V17H3Z" : o ? "" : "M6 6H14V14H6Z";
                 if (k === "heart") return f ? "M1 1H19V19H1Z" : o ? "" : "M5 4h4v2h2v-2h4v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2v-4h2z";
                 return "";
@@ -94,17 +101,27 @@ Shape {
                 if (k === "berry") return f ? "M10 5Q18 2.5 17 9Q15.5 15.5 10 19.5Q4.5 15.5 3 9Q2 2.5 10 5ZM10 4L4.5 0.8L9 1.2L10 0L11 1.2L15.5 0.8Z" : o ? "M10 2L14.5 7.5V13L10 18.5L5.5 13V7.5Z" : "";
                 if (k === "tower") return f ? "M2.5 5L10 0.5L17.5 5ZM5 6H15V11.5H5Z" : o ? "M10 1L14.5 7.5H12.5L16 13H11.2V18.5H8.8V13H4L7.5 7.5H5.5Z" : "";
                 if (k === "cobble") return f ? "M10 2L16 7H4ZM6.5 17H13.5V19H6.5ZM10.2 8Q13 11.5 11.8 14.2Q11.3 15.5 10 15.5Q7.8 15.5 8 13Q9.8 11.5 10.2 8Z" : o ? "M2.5 14Q2.5 8 9 8Q17.5 8 17.5 14Q17.5 17.5 13 17.5H7Q2.5 17.5 2.5 14Z" : "";
+                if (k === "button") return f ? "M1.5 14.5H18.5V18.5H1.5Z" : o ? "M2.5 4H17.5V16.5H2.5ZM2.5 6.5V8.7H17.5V6.5ZM5 11V13.8H9V11Z" : "";
+                if (k === "pod") return f ? "M1 14.5H19V18H1ZM10 8L11.8 11.2L10 14L8.2 11.2Z" : o ? "M10 1Q16.5 6.5 14.8 12.5Q13.4 17 10 19Q6.6 17 5.2 12.5Q3.5 6.5 10 1Z" : "";
+                if (k === "wagon") return f ? "M10 7A3 3 0 1 1 9.99 7Z" : o ? "M3.5 2.5H7.2V10A2.8 3.6 0 0 0 12.8 10V2.5H16.5V10.5A6.5 7.5 0 0 1 3.5 10.5Z" : "";
+                if (k === "crate") return f ? "M2.5 7H17.5V19H2.5ZM5 10.5V14H15V10.5ZM2.5 6L0.5 1.5L8.5 3.2L9.6 6ZM17.5 6L19.5 1.5L11.5 3.2L10.4 6Z" : o ? "M2.5 3H17.5V18H2.5Z" : "";
+                if (k === "sundown") return f ? "M10 0.8A9.2 9.2 0 1 1 9.99 0.8Z" : o ? "M7.5 18L8 15.6L1.8 9.5Q2.6 2.5 10 2.5Q17.4 2.5 18.2 9.5L12 15.6L12.5 18Z" : "";
                 if (k === "rooms") return f ? "M6.5 6.5H13.5V13.5H6.5Z" : o ? "M5.5 5.5H14.5V14.5H5.5Z" : "";
                 if (k === "heart") return f ? "M5 4h4v2h2v-2h4v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2v-4h2z" : o ? "M5 4h4v2h2v-2h4v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2v-4h2z" : "";
                 return "";
             }
         }
     }
+    ShapePath { // the red button, the only red one in its look
+        fillColor: root.kind === "button" && root.focused ? Theme.c.cherry : "transparent"
+        strokeColor: "transparent"
+        PathSvg { path: root.kind === "button" && root.focused ? "M4.5 13.5Q4.5 7.5 10 7.5Q15.5 7.5 15.5 13.5Z" : "" }
+    }
     ShapePath { // what is cut into a solid part: the label's writing, the key's bow hole
         fillColor: "transparent"
-        strokeColor: ["label", "cap", "print", "berry"].includes(root.kind) && root.focused || root.kind === "cobble" && root.occupied && !root.focused ? Theme.c.surface : "transparent"
+        strokeColor: ["label", "cap", "print", "berry", "sundown"].includes(root.kind) && root.focused || ["pod", "crate", "sundown", "wagon"].includes(root.kind) && root.occupied && !root.focused || root.kind === "cobble" && root.occupied && !root.focused ? Theme.c.surface : "transparent"
         strokeWidth: 1.5
         capStyle: ShapePath.RoundCap
-        PathSvg { path: root.kind === "berry" && root.focused ? "M7 8.5V9M13 8.5V9M10 11V11.5M7.5 13V13.5M12.5 13V13.5" : root.kind === "cobble" && root.occupied && !root.focused ? "M5.5 12.5Q6.5 10.5 9 10.5" : root.kind === "print" && root.focused ? "M10 15.5V5M8.9 13L4 7M11.1 13L16 7" : root.kind === "label" && root.focused ? "M4 14.5Q5 12 6 14T8 13.5T10 14" : root.kind === "cap" && root.focused ? "M6 10A4 4 0 1 0 14 10A4 4 0 1 0 6 10Z" : "" }
+        PathSvg { path: root.kind === "sundown" && root.focused ? "M9.4 18Q9.6 13 10.4 9.5M10.4 9.5Q7 7 3.8 11.5M10.4 9.5Q7.6 4.4 4.6 6M10.4 9.5Q12.6 4 15.8 5.6M10.4 9.5Q14.2 7 16.4 11.5" : root.focused && ["pod", "crate", "wagon"].includes(root.kind) ? "" : root.kind === "sundown" ? "M10 15V5M8.5 15L5.2 6.6M11.5 15L14.8 6.6" : root.kind === "pod" ? "M10 4.5V15.5M7.6 7.5Q7 11 8.4 14M12.4 7.5Q13 11 11.6 14" : root.kind === "crate" ? "M4.5 5.2L15.5 15.8M15.5 5.2L4.5 15.8" : root.kind === "wagon" ? "M5.3 5V5.4M5.4 9.6V10M14.7 5V5.4M14.6 9.6V10M10 15.6V15.9" : root.kind === "berry" && root.focused ? "M7 8.5V9M13 8.5V9M10 11V11.5M7.5 13V13.5M12.5 13V13.5" : root.kind === "cobble" && root.occupied && !root.focused ? "M5.5 12.5Q6.5 10.5 9 10.5" : root.kind === "print" && root.focused ? "M10 15.5V5M8.9 13L4 7M11.1 13L16 7" : root.kind === "label" && root.focused ? "M4 14.5Q5 12 6 14T8 13.5T10 14" : root.kind === "cap" && root.focused ? "M6 10A4 4 0 1 0 14 10A4 4 0 1 0 6 10Z" : "" }
     }
 }

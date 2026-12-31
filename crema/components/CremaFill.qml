@@ -18,7 +18,7 @@ Rectangle {
     property real shown: level
     // the shaped looks' own sliders (Theme.world.slider), on a lying track tall enough for a thumb; a standing fill (the
     // mug's coffee) and a thin bar keep the house's liquid
-    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick"].includes(Theme.world.slider) ? Theme.world.slider : ""
+    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "rail", "radar", "boulevard"].includes(Theme.world.slider) ? Theme.world.slider : ""
     readonly property bool open: kind !== "" && kind !== "strap" && kind !== "shutter" // no trough: the ropes, the line, the rail
 
     color: open ? "transparent" : Theme.c.sunken
@@ -63,7 +63,10 @@ Rectangle {
     // behind a paint roller; "stroke" one heavy brush stroke, split where it dries, a blank seal; "stairs" steps up to the
     // level, flat ground after, a domed pillar; "hose" water in a garden hose, a nozzle; "gauge" bubbles in a ringed glass pipe;
     // "belt" a conveyor on its rollers, an onion riding it; "clump" a ball that grows as it rolls, things stuck to it; "climb" a
-    // rope on ice pegs, a strawberry; "trail" a winding path in dashes, dots after the pin; "wick" a wick burnt up to a flame that grows
+    // rope on ice pegs, a strawberry; "trail" a winding path in dashes, dots after the pin; "wick" a wick burnt up to a flame that grows;
+    // "wires" three wires joined up to the level, cut ends after the spark; "depth" floats on a diver's line, full or empty, a
+    // flare; "rail" rails on sleepers, a handcar; "radar" sweeps running out from the left, a blip on its line; "boulevard" a road
+    // with a dashed middle, an open car
     Shape {
         id: shaped
         readonly property real w: root.width
@@ -148,6 +151,19 @@ Rectangle {
                         return d;
                     }
                     if (k === "wick") { return x > 0 ? `M0 ${h - 5}H${x}V${h - 2}H0Z` : ""; }
+                    if (k === "wires") return x > 1 ? [-6.5, -1.5, 3.5].map(o => `M0 ${h / 2 + o}H${x}V${h / 2 + o + 3}H0Z`).join("") : "";
+                    if (k === "depth") { let d = ""; for (let p = 6; p + 4 <= x; p += 13) d += `M${p - 4} ${h / 2}a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z`; return d; }
+                    if (k === "rail") { // the rail, a sleeper under it every 11 px
+                        let d = x > 0 ? `M0 ${h - 6.5}H${x}V${h - 4}H0Z` : "";
+                        for (let p = 2; p + 6 <= x; p += 11) d += `M${p} ${h - 3.2}H${p + 6}V${h - 0.4}H${p}Z`;
+                        return d;
+                    }
+                    if (k === "radar") { let d = ""; for (let p = 1; p + 8 <= x; p += 11) d += `M${p} 1.5Q${p + 11} ${h / 2} ${p} ${h - 1.5}Q${p + 4} ${h / 2} ${p} 1.5Z`; return d; }
+                    if (k === "boulevard") { // the road, its middle line left open
+                        let d = x > 0 ? `M0 ${h - 9}H${x}V${h - 0.5}H0Z` : "";
+                        for (let p = 4; p + 7 <= x; p += 13) d += `M${p} ${h - 5.6}H${p + 7}V${h - 3.9}H${p}Z`;
+                        return d;
+                    }
                     if (k === "funicular") return x > 0 ? `M0 ${h}V${shaped.rail(0)}L${x} ${shaped.rail(x)}V${h}Z` : "";
                     return "";
                 }
@@ -156,7 +172,7 @@ Rectangle {
         ShapePath { // the lines: ropes, the fishing line, the rail, the slats, the strap's holes
             fillColor: root.kind === "strap" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.45) : "transparent"
             strokeColor: root.kind === "strap" ? "transparent" : Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, root.kind === "shutter" ? 0.4 : 0.6)
-            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller", "belt", "clump", "climb", "wick"].includes(root.kind) ? 1.5 : 2
+            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller", "belt", "clump", "climb", "wick", "wires", "depth", "rail", "radar", "boulevard"].includes(root.kind) ? 1.5 : 2
             PathSvg {
                 path: {
                     const k = root.kind, w = shaped.w, h = shaped.h, x = shaped.x0;
@@ -213,6 +229,26 @@ Rectangle {
                         return d;
                     }
                     if (k === "wick") return `M0 ${h - 2}H${w}`;
+                    if (k === "wires") { // the cut ends bent apart, the block they go to
+                        const m = h / 2, e = Math.min(w - 5, x + 20), n = Math.min(w - 5, x + 11);
+                        return x > w - 14 ? `M${w - 1.5} ${m - 8}V${m + 8}` : `M${n} ${m - 8.5}Q${n + 4} ${m - 5} ${e} ${m - 5}H${w - 3}M${n + 3} ${m}H${w - 3}M${n} ${m + 8.5}Q${n + 4} ${m + 5} ${e} ${m + 5}H${w - 3}M${w - 1.5} ${m - 8}V${m + 8}`;
+                    }
+                    if (k === "depth") { // the line, the floats still empty
+                        let d = `M0 ${h / 2}H2`, last = 0;
+                        for (let p = 6; p + 4 <= w; p += 13) { if (p + 4 > x) d += `M${p - 4} ${h / 2}a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z`; if (p + 13 + 4 <= w) d += `M${p + 4} ${h / 2}H${p + 9}`; else last = p + 4; }
+                        return d + `M${last} ${h / 2}H${w}`;
+                    }
+                    if (k === "rail") { // the rail ahead, its sleepers thin
+                        let d = `M${x} ${h - 5.2}H${w}`;
+                        for (let p = 2; p + 6 <= w; p += 11) if (p + 6 > x) d += `M${p} ${h - 1.8}H${p + 6}`;
+                        return d;
+                    }
+                    if (k === "radar") { let d = ""; for (let p = 1; p + 8 <= w; p += 11) if (p + 8 > x) d += `M${p} 1.5Q${p + 9} ${h / 2} ${p} ${h - 1.5}`; return d; }
+                    if (k === "boulevard") {
+                        let d = `M${x} ${h - 8.4}H${w}M${x} ${h - 1.1}H${w}`;
+                        for (let p = 4; p + 7 <= w; p += 13) if (p + 7 > x) d += `M${p} ${h - 4.7}H${p + 7}`;
+                        return d;
+                    }
                     if (k === "hose") { // the hose's two walls, a ring every 24 px
                         let d = `M1 ${h / 2 - 4}H${w - 1}M1 ${h / 2 + 4}H${w - 1}`;
                         for (let p = 14; p < w - 4; p += 24) d += `M${p} ${h / 2 - 4}V${h / 2 + 4}`;
@@ -238,7 +274,7 @@ Rectangle {
             }
         }
         ShapePath { // the thumb
-            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" || root.kind === "climb" || root.kind === "trail" ? Theme.c.cherry : root.kind === "clump" ? Theme.c.brass : root.kind === "wick" ? Theme.c.liquid : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
+            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" || ["climb", "trail", "depth", "radar"].includes(root.kind) ? Theme.c.cherry : root.kind === "boulevard" ? Theme.c.accent : root.kind === "rail" ? Theme.c.brass : root.kind === "clump" ? Theme.c.brass : root.kind === "wick" ? Theme.c.liquid : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
             strokeColor: Theme.c.ink
             strokeWidth: root.kind === "strap" || root.kind === "tanks" ? 2.5 : root.kind === "dial" || root.kind === "strike" ? 0.5 : 1.5
             joinStyle: ShapePath.MiterJoin
@@ -281,6 +317,24 @@ Rectangle {
                     if (k === "climb") { const c = Math.max(7, Math.min(w - 7, x)), t = h / 2 - 5; return `M${c - 6} ${t + 4}Q${c - 6} ${t + 1} ${c - 3} ${t + 1}H${c + 3}Q${c + 6} ${t + 1} ${c + 6} ${t + 4}Q${c + 5} ${t + 10} ${c} ${t + 13}Q${c - 5} ${t + 10} ${c - 6} ${t + 4}Z`; }
                     if (k === "trail") { const c = Math.max(6, Math.min(w - 6, x)), b = Math.min(h - 1, shaped.bend(c) + 1), t = Math.max(1, b - 15); return `M${c} ${b}Q${c - 5.5} ${t + 9} ${c - 5.5} ${t + 5.5}A5.5 5.5 0 0 1 ${c + 5.5} ${t + 5.5}Q${c + 5.5} ${t + 9} ${c} ${b}ZM${c - 1.5} ${t + 5.5}a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z`; }
                     if (k === "wick") { const f = 6 + (h - 8) * root.shown, b = h - 2, q = 2.2 + f * 0.2, c = Math.max(q * 1.4, Math.min(w - q * 1.4, x)); return `M${c} ${b}Q${c - q * 1.8} ${b - f * 0.15} ${c - q} ${b - f * 0.5}Q${c - q * 0.3} ${b - f * 0.72} ${c + q * 0.2} ${b - f}Q${c + q * 1.7} ${b - f * 0.55} ${c + q} ${b - f * 0.2}Q${c + q * 0.6} ${b} ${c} ${b}Z`; }
+                    if (k === "wires") { // the spark between the ends: eight points, four long
+                        const c = Math.max(10, Math.min(w - 10, x)), m = h / 2;
+                        return "M" + [...Array(16).keys()].map(i => { const a = i * Math.PI / 8, r = i % 2 ? 3 : i % 4 ? 5.5 : 9.2; return `${(c + r * Math.sin(a)).toFixed(1)} ${(m - r * Math.cos(a)).toFixed(1)}`; }).join("L") + "Z";
+                    }
+                    if (k === "depth") { // a flare held up: the stick, the burst at its head
+                        const c = Math.max(7, Math.min(w - 7, x)), y = 6.5;
+                        return `M${c - 2} ${y + 3}H${c + 2}V${h - 0.8}H${c - 2}ZM` + [...Array(12).keys()].map(i => { const a = i * Math.PI / 6, r = i % 2 ? 2.9 : 6; return `${(c + r * Math.sin(a)).toFixed(1)} ${(y - r * Math.cos(a)).toFixed(1)}`; }).join("L") + "Z";
+                    }
+                    if (k === "rail") { // the handcar: its deck, two wheels, the post and the pump bar across it
+                        const c = Math.max(11, Math.min(w - 11, x)), b = h - 6.5;
+                        return `M${c - 10} ${b - 5.5}H${c + 10}V${b - 3}H${c - 10}ZM${c - 8.5} ${b - 1.8}a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0ZM${c + 3.9} ${b - 1.8}a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0ZM${c - 2.5} ${b - 5.5}L${c} ${b - 10}L${c + 2.5} ${b - 5.5}M${c - 8} ${b - 8}L${c + 8} ${b - 12}`;
+                    }
+                    if (k === "radar") { const c = Math.max(5, Math.min(w - 5, x)), m = h / 2; return `M${c} 0.5V${h - 0.5}M${c - 4.5} ${m}a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z`; }
+                    if (k === "boulevard") { // a low open car: long bonnet, raked windscreen, two wheels
+                        const c = Math.max(13, Math.min(w - 13, x)), b = h - 5;
+                        return `M${c - 12} ${b - 1.5}V${b - 5}Q${c - 11} ${b - 6.5} ${c - 8} ${b - 6.5}H${c + 1}L${c - 1} ${b - 11}L${c + 4.5} ${b - 6.5}Q${c + 11} ${b - 6} ${c + 12} ${b - 1.5}Z`
+                            + `M${c - 9.5} ${b - 1.5}a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM${c + 4.3} ${b - 1.5}a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z`;
+                    }
                     if (k === "shutter") { const c = Math.max(3, Math.min(w - 3, x)); return `M${c - 2} 0H${c + 2}V${h}H${c - 2}ZM${c - 5} ${h / 2 - 2}H${c + 5}V${h / 2 + 2}H${c - 5}Z`; }
                     return "";
                 }

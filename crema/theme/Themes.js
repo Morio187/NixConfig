@@ -159,7 +159,12 @@ const shaped = [
     { id: "rollroast", name: "Roll the roast", price: 1700, about: "Bright knobs all round and a ball that grows as it rolls.", aboutDe: "Bunte Noppen ringsum und eine Kugel, die beim Rollen wächst." },
     { id: "summit", name: "Summit strawberry", price: 1800, about: "Ice crystals, a rope on its pegs and a strawberry at the top.", aboutDe: "Eiskristalle, ein Seil an Haken und eine Erdbeere am Gipfel." },
     { id: "lookout", name: "Fire lookout", price: 1700, about: "A cabin on tall legs, a trail through the pines and evening light.", aboutDe: "Eine Hütte auf hohen Beinen, ein Pfad durch die Kiefern und Abendlicht." },
-    { id: "gaslamp", name: "Gaslamp hunt", price: 2000, about: "Wet cobbles, wrought iron and one lantern still lit.", aboutDe: "Nasses Pflaster, Schmiedeeisen und eine Laterne, die noch brennt." }
+    { id: "gaslamp", name: "Gaslamp hunt", price: 2000, about: "Wet cobbles, wrought iron and one lantern still lit.", aboutDe: "Nasses Pflaster, Schmiedeeisen und eine Laterne, die noch brennt." },
+    { id: "crewshift", name: "Emergency meeting", price: 1600, about: "A hull plate, loose wires to join and one red button.", aboutDe: "Eine Bordwand, lose Kabel zum Verbinden und ein roter Knopf." },
+    { id: "deepbase", name: "Deep base", price: 1900, about: "A glass dome on the sea floor, floats on a line and a flare.", aboutDe: "Eine Glaskuppel am Meeresgrund, Schwimmer an der Leine und eine Fackel." },
+    { id: "frontiertown", name: "Frontier town", price: 1700, about: "Painted shop fronts, a handcar on the rails and swing doors.", aboutDe: "Bemalte Ladenfronten, eine Draisine auf den Schienen und Schwingtüren." },
+    { id: "box", name: "Cardboard box", price: 1500, about: "Brown card, a strip of tape and somebody looking out.", aboutDe: "Brauner Karton, ein Streifen Klebeband und jemand, der herausschaut." },
+    { id: "sunsetcity", name: "Sunset city", price: 1800, about: "Striped awnings, an open car and a palm before the sun.", aboutDe: "Gestreifte Markisen, ein offener Wagen und eine Palme vor der Sonne." }
 ];
 for (const t of shaped)
     list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
@@ -626,7 +631,23 @@ const worlds = {
         outline: "cabin", button: "cabin", slider: "trail", switch: "beacon", pip: "tower" },
     // thin iron and a lantern, a flame that grows
     gaslamp: { glyphs: "nightwatch", round: 0, border: 1, solid: true, display: "Junicode", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 600,
-        outline: "ironwork", button: "ironwork", slider: "wick", switch: "lantern", pip: "cobble" }
+        outline: "ironwork", button: "ironwork", slider: "wick", switch: "lantern", pip: "cobble" },
+    // group five, five games (plans/themes-g5-batch10.md)
+    // a hazard band, three wires, a grille, the red button
+    crewshift: { round: 0, border: 2, solid: true, display: "Lexend Exa", ui: "Lexend", figures: "ui", weight: 700,
+        outline: "airlock", button: "airlock", slider: "wires", switch: "vent", pip: "button" },
+    // glass over a white hull, floats on a line, a flare
+    deepbase: { round: 1, border: 2, solid: true, display: "Jost*", ui: "B612", weight: 600,
+        outline: "dome", button: "dome", slider: "depth", switch: "flare", pip: "pod" },
+    // timber, rails, swing doors, a wagon wheel
+    frontiertown: { round: 0, border: 1, solid: true, display: "Besley", ui: "Literata", weight: 700,
+        outline: "falsefront", button: "falsefront", slider: "rail", switch: "saloon", pip: "wagon" },
+    // card, tape, sweeps and a blip, eyes in a slot
+    box: { round: 0, border: 1, solid: true, display: "Oswald", ui: "IBM Plex Sans Condensed", figures: "ui", caps: true, track: 1, weight: 600,
+        outline: "carton", button: "carton", slider: "radar", switch: "lurk", pip: "crate" },
+    // a striped awning, a road, a palm
+    sunsetcity: { round: 0.4, border: 1, solid: true, display: "Dancing Script", ui: "Jost*", figures: "ui", displayFrom: 18, weight: 700,
+        outline: "awning", button: "awning", slider: "boulevard", switch: "palm", pip: "sundown" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -1384,7 +1405,22 @@ const own = {
                  brass: "#1c1a20", cherry: "#7e1c16", sage: "#34523c" },
         espresso: { surface: "#0e0c10", raised: "#1c191f", sunken: "#070608", ink: "#e2dac8", inkSoft: "#b8ae9e", inkFaint: "#928a7e",
                  accent: "#e8b04a", accentInk: "#241400", accentSoft: "#4a1a16", liquid: "#e8a030", foam: "#ffeab0",
-                 brass: "#a8a2b0", cherry: "#f0705e", sage: "#8ab08e" } }
+                 brass: "#a8a2b0", cherry: "#f0705e", sage: "#8ab08e" } },
+    crewshift: {
+        latte: { surface: "#dfe6f0", raised: "#f3f6fb", sunken: "#c6d0e0", ink: "#131a33", inkSoft: "#2c3556", inkFaint: "#434c6c", accent: "#0f5c74", accentInk: "#ffffff", accentSoft: "#a8dbe8", liquid: "#25a8c8", foam: "#ffe07a", brass: "#56627e", cherry: "#c01f2e", sage: "#1b6546" },
+        espresso: { surface: "#10162e", raised: "#1c2444", sunken: "#090d1e", ink: "#eaf0ff", inkSoft: "#bcc6e4", inkFaint: "#929cc0", accent: "#5ad4ee", accentInk: "#04222c", accentSoft: "#164a64", liquid: "#35bfe0", foam: "#ffe07a", brass: "#8a98ba", cherry: "#ff6a70", sage: "#6ad8a0" } },
+    deepbase: {
+        latte: { surface: "#dcecec", raised: "#f6fbfb", sunken: "#c2dbdc", ink: "#06282e", inkSoft: "#1d454c", inkFaint: "#30555b", accent: "#0b5f66", accentInk: "#ffffff", accentSoft: "#9fdcd8", liquid: "#22a8a4", foam: "#ffffff", brass: "#4c6e78", cherry: "#a8321a", sage: "#1f5e44" },
+        espresso: { surface: "#06222a", raised: "#0f343e", sunken: "#03151b", ink: "#e6f8f6", inkSoft: "#b4d4d4", inkFaint: "#88acae", accent: "#58e0d0", accentInk: "#012a28", accentSoft: "#12525a", liquid: "#2cc4bc", foam: "#ffffff", brass: "#dcebec", cherry: "#ffa04a", sage: "#7adca0" } },
+    frontiertown: {
+        latte: { surface: "#dde6ea", raised: "#f4f1e8", sunken: "#c3d0d7", ink: "#26190f", inkSoft: "#453526", inkFaint: "#544434", accent: "#2f5570", accentInk: "#ffffff", accentSoft: "#a9c6d6", liquid: "#5a8cab", foam: "#f6ecd6", brass: "#4e3520", cherry: "#963016", sage: "#43592a" },
+        espresso: { surface: "#1a2027", raised: "#29323b", sunken: "#10151a", ink: "#efe6d6", inkSoft: "#cdc3b2", inkFaint: "#a19a8e", accent: "#9cc4dc", accentInk: "#0c2230", accentSoft: "#2f4a5c", liquid: "#6aa2c4", foam: "#f2e6cc", brass: "#8a6444", cherry: "#f0846a", sage: "#a8bc7c" } },
+    box: {
+        latte: { surface: "#d6b48a", raised: "#e8cfab", sunken: "#c39f73", ink: "#21180c", inkSoft: "#35280f", inkFaint: "#41321c", accent: "#3b4420", accentInk: "#f6f0dc", accentSoft: "#b0b27c", liquid: "#5c6b34", foam: "#f4e6c8", brass: "#7a5730", cherry: "#7c1c0e", sage: "#2c4526" },
+        espresso: { surface: "#3a2a1a", raised: "#4c3a26", sunken: "#261a0e", ink: "#f4e6cc", inkSoft: "#d8c4a2", inkFaint: "#c4ae8c", accent: "#c4cc8a", accentInk: "#1e2408", accentSoft: "#5a6030", liquid: "#98a658", foam: "#f0dfba", brass: "#b08a58", cherry: "#ffa68a", sage: "#a8c48a" } },
+    sunsetcity: {
+        latte: { surface: "#fde8da", raised: "#fff6ef", sunken: "#f6d0bc", ink: "#2c1238", inkSoft: "#4a2a56", inkFaint: "#5a3a64", accent: "#a81664", accentInk: "#ffffff", accentSoft: "#f8b4d0", liquid: "#1ca4c4", foam: "#fffaf2", brass: "#0f7a94", cherry: "#a81836", sage: "#0c5e56" },
+        espresso: { surface: "#1f1038", raised: "#321c50", sunken: "#140926", ink: "#ffeef4", inkSoft: "#dcc2e0", inkFaint: "#b49ac0", accent: "#ff86c0", accentInk: "#3a0424", accentSoft: "#6c2060", liquid: "#38c8e4", foam: "#fff0e4", brass: "#48c4dc", cherry: "#ff7a8a", sage: "#6ce0c8" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));
