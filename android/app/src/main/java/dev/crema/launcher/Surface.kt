@@ -840,9 +840,10 @@ private fun partsNine(kind: String, size: Size, p: Palette, d: Density): Pair<Dr
         "girder" -> { val o2 = if (t) 6f else 2f; val k = if (!t) 3f else if (quiet) 4f else 7f; val f = if (t) 4f else 1.4f; val up = if (t && quiet) 3f else 0f; val z = h - (if (t) 7 else 2) + up
             val steel = "M${-o2} ${up}H${w + o2}V${up + k}H${w + f}Q$w ${up + k} $w ${up + k + f}H0Q0 ${up + k} ${-f} ${up + k}H${-o2}ZM${-o2} ${h}V${z}H${-f}Q0 $z 0 ${z - f}H${w}Q$w $z ${w + f} ${z}H${w + o2}V${h}Z"
             fill(steel, brass); line(steel, edge); fill("M${1 - o2} ${up + 1}H${w + o2 - 1}V${up + (if (t) 2.6f else 1.8f)}H${1 - o2}Z", foam) }
-        "quoins" -> { val m = max(3, (h / (if (t) 15 else 9)).roundToInt() or 1); val s = h / m; val l = if (t) 9f else 5f; val r = if (t) 3f else 1.6f; val o2 = if (t) 6f else 2f
-            val stones = (0 until m).filter { !quiet || it < 2 || it > m - 3 }.joinToString("") { val a = if (it % 2 == 1) r else l; val b = if (it % 2 == 1) o2 * 0.35f else o2
-                "M${-b} ${it * s}H${a}V${(it + 1) * s}H${-b}ZM${w - a} ${it * s}H${w + b}V${(it + 1) * s}H${w - a}Z" }
+        "quoins" -> { val m = if (t) max(4, (h / max(20f, h / 9)).roundToInt()) else 3; val tl = floatArrayOf(1.4f, 0.8f, 1.1f, 0.7f, 1.6f, 0.9f, 0.75f); val dp = if (t) floatArrayOf(1f, 0.4f, 0.75f, 0f, 0.9f, 0.55f, 0.35f) else floatArrayOf(1f, 0f, 0.7f, 0.6f, 0f, 1f) // no two alike, and bare wall between some
+            val stones = listOf(0, 3).joinToString("") { e -> val sum = (0 until m).sumOf { tl[(it + e) % 7].toDouble() }.toFloat(); var y0 = 0f
+                (0 until m).joinToString("") { val s = tl[(it + e) % 7] * h / sum; val q = dp[(it + e) % dp.size]; val a = q * (if (t) 10 else 5); val b = q * (if (t) 6 else 2); val top = y0; y0 += s
+                    if (q == 0f || quiet && it in 2..m - 3) "" else if (e > 0) "M${w - a} ${top}H${w + b}V${top + s}H${w - a}Z" else "M${-b} ${top}H${a}V${top + s}H${-b}Z" } }
             fill(stones, brass); line(stones, edge) }
         "turf" -> { val a = y - (if (t) 3.6f else 2f); val m = max(4, (w / (if (t) 7 else 5)).roundToInt()); val s = (w + 4) / m; val deeps = floatArrayOf(2.6f, 4.4f, 3f, 5f, 2.4f, 3.8f); val k = if (t) 1f else 0.55f
             val blades = if (quiet) emptyList() else if (t) listOf(Triple(0.05f, 9f, -2f), Triple(0.07f, 6f, 2f), Triple(0.31f, 6f, 2f), Triple(0.72f, 7f, -2f), Triple(0.93f, 6f, -2f), Triple(0.955f, 10f, 3f)) else listOf(Triple(0.12f, 4f, -1f), Triple(0.86f, 4.4f, 1f))
@@ -852,8 +853,8 @@ private fun partsNine(kind: String, size: Size, p: Palette, d: Density): Pair<Dr
         else -> if (t) { val seams = listOf(h / 3, h * 2 / 3)
             fill(seams.joinToString("") { z -> listOf(-1.6f, w - 5).joinToString("") { x -> "M$x ${z - 1.6f}h6.6v3.2h-6.6Z" } }, brass)
             line(seams.joinToString("") { z -> "M9 ${z}H20M${w - 9} ${z}H${w - 20}" }, p.ink.copy(alpha = 0.45f))
-            if (!quiet) { fill("M${w - 1.4f} ${h * 0.4f}h3.6V${h * 0.6f}h-3.6Z", foam)
-                line(generateSequence(h * 0.4f + 2) { it + 3 }.takeWhile { it < h * 0.6f }.joinToString("") { "M${w - 1} ${it}h2.8" }, p.ink.copy(alpha = 0.6f)) } }
+            if (!quiet) { fill("M${w - 6.6f} ${h * 0.4f}h3.6V${h * 0.6f}h-3.6Z", foam)
+                line(generateSequence(h * 0.4f + 2) { it + 3 }.takeWhile { it < h * 0.6f }.joinToString("") { "M${w - 6.2f} ${it}h2.8" }, p.ink.copy(alpha = 0.6f)) } }
     }
     return Pair({}, { for (part in over) part() })
 }

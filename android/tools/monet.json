@@ -100,5 +100,10 @@
  "ashfog": {"seed":"E88A68","style":"RAINBOW","error":0.064},
  "mineshaft": {"seed":"D0940C","style":"VIBRANT","error":0.032},
  "noirsepia": {"seed":"5C4218","style":"TONAL_SPOT","error":0.044},
- "whiphall": {"seed":"A56A00","style":"TONAL_SPOT","error":0.053}
+ "whiphall": {"seed":"A56A00","style":"TONAL_SPOT","error":0.053},
+ "generator": {"seed":"B26300","style":"RAINBOW","error":0.048},
+ "slugrain": {"seed":"498265","style":"EXPRESSIVE","error":0.053},
+ "bonfire": {"seed":"EC8C48","style":"TONAL_SPOT","error":0.048},
+ "skygarden": {"seed":"AED2EE","style":"VIBRANT","error":0.041},
+ "potatofarm": {"seed":"B66028","style":"VIBRANT","error":0.044}
 }

@@ -1493,9 +1493,9 @@ var drainworks = {
     // the counter: a rain gauge, a funnel over a glass with marks; the water in it solid
     prop_raingauge: { d: "M6.6 3h10.8L14.6 7.4v13H9.4v-13ZM11.8 9.6h2.8M11.8 12.4h2.8M6.6 20.4h10.8",
         fill: "M9.4 15.2h5.2v5.2H9.4Z" },
-    // the tray: the round door of a shelter in its frame; the bar across it solid
-    prop_shelterhatch: { d: "M3 3h18v17.5H3ZM18.4 11.8A6.4 6.4 0 1 1 5.6 11.8A6.4 6.4 0 1 1 18.4 11.8ZM12 5.4v4.6M12 13.6v4.6",
-        fill: "M5.6 10h12.8v3.6H5.6Z" }
+    // the tray: the grate over a drain, four slanted slots in its frame; the hinge solid
+    prop_shelterhatch: { d: "M3 5h18v15.5H3ZM8.2 8.6L6.4 17M11.6 8.6L9.8 17M15 8.6L13.2 17M18.4 8.6L16.6 17",
+        fill: "M8 2.4h8v2.6H8Z" }
 };
 
 // Ash and bonfire: what a traveller lays down by the fire
@@ -1532,11 +1532,11 @@ var skyruin = {
     prop_liftballoon: { d: "M19 9.2Q19 13.6 14.4 16H9.6Q5 13.6 5 9.2A7 6.6 0 0 1 19 9.2ZM10 16l.6 2M14 16l-.6 2",
         fill: "M9.4 18h5.2v3.4H9.4Z", level: "M19 9.2Q19 13.6 14.4 16H9.6Q5 13.6 5 9.2A7 6.6 0 0 1 19 9.2Z" },
     // the money: a coin from an old city, a square hole in it; the hole's rim solid
-    prop_oldcoin: { d: "M20.5 12A8.5 8.5 0 1 1 3.5 12A8.5 8.5 0 1 1 20.5 12ZM12 5.8v1M12 17.2v1M5.8 12h1M17.2 12h1",
+    prop_oldcoin: { d: "M20.5 12A8.5 8.5 0 1 1 3.5 12A8.5 8.5 0 1 1 20.5 12Z",
         fill: "M8.6 8.6h6.8v6.8H8.6ZM10.6 10.6v2.8h2.8v-2.8Z" },
-    // the counter: a weather vane, an arrow over its four arms; the arrow's tail solid
-    prop_windvane: { d: "M12 5v15.5M8.6 20.5h6.8M6.4 13.4h11.2M6.4 11.8v3.2M17.6 11.8v3.2M7.4 6.4h9.8M17.2 3.6l3.6 2.8l-3.6 2.8Z",
-        fill: "M3 3.2h4.4v6.4H3l1.8-3.2Z" },
+    // the counter: a weather vane, an arrow over one bar; the arrow's tail solid
+    prop_windvane: { d: "M12 7v13.5M8 20.5h8M8.4 14h7.2M7 7h9",
+        fill: "M2 2.8h5.6v8.4H2l2.4-4.2ZM15.4 2.6L22 7L15.4 11.4Z" },
     // the tray: a leather bag with a flap and a strap; the buckle solid
     prop_airsatchel: { d: "M4 8.6h16v11.9H4ZM4 8.6L6.4 15h11.2L20 8.6M7 8.6Q7 3 12 3Q17 3 17 8.6",
         fill: "M10.2 13.2h3.6v4h-3.6Z" }

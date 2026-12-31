@@ -35,7 +35,7 @@ import qs.theme
 // nailed over a crack). Group eight: "mat" (a woven mat, cloth on its two short sides), "peeling" (a painted wall, two curls of paint at its edges, rust under
 // them), "timbered" (two round posts, a round beam on them, wedges), "impasto" (a block of paint cut with a knife, one ridge of light) and "tracery" (stone
 // brackets rising to a point at the upper corners, a sill). Group nine: "grate" (a steel plate, a low slot with bars and fire behind them along its foot),
-// "girder" (a steel beam's two wide flanges, the panel between them), "quoins" (long and short stones in turn up both sides), "turf" (a slab broken at its
+// "girder" (a steel beam's two wide flanges, the panel between them), "quoins" (stones of uneven height and depth up both sides, bare wall between some), "turf" (a slab broken at its
 // lower corners, a strip of grass on it) and "habitat" (canvas over hoops, three shallow bulges a side, a zip). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
 // outline runs again 3 px inside, in a thinner line (trim "double"). A button's face draws its own kind (QuickToggle).
 Shape {
@@ -265,8 +265,8 @@ Shape {
             return "";
         }
         if (kind === "quoins") {
-            const m = Math.max(3, Math.round(h / (t ? 15 : 9)) | 1), s = h / m, l = t ? 9 : 5, r = t ? 3 : 1.6, o = t ? 6 : 2;
-            if (n === 2) { let d = ""; for (let i = 0; i < m; i++) { const a = i % 2 ? r : l, b = i % 2 ? o * 0.35 : o, y = i * s; d += `M${-b} ${y}H${a}V${y + s}H${-b}ZM${w - a} ${y}H${w + b}V${y + s}H${w - a}Z`; } return d; }
+            const m = t ? Math.max(4, Math.round(h / Math.max(20, h / 9))) : 3, tall = [1.4, 0.8, 1.1, 0.7, 1.6, 0.9, 0.75], deep = [1, 0.4, 0.75, 0, 0.9, 0.55, 0.35]; // no two alike, and bare wall between some
+            if (n === 2) { let d = ""; for (const e of [0, 3]) { let sum = 0, y = 0; for (let i = 0; i < m; i++) sum += tall[(i + e) % 7]; for (let i = 0; i < m; i++) { const s = tall[(i + e) % 7] * h / sum, q = t ? deep[(i + e) % 7] : [1, 0, 0.7, 0.6, 0, 1][i + e], a = q * (t ? 10 : 5), b = q * (t ? 6 : 2); if (q) d += e ? `M${w - a} ${y}H${w + b}V${y + s}H${w - a}Z` : `M${-b} ${y}H${a}V${y + s}H${-b}Z`; y += s; } } return d; }
             return "";
         }
         if (kind === "turf") {
@@ -283,8 +283,8 @@ Shape {
         if (kind === "habitat") {
             const k = t ? 3 : 1, b = t ? 5 : 2;
             if (n === 2 && t) { let d = ""; for (let i = 1; i < k; i++) for (const s of [0, 1]) { const x = s ? w - 5 : -1.6, z = i * h / k; d += `M${x} ${z - 1.6}H${x + 6.6}V${z + 1.6}H${x}Z`; } return d; } // the hoops' ends
-            if (n === 3 && t) return `M${w - 1.4} ${h * 0.4}h3.6V${h * 0.6}h-3.6Z`; // the zip's band
-            if (n === 4 && t) { let d = `M9 ${h / 3}H20M9 ${h * 2 / 3}H20M${w - 9} ${h / 3}H${w - 20}M${w - 9} ${h * 2 / 3}H${w - 20}`; for (let z = h * 0.4 + 2; z < h * 0.6; z += 3) d += `M${w - 1} ${z}h2.8`; return d; }
+            if (n === 3 && t) return `M${w - 6.6} ${h * 0.4}h3.6V${h * 0.6}h-3.6Z`; // the zip's band
+            if (n === 4 && t) { let d = `M9 ${h / 3}H20M9 ${h * 2 / 3}H20M${w - 9} ${h / 3}H${w - 20}M${w - 9} ${h * 2 / 3}H${w - 20}`; for (let z = h * 0.4 + 2; z < h * 0.6; z += 3) d += `M${w - 6.2} ${z}h2.8`; return d; }
             return "";
         }
         if (kind === "mat") {
