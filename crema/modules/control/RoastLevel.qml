@@ -55,6 +55,7 @@ Rectangle {
     }
     RowLayout {
         anchors.fill: parent
+        anchors.topMargin: root.button === "rooftile" ? face.rise : 0 // two lines of text, clear of the tiles
         anchors.leftMargin: root.button === "pill" ? 12 : 6
         anchors.rightMargin: root.button === "pill" ? 16 : 12
         spacing: 8

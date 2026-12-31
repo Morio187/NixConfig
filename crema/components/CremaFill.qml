@@ -18,7 +18,7 @@ Rectangle {
     property real shown: level
     // the shaped looks' own sliders (Theme.world.slider), on a lying track tall enough for a thumb; a standing fill (the
     // mug's coffee) and a thin bar keep the house's liquid
-    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "ivy", "pieces", "reeds", "pennants"].includes(Theme.world.slider) ? Theme.world.slider : ""
+    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "ivy", "pieces", "reeds", "pennants", "leap", "facetbar", "spit", "conduit", "footprints"].includes(Theme.world.slider) ? Theme.world.slider : ""
     readonly property bool open: kind !== "" && kind !== "strap" && kind !== "shutter" // no trough: the ropes, the line, the rail
 
     color: open ? "transparent" : Theme.c.sunken
@@ -68,7 +68,9 @@ Rectangle {
     // flare; "lasso" a slack rope, a thin line ahead, its loop; "radar" sweeps running out from the left, a blip on its line; "boulevard" a road
     // with a dashed middle, an open car; "march" small critters in step, dots ahead, a cannon under them; "ivy" a brick wall grown over up to the
     // level, a moth; "pieces" a jigsaw's strip joined up to the level, loose ahead; "reeds" grass bent by the wind up to the level, upright
-    // ahead, a maple leaf; "pennants" a line with its flags up to the level, knots ahead, a spyglass
+    // ahead, a maple leaf; "pennants" a line with its flags up to the level, knots ahead, a spyglass; "leap" the way down from a beam into straw, a
+    // feather; "facetbar" slanted facets, a pointing glove; "spit" flames up to the level, cold logs ahead, meat on its bone; "conduit" plugs in
+    // a cable tray, empty sockets ahead, a plug; "footprints" small wet steps, dry boards ahead, a lighter
     Shape {
         id: shaped
         readonly property real w: root.width
@@ -85,6 +87,7 @@ Rectangle {
         function ivy(p: real, y: real): string { return `M${p} ${y + 5}Q${p - 2} ${y + 2} ${p - 5} ${y + 2}Q${p - 3.5} ${y} ${p - 4} ${y - 3}Q${p - 1.5} ${y - 2.5} ${p} ${y - 5}Q${p + 1.5} ${y - 2.5} ${p + 4} ${y - 3}Q${p + 3.5} ${y} ${p + 5} ${y + 2}Q${p + 2} ${y + 2} ${p} ${y + 5}Z`; }
         // a jigsaw piece's right edge from (p, a) down to (p, b), its knob standing out to the right
         function knob(p: real, a: real, b: real): string { const m = (a + b) / 2; return `V${m - 1.6}A3 3 0 1 1 ${p} ${m + 1.6}V${b}`; }
+        function dive(p: real): real { return 5 + (h - 13) * (p / w) * (p / w); } // the leap's way down
         function big(): real { return 4.5 + (h / 2 - 7.5) * root.shown; } // the ball's radius
         function rail(x: real): real { return h - 4 - (h - 8) * x / Math.max(1, w); }
         anchors.fill: parent
@@ -177,6 +180,11 @@ Rectangle {
                     if (k === "ivy") { let d = ""; for (let p = 5, n = 0; p + 5 <= x; p += 5.5, n++) d += shaped.ivy(p, n % 2 ? h * 0.72 : h * 0.3); return d; }
                     if (k === "pieces") { const a = h / 2 - 7, b = h / 2 + 7; return x > 1 ? `M0 ${a}H${x}V${b}H0Z` : ""; }
                     if (k === "reeds") { let d = ""; for (let p = 1, n = 0; p + 4 <= x; p += 5, n++) { const t = [0.3, 0.16, 0.38][n % 3] * h; d += `M${p} ${h}Q${p + 0.5} ${h * 0.45} ${p + 11} ${t}Q${p + 3.4} ${h * 0.55} ${p + 2.6} ${h}Z`; } return d; }
+                    if (k === "leap") { if (x < 1) return ""; let d = `M0 ${shaped.dive(0) - 2}`, b = ""; for (let p = 0; p < x; p += 4) { d += `L${p} ${shaped.dive(p) - 2}`; b = `L${p} ${shaped.dive(p) + 2}` + b; } return `${d}L${x} ${shaped.dive(x) - 2}V${shaped.dive(x) + 2}${b}Z`; }
+                    if (k === "facetbar") { let d = ""; for (let p = 1; p + 14 <= x + 6; p += 12) d += `M${p + 5} ${h / 2 - 8}H${p + 14}L${p + 9} ${h / 2 + 8}H${p}Z`; return d; }
+                    if (k === "spit") { let d = ""; for (let p = 1, n = 0; p + 7 <= x; p += 8, n++) d += `M${p} ${h}Q${p - 0.5} ${h - 5} ${p + 3.5} ${h - (n % 2 ? 12 : 9)}Q${p + 7.5} ${h - 5} ${p + 7} ${h}Z`; return d; }
+                    if (k === "conduit") { let d = ""; for (let p = 3; p + 9 <= x; p += 14) d += `M${p} 9H${p + 1.6}V5H${p + 3.2}V9H${p + 5.8}V5H${p + 7.4}V9H${p + 9}V18H${p + 5.5}V${h - 2}H${p + 3.5}V18H${p}Z`; return d; }
+                    if (k === "footprints") { let d = ""; for (let p = 2, n = 0; p + 10 <= x; p += 12, n++) { const y = h * (n % 2 ? 0.27 : 0.73); d += `M${p + 2.4} ${y - 1.9}V${y + 1.9}Q${p} ${y + 2} ${p} ${y}Q${p} ${y - 2} ${p + 2.4} ${y - 1.9}ZM${p + 3.6} ${y - 1.7}Q${p + 9.6} ${y - 4} ${p + 9.8} ${y}Q${p + 9.6} ${y + 3.6} ${p + 3.6} ${y + 1.7}Z`; } return d; }
                     if (k === "pennants") { let d = ""; for (let p = 2; p + 9 <= x; p += 12) d += `M${p} 4H${p + 9}L${p + 4.5} ${h - 5}Z`; return d; }
                     if (k === "funicular") return x > 0 ? `M0 ${h}V${shaped.rail(0)}L${x} ${shaped.rail(x)}V${h}Z` : "";
                     return "";
@@ -186,7 +194,7 @@ Rectangle {
         ShapePath { // the lines: ropes, the fishing line, the rail, the slats, the strap's holes
             fillColor: root.kind === "strap" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.45) : "transparent"
             strokeColor: root.kind === "strap" ? "transparent" : Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, root.kind === "shutter" ? 0.4 : 0.6)
-            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller", "belt", "clump", "climb", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "pieces", "reeds", "pennants"].includes(root.kind) ? 1.5 : root.kind === "ivy" ? 1 : 2
+            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller", "belt", "clump", "climb", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "pieces", "reeds", "pennants", "leap", "facetbar", "spit", "conduit", "footprints"].includes(root.kind) ? 1.5 : root.kind === "ivy" ? 1 : 2
             PathSvg {
                 path: {
                     const k = root.kind, w = shaped.w, h = shaped.h, x = shaped.x0;
@@ -256,6 +264,15 @@ Rectangle {
                         return d;
                     }
                     if (k === "reeds") { let d = ""; for (let p = 2, n = 0; p < w; p += 5, n++) if (p + 3 > x) d += `M${p} ${h}Q${p + 0.6} ${h * 0.5} ${p + 1.2} ${[0.3, 0.1, 0.4][n % 3] * h}`; return d; }
+                    if (k === "leap") { // the beam, the rest of the way, the straw at its end
+                        let d = `M0 1.5H10M3 1.5V${h}`; for (let p = Math.ceil(x / 8) * 8 + 4; p + 4 < w - 14; p += 8) d += `M${p} ${shaped.dive(p)}L${p + 4} ${shaped.dive(p + 4)}`;
+                        for (let n = 0; n < 6; n++) d += `M${w - 15 + n * 2.6} ${h}L${w - 17 + n * 3.4} ${h - [4, 8, 7, 9, 7, 4][n]}`;
+                        return d;
+                    }
+                    if (k === "facetbar") { let d = ""; for (let p = 1; p + 14 <= w; p += 12) if (p + 14 > x + 6) d += `M${p + 5} ${h / 2 - 7}H${p + 13}L${p + 8.4} ${h / 2 + 7}H${p + 0.4}Z`; return d; }
+                    if (k === "spit") { let d = `M0 9H${w}M2 5L4 9L6 5M4 9V${h}M${w - 6} 5L${w - 4} 9L${w - 2} 5M${w - 4} 9V${h}`; for (let p = 7; p + 10 <= w - 6; p += 13) if (p > x) d += `M${p} ${h - 1}V${h - 5}H${p + 9}V${h - 1}Z`; return d; }
+                    if (k === "conduit") { let d = `M0 3H${w}M0 ${h - 1}H${w}`; for (let p = 3; p + 9 <= w; p += 14) if (p + 9 > x) d += `M${p} 9H${p + 9}V18H${p}ZM${p + 2.8} 11.6V15M${p + 6.2} 11.6V15`; return d; }
+                    if (k === "footprints") { let d = `M0 1H${w}M0 ${h - 1}H${w}M${x} ${h / 2}H${w}`; for (let p = 34, n = 0; p < w - 8; p += 52, n++) if (p > x) d += n % 2 ? `M${p} 1V${h / 2}` : `M${p} ${h / 2}V${h - 1}`; return d; }
                     if (k === "pennants") { let d = `M0 4H${w}`; for (let p = 6.5; p < w - 2; p += 12) if (p + 4.5 > x) d += `M${p - 2} 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z`; return d; }
                     if (k === "wires") { // the cut ends bent apart, the block they go to
                         const m = h / 2, e = Math.min(w - 5, x + 20), n = Math.min(w - 5, x + 11);
@@ -303,7 +320,7 @@ Rectangle {
             }
         }
         ShapePath { // the thumb
-            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" || ["climb", "trail", "depth", "radar", "reeds"].includes(root.kind) ? Theme.c.cherry : root.kind === "pennants" ? Theme.c.brass : ["boulevard", "march", "pieces"].includes(root.kind) ? Theme.c.accent : root.kind === "lasso" ? Theme.c.brass : root.kind === "clump" ? Theme.c.brass : root.kind === "wick" ? Theme.c.liquid : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
+            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" || ["climb", "trail", "depth", "radar", "reeds", "spit"].includes(root.kind) ? Theme.c.cherry : ["leap", "facetbar"].includes(root.kind) ? Theme.c.foam : root.kind === "pennants" ? Theme.c.brass : ["boulevard", "march", "pieces", "conduit", "footprints"].includes(root.kind) ? Theme.c.accent : root.kind === "lasso" ? Theme.c.brass : root.kind === "clump" ? Theme.c.brass : root.kind === "wick" ? Theme.c.liquid : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
             strokeColor: Theme.c.ink
             strokeWidth: root.kind === "strap" || root.kind === "tanks" ? 2.5 : root.kind === "dial" || root.kind === "strike" ? 0.5 : 1.5
             joinStyle: ShapePath.MiterJoin
@@ -374,6 +391,11 @@ Rectangle {
                         return `M${c - 8} ${a}H${c - 1.8}A3.4 3.4 0 1 1 ${c + 1.8} ${a}H${c + 8}V${a + 6.2}A3.4 3.4 0 1 1 ${c + 8} ${a + 9.8}V${b}H${c - 8}V${a + 9.8}A3.4 3.4 0 1 0 ${c - 8} ${a + 6.2}Z`;
                     }
                     if (k === "reeds") { const c = Math.max(9, Math.min(w - 9, x)); return `M${c} ${h / 2 + 3}l1.9 -0.5l1.7 0.2l2.8 -0.7l-1.6 -2.5l-0.4 -0.6l1.3 -0.9l1.3 -3.3l-3.5 -0.1l-1.4 0.7l0.1 -2.2l-2.3 -3.2l-2.3 3.2l0.1 2.2l-1.4 -0.7l-3.5 0.1l1.3 3.3l1.3 0.9l-0.4 0.6l-1.6 2.5l2.8 0.7l1.7 -0.2z`; }
+                    if (k === "leap") { const c = Math.max(9, Math.min(w - 9, x)); return `M${c + -5.24} ${shaped.dive(x) + 4.09}l-0.32 -0.54l-0.48 -0.77l-0.39 -0.9l-0.05 -0.92l0.39 -0.95l0.69 -1.04l0.88 -1.03l0.96 -0.95l1.04 -0.88l1.16 -0.85l1.27 -0.74l1.38 -0.59l1.68 -0.38l1.92 -0.22l1.77 -0.12l1.22 -0.09l-1.73 6.42l-2.85 0.05l1.07 2.3l-1.03 0.92l-1.49 1.26l-1.64 0.83l-1.92 -0.02l-2.07 -0.44l-1.46 -0.35l-2.53 2.94l-0.7 -0.9z`; }
+                    if (k === "facetbar") { const c = Math.max(11, Math.min(w - 11, x)); return `M${c + -11.0} ${h / 2 + -5.0}h3.4v1.2q3.6 -2.6 8 -0.8h9q2 1.8 0 3.6h-5q1.2 1.8 -0.8 3q0.4 2 -1.8 2.6q-1 1.8 -3.8 1.4q-3.4 0 -5.6 -1.4v1.4h-3.4z`; }
+                    if (k === "spit") { const c = Math.max(10, Math.min(w - 10, x)); return `M${c + 4.76} ${9 + -2.59}l0.54 -0.08l0.72 -0.13l0.48 -0.23l-0.08 -0.4l-0.32 -0.5l-0.16 -0.47l0.17 -0.44l0.33 -0.4l0.41 -0.26l0.52 -0.06l0.58 0.08l0.48 0.24l0.33 0.46l0.22 0.63l0.09 0.59l-0.15 0.51l-0.27 0.48l-0.09 0.44l0.28 0.34l0.47 0.29l0.37 0.39l0.2 0.56l0.09 0.66l-0.06 0.56l-0.32 0.44l-0.47 0.34l-0.49 0.19l-0.48 -0.04l-0.49 -0.2l-0.35 -0.3l-0.08 -0.49l0.05 -0.6l-0.12 -0.39l-0.53 -0.05l-0.7 0.15l-0.51 0.33l-0.02 0.55l0.18 0.73l-0.08 0.76l-0.5 0.83l-0.75 0.87l-0.97 0.69l-1.27 0.47l-1.48 0.28l-1.37 0.07l-1.2 -0.23l-1.08 -0.46l-0.83 -0.49l-0.41 -0.55l-0.15 -0.6l-0.25 -0.38l-0.6 -0.03l-0.69 0.18l-0.45 0.29l0.08 0.4l0.32 0.5l0.16 0.47l-0.17 0.44l-0.33 0.4l-0.41 0.26l-0.52 0.06l-0.58 -0.08l-0.48 -0.24l-0.33 -0.46l-0.22 -0.63l-0.09 -0.59l0.15 -0.51l0.27 -0.48l0.09 -0.44l-0.28 -0.34l-0.47 -0.29l-0.37 -0.39l-0.2 -0.56l-0.09 -0.66l0.06 -0.56l0.32 -0.44l0.47 -0.34l0.49 -0.19l0.48 0.04l0.49 0.2l0.35 0.3l0.08 0.49l-0.05 0.6l0.12 0.39l0.53 0.07l0.7 -0.14l0.51 -0.36l0.02 -0.69l-0.17 -0.91l0.17 -0.9l0.76 -0.87l1.1 -0.87l1.23 -0.65l1.39 -0.37l1.53 -0.17l1.28 0.03l0.88 0.27l0.64 0.45l0.51 0.51l0.4 0.57l0.27 0.62z`; }
+                    if (k === "conduit") { const c = Math.max(7, Math.min(w - 7, x)); return `M${c + -3.6} ${h / 2 + -3.4}v-6.6h2.2v6.6h2.8v-6.6h2.2v6.6h2v7.4q0 3.4 -3.6 3.8v4.2h-4v-4.2q-3.6 -0.4 -3.6 -3.8v-7.4z`; }
+                    if (k === "footprints") { const c = Math.max(10, Math.min(w - 10, x)); return `M${c + -5.0} ${h / 2 + 1.6}h2.2v-2.6h5.6v2.6h2.2v10.8h-10zm10 0l4.6 -4l-2.4 -3l-4.4 4zm-5.6 -14.2q3.8 3.8 2.6 7.6q-1 2.2 -2.8 2.2q-2.2 0 -3 -2.2q-0.6 -3.6 3.2 -7.6z`; }
                     if (k === "pennants") { // a spyglass pulled out, its wide end ahead
                         const c = Math.max(11, Math.min(w - 11, x)), m = h / 2 + 1;
                         return `M${c - 11} ${m - 2.5}H${c - 4}V${m - 4}H${c + 3}V${m - 5.5}H${c + 11}V${m + 5.5}H${c + 3}V${m + 4}H${c - 4}V${m + 2.5}H${c - 11}ZM${c - 4} ${m - 2.5}V${m + 2.5}M${c + 3} ${m - 4}V${m + 4}`;

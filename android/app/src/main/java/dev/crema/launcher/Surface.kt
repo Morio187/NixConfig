@@ -167,8 +167,8 @@ fun Modifier.lookInk(look: Look, p: Palette, shape: Shape, plain: Boolean = fals
 // apps, the control centre (homeShape, lookMarks)
 fun homeShape(look: Look, radius: Dp, apps: Boolean = false): Shape = if (look.world.outline in shapedOutlines) lookShape(look, radius, apps) else RoundedCornerShape(radius)
 // an app tile's: no knobs, ice or iron round so small a thing, so no room kept for them
-private val bareTiles = setOf("knobs", "shards", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "ruin", "jigsaw", "noren", "sailcloth")
-fun tileShape(look: Look, radius: Dp): Shape = if (look.world.outline in setOf("knobs", "ironwork", "dome", "falsefront", "carton", "ruin", "jigsaw", "noren", "sailcloth")) RoundedCornerShape(radius) else homeShape(look, radius, apps = look.world.outline == "bunker")
+private val bareTiles = setOf("knobs", "shards", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "ruin", "jigsaw", "noren", "sailcloth", "rooftile", "command", "hide", "hatchway", "crooked")
+fun tileShape(look: Look, radius: Dp): Shape = if (look.world.outline in setOf("knobs", "ironwork", "dome", "falsefront", "carton", "ruin", "jigsaw", "noren", "sailcloth", "rooftile", "command", "hide", "hatchway", "crooked")) RoundedCornerShape(radius) else homeShape(look, radius, apps = look.world.outline == "bunker")
 fun Modifier.lookMarks(look: Look, p: Palette, shape: Shape, plain: Boolean = false): Modifier = if (look.world.outline in shapedOutlines) lookSurface(look, p, shape, texture = false, plain = plain) else this
 
 // Outline.qml's taped: a strip of tape across the top-right and the bottom-left corner, from 9 to 22 dp in from the
@@ -187,15 +187,16 @@ internal fun tapeColor(dark: Boolean): Color = if (dark) Color(0.78f, 0.72f, 0.5
 
 // the shaped looks' outlines (Themes.js worlds): their silhouette in OutlineShape (a suitcase keeps the rounded box),
 // their marks in shapedMarks
-internal val shapedOutlines = setOf("stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "bunker", "ruin", "jigsaw", "noren", "sailcloth")
-// groups four to six: parts of these stand behind the panel and over its edge, outside its silhouette (partsFour, partsFive, partsSix)
-internal val partedOutlines = setOf("ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "ruin", "jigsaw", "noren", "sailcloth")
+internal val shapedOutlines = setOf("stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "bunker", "ruin", "jigsaw", "noren", "sailcloth", "rooftile", "command", "hide", "hatchway", "crooked")
+// groups four to seven: parts of these stand behind the panel and over its edge, outside its silhouette (partsFour, partsFive, partsSix, partsSeven)
+internal val partedOutlines = setOf("ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "ruin", "jigsaw", "noren", "sailcloth", "rooftile", "command", "hide", "hatchway", "crooked")
 // groups five and six, drawn on the panel itself, under its words
 private val fiveOutlines = setOf("airlock", "dome", "falsefront", "carton", "ledges", "ledge", "ruin", "jigsaw", "noren", "sailcloth")
+private val sevenOutlines = setOf("rooftile", "command", "hide", "hatchway", "crooked")
 // of these, a button's own that stand out past its face
 private val proudButtons = setOf("falsefront", "ruin", "noren", "sailcloth")
 // an outline's form round a panel of app tiles
-private fun quietForm(o: String) = when (o) { "ledges" -> "ledge"; "bunker", "ruin", "jigsaw", "noren", "sailcloth" -> "$o-apps"; else -> o }
+private fun quietForm(o: String) = when (o) { "ledges" -> "ledge"; "bunker", "ruin", "jigsaw", "noren", "sailcloth", "hide", "crooked" -> "$o-apps"; else -> o }
 
 // Outline.qml's marks of the shaped looks, under the content: the hull band under its wave (14 dp, 6 on a short panel),
 // the suitcase's straps and buckles (tall) and its handle standing up above the top, the box's string and bow (tall),
@@ -465,7 +466,7 @@ private fun legsFive(kind: String, tall: Boolean) = when (kind) { "dome" -> if (
 // "ledge": the ledges round a panel of app tiles, its corner tighter and with one band, clear of the last tile
 private fun bendFive(kind: String, h: Float, tall: Boolean) = if (tall) (if (kind == "ledge") 24f else 46f) else (h * 0.42f).roundToInt().toFloat()
 
-private fun parts(kind: String, size: Size, p: Palette, d: Density) = if (kind.removeSuffix("-apps") in setOf("ruin", "jigsaw", "noren", "sailcloth")) partsSix(kind, size, p, d) else if (kind in fiveOutlines) partsFive(kind, size, p, d) else partsFour(kind, size, p, d)
+private fun parts(kind: String, size: Size, p: Palette, d: Density) = if (kind.removeSuffix("-apps") in sevenOutlines) partsSeven(kind, size, p, d) else if (kind.removeSuffix("-apps") in setOf("ruin", "jigsaw", "noren", "sailcloth")) partsSix(kind, size, p, d) else if (kind in fiveOutlines) partsFive(kind, size, p, d) else partsFour(kind, size, p, d)
 
 // group five's parts, as Outline.qml's five(n): behind the panel the dome's feet and glass, the carton's inside and flaps; on it the
 // hazard band, the dome's collar and ribs, the shop front's cornices, boardwalk and posts, the tape and the card's flutes, the ledges
@@ -632,6 +633,96 @@ private fun DrawScope.trackSix(k: String, w: Float, x: Float, u: Float, p: Palet
     }
 }
 
+// group seven's outlines (Outline.qml), in dp: a wall under a row of tiles; a window with its corners cut in two facets; a hide drawn in between
+// its laces; a steel plate, one corner gone; boards leaning one way. "-apps": the hide's edge almost straight, no seams between the boards
+internal fun groupSeven(kind: String, w: Float, h: Float, tall: Boolean): String? { val y = riseSeven(kind, tall); return when (kind.removeSuffix("-apps")) {
+    "rooftile" -> "M0 ${y}H${w}V${h}H0Z"
+    "command" -> facets(w, h, 0f, if (tall) 18f else 9f, 0.36f)
+    "hide" -> { val z = if (tall) 7f else 1f; val x = if (tall) 5f else 3.5f; val k = if (tall) max(2, (w / 56).roundToInt()) else 1; val m = if (tall) max(1, (h / 56).roundToInt()) else 1
+        val e = if (!tall) 1.2f else if (kind.endsWith("-apps")) 1.5f else 4f; val a = (w - 2 * x) / k; val b = (h - 2 * z) / m
+        "M$x $z" + (0 until k).joinToString("") { "Q${x + (it + 0.5f) * a} ${z + e} ${x + (it + 1) * a} $z" } + (0 until m).joinToString("") { "Q${w - x - e} ${z + (it + 0.5f) * b} ${w - x} ${z + (it + 1) * b}" } +
+            (k downTo 1).joinToString("") { "Q${x + (it - 0.5f) * a} ${h - z - e} ${x + (it - 1) * a} ${h - z}" } + (m downTo 1).joinToString("") { "Q${x + e} ${z + (it - 0.5f) * b} $x ${z + (it - 1) * b}" } + "Z" }
+    "hatchway" -> { val b = if (tall) 20 else 8; "M0 0H${w - b}L$w ${b}V${h}H0Z" }
+    "crooked" -> { val l = if (tall) 3f else 1.5f; val s = if (tall) 3f else 1.2f; "M$l ${y}L$w ${y + s}L${w - l} ${h}H0Z" }
+    else -> null
+} }
+private fun riseSeven(kind: String, tall: Boolean) = when (kind.removeSuffix("-apps")) { "rooftile" -> if (tall) 10f else 6f; "crooked" -> if (tall) 9f else 4.5f; else -> 0f }
+// a rectangle g in from the edge, each corner cut in two facets
+private fun facets(w: Float, h: Float, g: Float, c: Float, k: Float): String { val f = k * c; val r = w - g; val b = h - g
+    return "M${g + c} ${g}H${r - c}L${r - f} ${g + f}L$r ${g + c}V${b - c}L${r - f} ${b - f}L${r - c} ${b}H${g + c}L${g + f} ${b - f}L$g ${b - c}V${g + c}L${g + f} ${g + f}Z" }
+
+// group seven's parts, as Outline.qml's five(n): the tiles, their hollows and hard shadow; the cut stones and the inner line; the frame and the
+// laces; the bent corner, the bolts and the stencil's marks; the beam, its nails and the boards' seams
+private fun partsSeven(kind: String, size: Size, p: Palette, d: Density): Pair<DrawScope.() -> Unit, DrawScope.() -> Unit> {
+    val u = d.density; val w = size.width / u; val h = size.height / u; val t = h >= 60f; val y = riseSeven(kind, t)
+    val brass = p["brass"]; val foam = p["foam"]; val dark = p.surface.luminance() < 0.4f; val deep = if (dark) p["sunken"] else p.ink
+    val over = ArrayList<DrawScope.() -> Unit>()
+    fun fill(s: String, c: Color) { val path = dpPath(s, u); over += { drawPath(path, c) } }
+    fun line(s: String, c: Color, k: Float = 1f) { val path = dpPath(s, u); over += { drawPath(path, c, style = Stroke(k * u)) } }
+    when (kind.removeSuffix("-apps")) {
+        "rooftile" -> { val o = if (t) 5f else 2f; val k = max(3, ((w + 2 * o) / (if (t) 17 else 10)).roundToInt()); val s = (w + 2 * o) / k
+            fun row(a: Float, r: Float) = (0 until k).joinToString("") { val x = -o + it * s + a; "M$x ${y + 1}V${y + 1 - r * 0.3f}A${s / 2 - a} ${r * 0.7f} 0 0 1 ${x + s - 2 * a} ${y + 1 - r * 0.3f}V${y + 1}Z" }
+            fill(row(0.4f, y), brass); fill(row(if (t) 4f else 2.6f, y * 0.55f), deep); line("M${-o} ${y + 2}H${w + o}", deep, if (t) 2f else 1.2f) }
+        "command" -> { val c = if (t) 18f else 9f; val f = 0.36f * c; val m = c / 2
+            fun at(s: ((Float, Float) -> String) -> String) = listOf(listOf(0f, 0f, 1f, 1f), listOf(w, 0f, -1f, 1f), listOf(w, h, -1f, -1f), listOf(0f, h, 1f, -1f)).joinToString("") { (x, z, a, b) -> s { q, v -> "${x + a * q} ${z + b * v}" } }
+            fill(at { "M${it(0f, c)}L${it(f, f)}L${it(c, 0f)}Z" }, brass); fill(at { "M${it(0f, c)}L${it(f, f)}L${it(m, m)}Z" }, foam) // one of a stone's two faces in the light
+            line(facets(w, h, if (t) 4f else 2.5f, c, 0.5f), brass) }
+        "hide" -> { val r = if (t) 2.2f else 1.6f; val z = if (t) 2.5f else 1.6f; val a = z - 2; val b = if (t) 7f else 5f; val o = if (t) 5f else 0f
+            fun post(x: Float) = "M${x - r} ${-o}H${x + r}V${h + o}H${x - r}Z"
+            fun rod(c: Float) = "M-6 ${c - r}H${w + 6}V${c + r}H-6Z"
+            if (t) { fill(rod(z), brass); fill(rod(h - z), brass) }; fill(post(a), brass); fill(post(w - a), brass)
+            val n = if (t) max(2, (w / 56).roundToInt()) else 0; val m = if (t) max(1, (h / 56).roundToInt()) else 0
+            val sides = if (t) (1 until m).map { it * h / m } else (1..3).map { it * h / 4 }
+            line((1 until n).joinToString("") { val x = it * w / n; "M${x - 1.5f} ${z - r}L${x + 1.5f} ${b + 3}M${x + 1.5f} ${h - z + r}L${x - 1.5f} ${h - b - 3}" } +
+                sides.joinToString("") { "M${a - r} ${it - 1.5f}L${b + 2} ${it + 1}M${w - a + r} ${it - 1.5f}L${w - b - 2} ${it + 1}" }, if (dark) foam else p.ink) }
+        "hatchway" -> { val b = if (t) 20f else 8f; val e = 7f
+            val flap = "M${w - b} 0L$w ${b}Q${w + b * 0.05f} ${b * 0.3f} ${w - b * 0.22f} ${-b * 0.24f}Q${w - b * 0.6f} ${-b * 0.14f} ${w - b} 0Z" + (if (t) disc(e, h - e, 2.6f) + disc(w - e, h - e, 2.6f) else "")
+            fill(flap, brass)
+            if (t) { fill((0 until 5).filter { 14 + (it + 1) * 18 < w * 0.6f }.joinToString("") { "M${14 + it * 18} 1h15v3.4h-15Z" }, p["liquid"]) // a stencil's marks, its bridges left bare
+                line("M${e - 1.6f} ${h - e - 1.2f}L${e + 1.6f} ${h - e + 1.2f}M${w - e - 1.6f} ${h - e + 1.2f}L${w - e + 1.6f} ${h - e - 1.2f}", if (dark) p["sunken"] else foam) } }
+        else -> { val l = if (t) 3f else 1.5f; val s = if (t) 3f else 1.2f; val o = if (t) 5f else 2f; val a = if (t) 7f else 3.6f; val z = y - a + 1
+            if (t && !kind.endsWith("-apps")) { val k = max(2, (w / 46).roundToInt()); line((1 until k).joinToString("") { "M${it * w / k + l} ${y + s * it / k}L${it * w / k} $h" }, p.ink.copy(alpha = 0.1f)) }
+            fill("M${-o} ${z - 0.5f}L${w + o} ${z + s + 0.5f}L${w + o - 1} ${z + s + a}L${-o - 1} ${z + a - 0.5f}Z", brass)
+            fill(listOf(0.03f, 0.97f).joinToString("") { disc(w * it, z + s * it + a / 2, if (t) 1.3f else 0.8f) }, foam) }
+    }
+    return Pair({}, { for (part in over) part() })
+}
+
+// group seven's sliders (CremaFill.qml), laid as trackFour's: "leap" the way from a beam down into straw, a feather; "facetbar" slanted facets, a
+// pointing glove; "spit" flames or cold logs, meat on its bone; "conduit" plugs or empty sockets, a plug; "footprints" wet steps or dry boards, a lighter
+private fun DrawScope.trackSeven(k: String, w: Float, x: Float, u: Float, p: Palette, lineInk: Color, liquid: Color) {
+    val h = 28f; val m = h / 2
+    fun each(from: Float, to: Float, step: Float, f: (Float, Int) -> String) = buildString { var q = from; var n = 0; while (q < to) { append(f(q, n++)); q += step } }
+    fun dive(q: Float) = 5 + (h - 13) * (q / w) * (q / w)
+    val fill = when (k) {
+        "leap" -> if (x < 1) "" else { val at = generateSequence(0f) { it + 4 }.takeWhile { it < x }.toList() + x
+            "M" + at.joinToString("L") { "$it ${dive(it) - 2}" } + "L" + at.asReversed().joinToString("L") { "$it ${dive(it) + 2}" } + "Z" }
+        "facetbar" -> each(1f, x - 7.99f, 12f) { q, _ -> "M${q + 5} ${m - 8}H${q + 14}L${q + 9} ${m + 8}H${q}Z" }
+        "spit" -> each(1f, x - 6.99f, 8f) { q, n -> "M$q ${h}Q${q - 0.5f} ${h - 5} ${q + 3.5f} ${h - (if (n % 2 != 0) 12 else 9)}Q${q + 7.5f} ${h - 5} ${q + 7} ${h}Z" }
+        "conduit" -> each(3f, x - 8.99f, 14f) { q, _ -> "M$q 9h1.6v-4h1.6v4h2.6v-4h1.6v4h1.6v9h-3.5v${h - 20}h-2v${20 - h}h-3.5Z" }
+        else -> each(2f, x - 9.99f, 12f) { q, n -> val y = h * (if (n % 2 != 0) 0.27f else 0.73f)
+            "M${q + 2.4f} ${y - 1.9f}V${y + 1.9f}Q$q ${y + 2} $q ${y}Q$q ${y - 2} ${q + 2.4f} ${y - 1.9f}ZM${q + 3.6f} ${y - 1.7f}Q${q + 9.6f} ${y - 4} ${q + 9.8f} ${y}Q${q + 9.6f} ${y + 3.6f} ${q + 3.6f} ${y + 1.7f}Z" } }
+    val lines = when (k) {
+        "leap" -> "M0 1.5H10M3 1.5V$h" + each(kotlin.math.ceil(x / 8) * 8 + 4, w - 18, 8f) { q, _ -> "M$q ${dive(q)}L${q + 4} ${dive(q + 4)}" } +
+            listOf(4, 8, 7, 9, 7, 4).withIndex().joinToString("") { (n, a) -> "M${w - 15 + n * 2.6f} ${h}L${w - 17 + n * 3.4f} ${h - a}" }
+        "facetbar" -> each(1f, w - 13.99f, 12f) { q, _ -> if (q + 8 > x) "M${q + 5} ${m - 7}H${q + 13}L${q + 8.4f} ${m + 7}H${q + 0.4f}Z" else "" }
+        "spit" -> "M0 9H${w}M2 5L4 9L6 5M4 9V${h}M${w - 6} 5L${w - 4} 9L${w - 2} 5M${w - 4} 9V$h" + each(7f, w - 15.99f, 13f) { q, _ -> if (q > x) "M$q ${h - 1}V${h - 5}H${q + 9}V${h - 1}Z" else "" }
+        "conduit" -> "M0 3H${w}M0 ${h - 1}H$w" + each(3f, w - 8.99f, 14f) { q, _ -> if (q + 9 > x) "M$q 9h9v9h-9ZM${q + 2.8f} 11.6v3.4M${q + 6.2f} 11.6v3.4" else "" }
+        else -> "M0 1H${w}M0 ${h - 1}H${w}M$x ${m}H$w" + each(34f, w - 8, 52f) { q, n -> if (q > x) (if (n % 2 != 0) "M$q 1V$m" else "M$q ${m}V${h - 1}") else "" } }
+    val thumb = when (k) {
+        "leap" -> { val c = x.coerceIn(9f, w - 9); "M${c - 5.24f} ${dive(x) + 4.09f}l-0.32 -0.54l-0.48 -0.77l-0.39 -0.9l-0.05 -0.92l0.39 -0.95l0.69 -1.04l0.88 -1.03l0.96 -0.95l1.04 -0.88l1.16 -0.85l1.27 -0.74l1.38 -0.59l1.68 -0.38l1.92 -0.22l1.77 -0.12l1.22 -0.09l-1.73 6.42l-2.85 0.05l1.07 2.3l-1.03 0.92l-1.49 1.26l-1.64 0.83l-1.92 -0.02l-2.07 -0.44l-1.46 -0.35l-2.53 2.94l-0.7 -0.9z" }
+        "facetbar" -> { val c = x.coerceIn(11f, w - 11); "M${c - 11} ${m - 5}h3.4v1.2q3.6 -2.6 8 -0.8h9q2 1.8 0 3.6h-5q1.2 1.8 -0.8 3q0.4 2 -1.8 2.6q-1 1.8 -3.8 1.4q-3.4 0 -5.6 -1.4v1.4h-3.4z" }
+        "spit" -> { val c = x.coerceIn(10f, w - 10); "M${c + 4.76f} ${9 - 2.59f}l0.54 -0.08l0.72 -0.13l0.48 -0.23l-0.08 -0.4l-0.32 -0.5l-0.16 -0.47l0.17 -0.44l0.33 -0.4l0.41 -0.26l0.52 -0.06l0.58 0.08l0.48 0.24l0.33 0.46l0.22 0.63l0.09 0.59l-0.15 0.51l-0.27 0.48l-0.09 0.44l0.28 0.34l0.47 0.29l0.37 0.39l0.2 0.56l0.09 0.66l-0.06 0.56l-0.32 0.44l-0.47 0.34l-0.49 0.19l-0.48 -0.04l-0.49 -0.2l-0.35 -0.3l-0.08 -0.49l0.05 -0.6l-0.12 -0.39l-0.53 -0.05l-0.7 0.15l-0.51 0.33l-0.02 0.55l0.18 0.73l-0.08 0.76l-0.5 0.83l-0.75 0.87l-0.97 0.69l-1.27 0.47l-1.48 0.28l-1.37 0.07l-1.2 -0.23l-1.08 -0.46l-0.83 -0.49l-0.41 -0.55l-0.15 -0.6l-0.25 -0.38l-0.6 -0.03l-0.69 0.18l-0.45 0.29l0.08 0.4l0.32 0.5l0.16 0.47l-0.17 0.44l-0.33 0.4l-0.41 0.26l-0.52 0.06l-0.58 -0.08l-0.48 -0.24l-0.33 -0.46l-0.22 -0.63l-0.09 -0.59l0.15 -0.51l0.27 -0.48l0.09 -0.44l-0.28 -0.34l-0.47 -0.29l-0.37 -0.39l-0.2 -0.56l-0.09 -0.66l0.06 -0.56l0.32 -0.44l0.47 -0.34l0.49 -0.19l0.48 0.04l0.49 0.2l0.35 0.3l0.08 0.49l-0.05 0.6l0.12 0.39l0.53 0.07l0.7 -0.14l0.51 -0.36l0.02 -0.69l-0.17 -0.91l0.17 -0.9l0.76 -0.87l1.1 -0.87l1.23 -0.65l1.39 -0.37l1.53 -0.17l1.28 0.03l0.88 0.27l0.64 0.45l0.51 0.51l0.4 0.57l0.27 0.62z" }
+        "conduit" -> { val c = x.coerceIn(7f, w - 7); "M${c - 3.6f} ${m - 3.4f}v-6.6h2.2v6.6h2.8v-6.6h2.2v6.6h2v7.4q0 3.4 -3.6 3.8v4.2h-4v-4.2q-3.6 -0.4 -3.6 -3.8v-7.4z" }
+        else -> { val c = x.coerceIn(10f, w - 10); "M${c - 5} ${m + 1.6f}h2.2v-2.6h5.6v2.6h2.2v10.8h-10zm10 0l4.6 -4l-2.4 -3l-4.4 4zm-5.6 -14.2q3.8 3.8 2.6 7.6q-1 2.2 -2.8 2.2q-2.2 0 -3 -2.2q-0.6 -3.6 3.2 -7.6z" } }
+    translate(0f, size.height / 2 - m * u) {
+        if (fill.isNotEmpty()) drawPath(dpPath(fill, u), liquid)
+        drawPath(dpPath(lines, u), lineInk, style = Stroke(1.5f * u))
+        val body = dpPath(thumb, u)
+        drawPath(body, when (k) { "leap", "facetbar" -> p["foam"]; "spit" -> p["cherry"]; else -> p.accent }); drawPath(body, p.ink, style = Stroke(1.5f * u))
+    }
+}
+
 private fun dpPath(d: String, u: Float): Path = PathParser().parsePathString(d).toPath().apply { transform(androidx.compose.ui.graphics.Matrix().apply { scale(u, u) }) }
 private fun shellSize(h: Float, tall: Boolean): Float = if (tall) 21f else min(15f, h * 0.32f)
 private fun shells(w: Float, r: Float): String { val q = 0.3f * r
@@ -679,7 +770,8 @@ private val shapes = ConcurrentHashMap<String, Shape>()
 
 fun lookShape(look: Look, radius: Dp, apps: Boolean = false): Shape = when (val o = if (apps) quietForm(look.world.outline) else look.world.outline) { // apps: the panel holds app tiles
     "arch", "tag", "shield", "gable", "skew", "hull", "crt", "notched", "stepped", "waterline", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "ledge",
-    "bunker", "ruin", "jigsaw", "noren", "sailcloth", "bunker-apps", "ruin-apps", "jigsaw-apps", "noren-apps", "sailcloth-apps" -> shapes.getOrPut(o) { OutlineShape(o) }
+    "bunker", "ruin", "jigsaw", "noren", "sailcloth", "bunker-apps", "ruin-apps", "jigsaw-apps", "noren-apps", "sailcloth-apps",
+    "rooftile", "command", "hide", "hatchway", "crooked", "hide-apps", "crooked-apps" -> shapes.getOrPut(o) { OutlineShape(o) }
     else -> RoundedCornerShape(radius)
 }
 
@@ -694,10 +786,11 @@ fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
     "splat" -> padding(6.dp); "brushed" -> padding(start = 6.dp, top = 8.dp); "block" -> padding(top = 9.dp, end = 9.dp); "picket" -> padding(top = 12.dp); "fan" -> padding(horizontal = 6.dp)
     "ticket" -> padding(start = 5.dp, top = 10.dp, end = 5.dp, bottom = 5.dp); "knobs" -> padding(8.dp); "cabin" -> padding(start = 7.dp, top = 8.dp, end = 7.dp, bottom = 13.dp); "ironwork" -> padding(top = 9.dp)
     "airlock", "carton" -> padding(top = 10.dp); "dome" -> padding(top = 12.dp, bottom = 10.dp); "falsefront" -> padding(start = 5.dp, top = 13.dp, end = 5.dp, bottom = 8.dp)
-    "bunker" -> padding(start = 4.dp, top = 2.dp, end = 4.dp, bottom = 13.dp); "ruin" -> padding(top = 12.dp); "jigsaw" -> padding(top = 9.dp); "noren" -> padding(top = 9.dp); "sailcloth" -> padding(start = 6.dp, top = 9.dp, end = 6.dp, bottom = 9.dp); else -> this }
+    "bunker" -> padding(start = 4.dp, top = 2.dp, end = 4.dp, bottom = 13.dp); "ruin" -> padding(top = 12.dp); "jigsaw" -> padding(top = 9.dp); "noren" -> padding(top = 9.dp); "sailcloth" -> padding(start = 6.dp, top = 9.dp, end = 6.dp, bottom = 9.dp)
+    "rooftile", "crooked" -> padding(top = 11.dp); "command" -> padding(3.dp); "hide" -> padding(start = 6.dp, top = 7.dp, end = 6.dp, bottom = 7.dp); "hatchway" -> padding(top = 3.dp, bottom = 5.dp); else -> this }
 
 // the dock's tiles, clear of an edge that stands lower than the panel's top: the broken concrete, the knob, the rod, the spars
-fun Modifier.dockPad(look: Look): Modifier = when (look.world.outline) { "ruin", "jigsaw", "noren" -> padding(top = 9.dp); "sailcloth" -> padding(vertical = 5.dp); else -> this }
+fun Modifier.dockPad(look: Look): Modifier = when (look.world.outline) { "ruin", "jigsaw", "noren", "rooftile", "crooked" -> padding(top = 9.dp); "sailcloth", "hide" -> padding(vertical = 5.dp); else -> this }
 
 // A skewed panel's content kept inside its lean (Glass.qml's slant): padded on both sides by the lean at the panel's
 // height as laid out (the tall lean until it is). Put it after the panel's border, before its own padding.
@@ -716,7 +809,7 @@ internal class OutlineShape(private val kind: String, private val turn: Int = 0)
             return Outline.Rounded(RoundRect(0f, 0f, w, h, a, a, b, b))
         }
         if (kind == "pixel") return Outline.Generic(pixelPath(w, h, 0f, density))
-        (groupThree(kind, w / density.density, h / density.density, tall, turn) ?: groupFour(kind, w / density.density, h / density.density, tall) ?: groupFive(kind, w / density.density, h / density.density, tall) ?: groupSix(kind, w / density.density, h / density.density, tall))?.let { return Outline.Generic(dpPath(it, density.density)) }
+        (groupThree(kind, w / density.density, h / density.density, tall, turn) ?: groupFour(kind, w / density.density, h / density.density, tall) ?: groupFive(kind, w / density.density, h / density.density, tall) ?: groupSix(kind, w / density.density, h / density.density, tall) ?: groupSeven(kind, w / density.density, h / density.density, tall))?.let { return Outline.Generic(dpPath(it, density.density)) }
         val u = density.density
         return Outline.Generic(Path().apply {
             when {
@@ -786,7 +879,7 @@ internal class OutlineShape(private val kind: String, private val turn: Int = 0)
 fun Modifier.lookButton(look: Look, p: Palette, color: Color, radius: Dp, turn: Int = 0): Modifier { // turn: where the paint drips (Outline.qml), a toggle gives its name's length
     val b = look.world.button
     val shape = when (b) { "pill" -> RoundedCornerShape(50); "square", "pricked" -> RectangleShape
-        "gable", "skew", "hull", "crt", "notched", "stepped", "waterline", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "bunker", "ruin", "jigsaw", "noren", "sailcloth" -> shapes.getOrPut("$b$turn") { OutlineShape(b, turn) }; else -> RoundedCornerShape(radius) }
+        "gable", "skew", "hull", "crt", "notched", "stepped", "waterline", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "bunker", "ruin", "jigsaw", "noren", "sailcloth", "rooftile", "command", "hide", "hatchway", "crooked" -> shapes.getOrPut("$b$turn") { OutlineShape(b, turn) }; else -> RoundedCornerShape(radius) }
     val dark = p.surface.luminance() < 0.4f // p may be a copy, so its own colour says the mode
     // a shaped look's button: its silhouette, then its short marks (the band, the fold and staple) over the face and the
     // suitcase's handle above it, outside the clip
@@ -837,13 +930,13 @@ fun Modifier.lookButton(look: Look, p: Palette, color: Color, radius: Dp, turn: 
 // plank standing proud; "barrel" a line, thick up to the value, a barrel float; "funicular" a rail rising to the right,
 // the ground under it filled, a car on it (these three without the Slider's own track); "strap" punched holes and a
 // buckle; "shutter" slats over the filled part and a pull
-internal val shapedSliders = setOf("bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "ivy", "pieces", "reeds", "pennants")
+internal val shapedSliders = setOf("bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "ivy", "pieces", "reeds", "pennants", "leap", "facetbar", "spit", "conduit", "footprints")
 
 fun Modifier.lookTrack(look: Look, p: Palette, at: () -> Float): Modifier = when (val k = look.world.slider) {
     !in shapedSliders -> lookTrack(look, p)
     else -> drawWithContent {
         val w = size.width; val h = size.height; val x = (at().coerceIn(0f, 1f) * w); val u = 1.dp.toPx()
-        val lineInk = p.ink.copy(alpha = if (k == "shutter") 0.4f else 0.6f); val liquid = look.world.second.getOrNull(if (p === look.espresso) 1 else 0) ?: if (k in setOf("stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "ivy", "pieces", "reeds", "pennants")) p["liquid"] else p.accent
+        val lineInk = p.ink.copy(alpha = if (k == "shutter") 0.4f else 0.6f); val liquid = look.world.second.getOrNull(if (p === look.espresso) 1 else 0) ?: if (k in setOf("stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "ivy", "pieces", "reeds", "pennants", "leap", "facetbar", "spit", "conduit", "footprints")) p["liquid"] else p.accent
         if (k == "strap" || k == "shutter") drawContent()
         when (k) {
             "bridge" -> {
@@ -940,6 +1033,7 @@ fun Modifier.lookTrack(look: Look, p: Palette, at: () -> Float): Modifier = when
             "belt", "clump", "climb", "trail", "wick" -> trackFour(k, w / u, x / u, u, p, lineInk, liquid)
             "wires", "depth", "lasso", "radar", "boulevard" -> trackFive(k, w / u, x / u, u, p, lineInk, liquid)
             "march", "ivy", "pieces", "reeds", "pennants" -> trackSix(k, w / u, x / u, u, p, lineInk, liquid)
+            "leap", "facetbar", "spit", "conduit", "footprints" -> trackSeven(k, w / u, x / u, u, p, lineInk, liquid)
             "funicular" -> {
                 fun rail(t: Float) = h - 2 * u - (h - 4 * u) * t / w
                 if (x > 0) drawPath(Path().apply { moveTo(0f, h); lineTo(0f, rail(0f)); lineTo(x, rail(x)); lineTo(x, h); close() }, liquid)

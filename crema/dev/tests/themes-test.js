@@ -1,12 +1,12 @@
-// café themes: 91 (one the renown milestone gives), every palette readable (WCAG contrast) by day and by night, extras that exist
+// café themes: 96 (one the renown milestone gives), every palette readable (WCAG contrast) by day and by night, extras that exist
 const fs=require("fs"),a=require("assert");
 const T=new Function(fs.readFileSync(__dirname + "/../../theme/Themes.js","utf8").replace(".pragma library","")+";return {list,byId,cafeLooks,worldOf}")();
 const M=new Function(fs.readFileSync(__dirname + "/../../modules/bar/CatMoves.js","utf8").replace(".pragma library","")+";return {extra}")();
 const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(-6).slice(i-1,i+1),16)/255).map(c=>c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];};
 const cr=(x,y)=>{const [p,q]=[lum(x),lum(y)].sort((m,n)=>n-m);return (p+0.05)/(q+0.05);};
-a.strictEqual(T.list.length,91);
-a.strictEqual(new Set(T.list.map(t=>t.id)).size,91);
-a.strictEqual(new Set(T.list.map(t=>t.name)).size,91);
+a.strictEqual(T.list.length,96);
+a.strictEqual(new Set(T.list.map(t=>t.id)).size,96);
+a.strictEqual(new Set(T.list.map(t=>t.name)).size,96);
 a.ok(new Set(T.list.map(t=>t.price)).size>=15);
 a.ok(T.list.filter(t=>t.icons).length>=20 && T.list.filter(t=>t.motion).length>=15 && T.list.filter(t=>t.idle).length>=30);
 for (const t of T.list) {
@@ -54,7 +54,8 @@ const four={cupsaucer:"inked/inked/straw",dalgona:"pricked/pricked/",refill:"gab
     inkturf:"splat/splat/roller",sumie:"brushed/brushed/stroke",impossible:"block/block/stairs",gardenhonk:"picket/picket/hose",rapture:"fan/fan/gauge",
     lineon:"ticket/ticket/belt",rollroast:"knobs/knobs/clump",summit:"shards/shards/climb",lookout:"cabin/cabin/trail",gaslamp:"ironwork/ironwork/wick",
     crewshift:"airlock/airlock/wires",deepbase:"dome/dome/depth",frontiertown:"falsefront/falsefront/lasso",box:"carton/carton/radar",sunsetcity:"ledges/ledges/boulevard",
-    invaders:"bunker/bunker/march",overgrown:"ruin/ruin/ivy",puzzlehat:"jigsaw/jigsaw/pieces",pampas:"noren/noren/reeds",tavernsea:"sailcloth/sailcloth/pennants"};
+    invaders:"bunker/bunker/march",overgrown:"ruin/ruin/ivy",puzzlehat:"jigsaw/jigsaw/pieces",pampas:"noren/noren/reeds",tavernsea:"sailcloth/sailcloth/pennants",
+    leapoffaith:"rooftile/rooftile/leap",crystalmenu:"command/command/facetbar",huntcamp:"hide/hide/spit",crowbar:"hatchway/hatchway/conduit",hungryship:"crooked/crooked/footprints"};
 for (const t of T.list) if (!T.cafeLooks[t.id]) a.strictEqual([T.worldOf(t.id).outline,T.worldOf(t.id).button,T.worldOf(t.id).slider].join("/"),four[t.id]??"//",t.id);
 // the shaped looks' switch and pip are theirs alone (SwitchMark.qml, ShapePip.qml; Centre.kt, Pages.kt), with props,
 // words and a sound family of their own; every text and its ground reads at 4.5:1 at least by day and by night: the
@@ -65,7 +66,8 @@ const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/la
     inkturf:"ink/splash",sumie:"ring/blossom",impossible:"path/cube",gardenhonk:"gate/print",rapture:"valve/porthole",
     lineon:"hob/dish",rollroast:"ball/lump",summit:"crystal/berry",lookout:"beacon/tower",gaslamp:"lantern/cobble",
     crewshift:"vent/button",deepbase:"flare/pod",frontiertown:"saloon/wagon",box:"lurk/crate",sunsetcity:"palm/sundown",
-    invaders:"critter/cannon",overgrown:"rollup/moth",puzzlehat:"tophat/riddle",pampas:"chime/maple",tavernsea:"chest/galleon"};
+    invaders:"critter/cannon",overgrown:"rollup/moth",puzzlehat:"tophat/riddle",pampas:"chime/maple",tavernsea:"chest/galleon",
+    leapoffaith:"hood/pinion",crystalmenu:"potion/facetgem",huntcamp:"tentflap/haunch",crowbar:"breaker/prybar",hungryship:"ajar/raincoat"};
 for (const t of T.list) {
     const w=T.worldOf(t.id);
     a.strictEqual([w.switch,shaped[t.id]?w.pip:""].join("/"),shaped[t.id]??"/",t.id);
