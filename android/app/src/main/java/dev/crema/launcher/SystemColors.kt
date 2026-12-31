@@ -18,8 +18,14 @@ object SystemColors {
     fun can(ctx: Context) = ctx.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
     fun on(ctx: Context) = can(ctx) && prefs(ctx).getBoolean("systemColors", true)
 
+    private fun set(ctx: Context) = runCatching { JSONObject(Settings.Secure.getString(ctx.contentResolver, KEY) ?: "{}") }.getOrDefault(JSONObject())
+    // the system's colours are a set choice, not taken from the wallpaper: a new wallpaper changes none of them
+    fun own(ctx: Context) = set(ctx).optString(P + "color_source") == "preset"
+    fun due(ctx: Context, look: Look) = on(ctx) && look.seed.isNotEmpty() &&
+        !(own(ctx) && set(ctx).let { it.optString(P + "system_palette") == look.seed && it.optString(P + "accent_color") == look.seed && it.optString(P + "theme_style") == look.style })
+
     fun follow(ctx: Context, look: Look) {
-        if (!on(ctx) || look.seed.isEmpty()) return
+        if (!due(ctx, look)) return
         val cr = ctx.contentResolver
         val now = Settings.Secure.getString(cr, KEY)
         val p = prefs(ctx)

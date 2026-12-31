@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 // Each look's still wallpaper (<files>/walls/<look>-<latte|espresso>.webp, made by tools/walls.js from the laptop's own
@@ -41,6 +42,7 @@ object Walls {
     private fun still(ctx: Context, lookId: String, dark: Boolean) = // pushed from the laptop, not shipped: third-party art
         java.io.File(ctx.getExternalFilesDir("walls"), "${lookId.ifEmpty { "house" }}-${if (dark) "espresso" else "latte"}.webp")
 
+    fun due(ctx: Context, lookId: String, dark: Boolean) = still(ctx, lookId, dark).let { it.exists() && needed(on(ctx), own(ctx), prefs(ctx).getString("wallSet", ""), stamp(it)) }
     // the still a look change is about to set behind home, or null: none to set, or crema's moving wallpaper is home's
     fun next(ctx: Context, lookId: String, dark: Boolean): java.io.File? {
         val file = still(ctx, lookId, dark)
@@ -92,6 +94,22 @@ object Walls {
         p.edit().putBoolean("wallFollows", false).putBoolean("wallOwn", true).commit()
         try { WallpaperManager.getInstance(ctx).setBitmap(photo, null, true, which) }
         catch (e: java.io.IOException) { p.edit().putBoolean("wallFollows", follows).putBoolean("wallOwn", own).commit(); throw e }
+    }
+}
+
+// New system colours start every shown app anew: a video in picture-in-picture stops (measured 2026-12-31: two starts for
+// each look). They come with crema's own colours (SystemColors) and, where Android takes its colours from the wallpaper,
+// with a new wallpaper. So while anything plays both wait, until home is in front and nothing has played for 5 s: a
+// film paused in full screen is not started anew under its viewer. Nothing playing: at once
+suspend fun untilQuiet(ctx: Context, home: androidx.lifecycle.Lifecycle) = withContext(Dispatchers.IO) { // real time, off the main thread
+    val audio = ctx.getSystemService(android.media.AudioManager::class.java)
+    fun plays() = audio.isMusicActive || Media.now?.playing == true
+    fun inFront() = home.currentState == androidx.lifecycle.Lifecycle.State.RESUMED
+    var quiet = if (plays()) 0 else 5
+    while (quiet < 5) {
+        home.currentStateFlow.first { it == androidx.lifecycle.Lifecycle.State.RESUMED } // asleep while home is away
+        kotlinx.coroutines.delay(1000)
+        quiet = if (plays() || !inFront()) 0 else quiet + 1
     }
 }
 

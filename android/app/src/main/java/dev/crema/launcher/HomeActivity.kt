@@ -346,10 +346,10 @@ fun Home(apps: LauncherApps) {
     var bridge by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     LaunchedEffect(lookId, dark, Walls.imported.intValue) {
         bridge = Walls.next(ctx, look.id, dark)?.let { Walls.decode(it) }
-        Walls.follow(ctx, look.id, dark)
+        if (Walls.due(ctx, look.id, dark)) { if (!SystemColors.own(ctx)) untilQuiet(ctx, owner.lifecycle); Walls.follow(ctx, look.id, dark) }
         if (bridge != null) { Walls.settled(ctx); bridge = null }
     }
-    LaunchedEffect(lookId) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { SystemColors.follow(ctx, look) } }
+    LaunchedEffect(lookId) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { if (SystemColors.due(ctx, look)) { untilQuiet(ctx, owner.lifecycle); SystemColors.follow(ctx, look) } } }
     LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Pens.load(ctx) } } // the looks' icon pens, off the main thread
     // every launchable app in every profile (a work profile's carry its badge), kept current as apps come and go
     fun load() = apps.profiles.flatMap { apps.getActivityList(null, it) }.sortedBy { it.title.lowercase() }
