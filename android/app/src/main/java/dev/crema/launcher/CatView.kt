@@ -495,8 +495,9 @@ internal object CatPlugs {
     @Volatile var count = 0
     fun flow(ctx: Context) = kotlinx.coroutines.flow.callbackFlow {
         val r = object : android.content.BroadcastReceiver() { override fun onReceive(c: Context, i: android.content.Intent) { trySend(Unit) } }
-        ctx.registerReceiver(r, android.content.IntentFilter(android.content.Intent.ACTION_POWER_CONNECTED), Context.RECEIVER_NOT_EXPORTED)
-        awaitClose { ctx.unregisterReceiver(r) }
+        val app = ctx.applicationContext // not the activity: this may be let go after its end, when Android has taken its receivers away and letting go throws
+        app.registerReceiver(r, android.content.IntentFilter(android.content.Intent.ACTION_POWER_CONNECTED), Context.RECEIVER_NOT_EXPORTED)
+        awaitClose { app.unregisterReceiver(r) }
     }
 }
 

@@ -10,9 +10,7 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.provider.MediaStore
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.unit.dp
-import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import org.junit.After
@@ -28,10 +26,7 @@ import org.junit.rules.Timeout
 // file search's access is the tests' switch (CleanUp.testRoot), not the phone's.
 class TasteSpoonTest {
     @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
-    // a queueing test dispatcher: the default one lets a coroutine go on in the thread that did the reading, so the file's text could be
-    // set in the middle of the paper's first composition and was then never drawn. The app itself sets it on the main thread
-    @OptIn(ExperimentalTestApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    @get:Rule val rule = createEmptyComposeRule(kotlinx.coroutines.test.StandardTestDispatcher())
+    @get:Rule val rule = queueRule()
     @get:Rule val timeout: Timeout = Timeout.seconds(240)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -71,11 +66,7 @@ class TasteSpoonTest {
         rule.waitForIdle()
         rule.onNodeWithTag("drawer-search").performTextInput(stem)
     }
-    // the home screen for [body]. Its content goes first and the queued goodbyes run (the cat lets go of its charger receiver)
-    // while the activity still lives: after its end Android has already taken the receiver away, and letting go of it throws
-    private fun home(body: () -> Unit) = ActivityScenario.launch(HomeActivity::class.java).use { s ->
-        try { body() } finally { s.onActivity { it.setContentView(android.view.View(it)) }; rule.mainClock.advanceTimeByFrame() }
-    }
+    private fun home(body: () -> Unit) = rule.home(body)
     // the spoon at the end of the hit named [name]
     private fun taste(name: String) {
         rule.waitUntil(10000) { rule.onAllNodesWithText(name, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
