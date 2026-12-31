@@ -478,7 +478,7 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
         // face's "Do not disturb" at font 1.0); else one a row, no word broken. The arrow keeps to its word (no-break spaces)
         // a shaped look's switch (33 dp and its gap, Shaped.kt) sits beside the words of the toggles with a state
         val mark = if (look.world.switch.isNotEmpty()) 43.dp else 0.dp
-        val beam = look.world.button == "timbered" || look.world.button == "tracery" // its face starts under a beam or brackets: one line of words, centred on the face
+        val beam = look.world.button in setOf("timbered", "tracery", "girder", "turf") // its face starts under a beam, brackets, a flange or grass: one line of words, centred on the face
         val longest = with(LocalDensity.current) { items.maxOf { (n, on) -> (Words.of(n) + if (on == null) arrow else "").let { if (beam) listOf(it) else it.split(' ') }.maxOf { measure.measure(it, style).size.width }.toDp() + if (on != null) mark else 0.dp } }
         val perRow = if (longest + 14.dp * 2 + 30.dp <= half) 2 else 1
         for (row in items.chunked(perRow)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

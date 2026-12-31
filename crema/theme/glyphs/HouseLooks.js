@@ -6,7 +6,7 @@
 // couch, "staple": Paper company, "patch": Valley farm, "heart": Dream house, "jasmine": Uncle's tea shop, "pass": Yes, chef, "saucer": Cup and saucer, "candy": Dalgona game, "gazebo": Small-town
 // refill, "calling": Phantom roast, "hull": Ship's cat, "bins": Macrodata refill, "hearth": Twenty-two minutes, "lumen": Hollow roast, "carved": Temple of crumb, "barrel": Bigger boat, "luggage": Marmalade platform,
 // "ribbon": Pastry box pink, "stamp": Border stamp, "gilt": Golden tree, "marble": Underworld espresso, "shelter": Vault brew,
-// "visor": Orange power suit, "wetpaint": Ink turf, "inkwash": Sumi-e sunrise, "isles": Impossible pour, "hedge": Garden honk, "deepbrass": Rapture deco, "galley": Kitchen on fire, "scraps": Roll the roast, "icefall": Summit strawberry, "ranger": Fire lookout, "nightwatch": Gaslamp hunt, "crewship": Emergency meeting, "sealab": Deep base, "frontier": Frontier town, "kraft": Cardboard box, "boulevard": Sunset city, "coinop": Invaders, "thicket": Overgrown city, "riddler": Puzzle top hat, "reedwind": Pampas wind, "deckhand": Tavern at sea, "rooftop": Leap of faith, "crystalcave": Crystal menu, "huntgear": Hunt camp, "labgrime": Crowbar, "galleydark": Hungry ship, "sparring": Street dojo, "foghush": Ash fog, "minegear": Mine shaft, "paintwall": Paint on the wall, "castlehall": Whip and candle). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
+// "visor": Orange power suit, "wetpaint": Ink turf, "inkwash": Sumi-e sunrise, "isles": Impossible pour, "hedge": Garden honk, "deepbrass": Rapture deco, "galley": Kitchen on fire, "scraps": Roll the roast, "icefall": Summit strawberry, "ranger": Fire lookout, "nightwatch": Gaslamp hunt, "crewship": Emergency meeting, "sealab": Deep base, "frontier": Frontier town, "kraft": Cardboard box, "boulevard": Sunset city, "coinop": Invaders, "thicket": Overgrown city, "riddler": Puzzle top hat, "reedwind": Pampas wind, "deckhand": Tavern at sea, "rooftop": Leap of faith, "crystalcave": Crystal menu, "huntgear": Hunt camp, "labgrime": Crowbar, "galleydark": Hungry ship, "sparring": Street dojo, "foghush": Ash fog, "minegear": Mine shaft, "paintwall": Paint on the wall, "castlehall": Whip and candle, "embergear": Heat generator, "drainworks": Industrial rain, "ashkeep": Ash and bonfire, "skyruin": Floating garden ruin, "redfield": Potato farm). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
 // Glyphs.houseMark); their props are their own, drawn here in the house pen and by its rule (House.rule: a 24 px grid,
 // strokes centred in 3..21, outer corners 2 px and inner 1 px, round caps and joins, an outline with at most one solid
 // accent, the stroke 1.5 real px and the `s` variant at 18 px and under). HouseGlyph draws them.
@@ -1454,6 +1454,116 @@ var castlehall = {
         fill: "M10 8.4h4v5.4L12 15.6l-2-1.8Z" }
 };
 
+// Heat generator: what keeps the last city warm
+var embergear = {
+    // the launcher: the great stove of the city, two pipes down to its wide base; the cap and the fire solid
+    prop_heatcore: { d: "M9 5.8h6l1 7.2h4v7.5H4V13h4ZM9 8.6H5.6V13M15 8.6h3.4V13",
+        fill: "M8 3h8v2.8H8ZM12.31 13.02Q14.62 15.23 14.31 17.54Q13.99 19.32 12 19.32Q9.9 19.32 9.79 17.32Q9.69 15.75 10.53 14.49Q10.84 15.86 11.69 15.96Q12.63 14.7 12.31 13.02Z" },
+    // the tool: a coal shovel, its flat blade down; the grip solid
+    prop_coalshovel: { d: "M12 6.6v7M7.4 13.6h9.2V18Q14.8 21 12 21Q9.2 21 7.4 18Z",
+        fill: "M8.6 2.8h6.8v3.8h-2V4.8h-2.8v1.8h-2Z" },
+    // the battery: a coal hopper on legs, filling; the chute under it solid
+    prop_coalhopper: { d: "M4 4h16v6.4L15 15H9L4 10.4ZM6 12.4v8.1M18 12.4v8.1M3.4 4h17.2",
+        fill: "M10 15h4v3.6h-4Z", level: "M4 4h16v6.4L15 15H9L4 10.4Z" },
+    // the money: a ration slip, its stub to tear off, a bowl printed on it; the bowl solid
+    prop_rationslip: { d: "M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4ZM16.6 8.4v1.2M16.6 11.4v1.2M16.6 14.4v1.2",
+        fill: "M6.4 11.6h7.4q-.4 3.6-2.4 4H8.8q-2-.4-2.4-4ZM8.8 8.2h.9v2.2h-.9ZM10.7 8.2h.9v2.2h-.9Z" },
+    // the counter: the horn that calls the shifts, on its pole; the horn's driver solid
+    prop_warmhorn: { d: "M8.8 7l9.6-4v10l-9.6-4ZM10.8 9.8v10.7M7 20.5h7.6M20.6 6.4v3.2",
+        fill: "M4.4 5.8h4.4v4.4H4.4Z" },
+    // the tray: a sled with a crate lashed on; the runner solid
+    prop_supplysled: { d: "M5 6h12v9H5ZM5 9h12M9 6v9M13 6v9",
+        fill: "M3 16h15.4q2.2 0 2.2-3h1.8q0 5-4 5H3Z" }
+};
+
+// Industrial rain: what grows and rusts between two rains
+var drainworks = {
+    // the launcher: a long fruit that glows, hanging from a bent stalk; the leaf on the stalk solid
+    prop_lampfruit: { d: "M12 9Q17.2 12.4 16.8 16Q16.2 20.6 12 20.6Q7.8 20.6 7.2 16Q6.8 12.4 12 9ZM12 9Q12 3.4 4 3.4M10.4 13.2v4.2M13.6 13.2v4.2",
+        fill: "M11.8 6.6Q13 2.4 19 3.2Q17.4 7.6 11.8 6.6Z" },
+    // the tool: a length of steel bar for a spear; its point solid
+    prop_rebarspear: { d: "M5 20.5L15.4 7.4M7.6 14.6l2.4 2M10 11.6l2.4 2",
+        fill: "M20.51 0.88L17.95 9.03L14.72 8.29L13.22 5.34Z" },
+    // the battery: a tall tank for rain, filling; the tap at its foot solid
+    prop_raincistern: { d: "M6 5.4h12v13H6ZM4.6 5.4h14.8M8 18.4v2.1M16 18.4v2.1M9 2.6v2.8M15 2.6v2.8",
+        fill: "M18 13.4h3.8v3.4h-1.6v-1.4H18Z", level: "M6 5.4h12v13H6Z" },
+    // the money: a dull pearl in half its shell; the pearl solid
+    prop_greypearl: { d: "M3 12.6Q4.6 20 12 20Q19.4 20 21 12.6ZM7.4 13l1.8 6M12 13v7M16.6 13l-1.8 6",
+        fill: "M16 8.6A4 4 0 1 1 8 8.6A4 4 0 1 1 16 8.6Z" },
+    // the counter: a rain gauge, a funnel over a glass with marks; the water in it solid
+    prop_raingauge: { d: "M6.6 3h10.8L14.6 7.4v13H9.4v-13ZM11.8 9.6h2.8M11.8 12.4h2.8M6.6 20.4h10.8",
+        fill: "M9.4 15.2h5.2v5.2H9.4Z" },
+    // the tray: the round door of a shelter in its frame; the bar across it solid
+    prop_shelterhatch: { d: "M3 3h18v17.5H3ZM18.4 11.8A6.4 6.4 0 1 1 5.6 11.8A6.4 6.4 0 1 1 18.4 11.8ZM12 5.4v4.6M12 13.6v4.6",
+        fill: "M5.6 10h12.8v3.6H5.6Z" }
+};
+
+// Ash and bonfire: what a traveller lays down by the fire
+var ashkeep = {
+    // the launcher: a sword in a heap of ash with a low fire round it; the sword and the fire solid
+    prop_restfire: { d: "M3 20.5Q5.8 16.6 12 16.6Q18.2 16.6 21 20.5Z",
+        fill: "M11.66 6.65L14 7.5L10.44 16.58L8.54 15.89ZM8.35 7.01L9.64 4.54L16.9 7.18L16.3 9.9L15.36 8.19L10.17 6.3ZM13.52 3.02L14.91 3.52L13.9 6.29L12.52 5.78ZM15.7 2.9A1.4 1.4 0 1 1 12.9 2.9A1.4 1.4 0 1 1 15.7 2.9ZM6.34 9.46Q8.88 11.88 8.53 14.4Q8.18 16.36 6 16.36Q3.7 16.36 3.58 14.17Q3.47 12.45 4.39 11.07Q4.74 12.56 5.66 12.68Q6.69 11.3 6.34 9.46ZM16.98 8.7Q19.73 11.32 19.35 14.07Q18.98 16.2 16.6 16.2Q14.1 16.2 13.98 13.82Q13.85 11.95 14.85 10.45Q15.23 12.07 16.23 12.2Q17.35 10.7 16.98 8.7Z" },
+    // the tool: a heavy old key; its bit solid
+    prop_dungeonkey: { d: "M12 11.6A4.3 4.3 0 1 1 12 3a4.3 4.3 0 0 1 0 8.6ZM12 11.6v8.9M13.4 7.3A1.4 1.4 0 1 1 10.6 7.3A1.4 1.4 0 1 1 13.4 7.3Z",
+        fill: "M12 14.6h5.6v2h-2v1.4h2v2H12Z" },
+    // the battery: a squat glass flask, filling; the cork solid
+    prop_emberflask: { d: "M10 6.4v3Q5 11.4 5 15.6Q5 20.5 12 20.5Q19 20.5 19 15.6Q19 11.4 14 9.4v-3Z",
+        fill: "M9.2 2.8h5.6v3.6H9.2Z", level: "M10 6.4v3Q5 11.4 5 15.6Q5 20.5 12 20.5Q19 20.5 19 15.6Q19 11.4 14 9.4v-3Z" },
+    // the money: a heavy iron ring with a dull stone; the stone solid
+    prop_ironring: { d: "M18 15A6 6 0 1 1 6 15A6 6 0 1 1 18 15ZM15 15A3 3 0 1 1 9 15A3 3 0 1 1 15 15Z",
+        fill: "M8.6 3h6.8l2 3L12 9.6L6.6 6Z" },
+    // the counter: a bell in a small stone arch; the clapper solid
+    prop_wallbell: { d: "M4 20.5V9.4Q4 3 12 3Q20 3 20 9.4v11.1M8 16.4Q9.2 14.6 9.2 11Q9.2 8 12 8Q14.8 8 14.8 11Q14.8 14.6 16 16.4ZM12 3v5M2.6 20.5h4M17.4 20.5h4",
+        fill: "M10.4 16.4h3.2v2.8h-3.2Z" },
+    // the tray: an armful of firewood; the two straps round it solid
+    prop_kindling: { d: "M5 5.6h12.4a2 2 0 0 1 0 4H5a2 2 0 0 1 0-4ZM6.8 10.4h12.4a2 2 0 0 1 0 4H6.8a2 2 0 0 1 0-4ZM4.4 15.2h13.4a2 2 0 0 1 0 4H4.4a2 2 0 0 1 0-4Z",
+        fill: "M7.4 4.4h2v16h-2ZM14.2 4.4h2v16h-2Z" }
+};
+
+// Floating garden ruin: what the wind carries
+var skyruin = {
+    // the launcher: a garden island in the air, a tower on it and rock under it; the crown of its tree solid
+    prop_skyisle: { d: "M3 13h18L16.4 17L14.6 20.6L12 18.6L9 20.8L7.4 17ZM5.4 13V7h4.8v6M5.4 9.6h4.8M15.6 13v-3",
+        fill: "M19.5 6.6A3.7 3.7 0 1 1 12.1 6.6A3.7 3.7 0 1 1 19.5 6.6Z" },
+    // the tool: a flyer's goggles; the strap and the vents solid
+    prop_flygoggles: { d: "M10.8 12A3.9 3.9 0 1 1 3 12A3.9 3.9 0 1 1 10.8 12ZM21 12A3.9 3.9 0 1 1 13.2 12A3.9 3.9 0 1 1 21 12ZM10.8 11.4q1.2-1 2.4 0",
+        fill: "M.8 9.6H3.4V14.4H.8ZM20.6 9.6H23.2V14.4H20.6ZM5.6 6.4H9.4V8.6H5.6ZM14.6 6.4H18.4V8.6H14.6Z" },
+    // the battery: a small gas balloon, filling, its basket on two lines; the basket solid
+    prop_liftballoon: { d: "M19 9.2Q19 13.6 14.4 16H9.6Q5 13.6 5 9.2A7 6.6 0 0 1 19 9.2ZM10 16l.6 2M14 16l-.6 2",
+        fill: "M9.4 18h5.2v3.4H9.4Z", level: "M19 9.2Q19 13.6 14.4 16H9.6Q5 13.6 5 9.2A7 6.6 0 0 1 19 9.2Z" },
+    // the money: a coin from an old city, a square hole in it; the hole's rim solid
+    prop_oldcoin: { d: "M20.5 12A8.5 8.5 0 1 1 3.5 12A8.5 8.5 0 1 1 20.5 12ZM12 5.8v1M12 17.2v1M5.8 12h1M17.2 12h1",
+        fill: "M8.6 8.6h6.8v6.8H8.6ZM10.6 10.6v2.8h2.8v-2.8Z" },
+    // the counter: a weather vane, an arrow over its four arms; the arrow's tail solid
+    prop_windvane: { d: "M12 5v15.5M8.6 20.5h6.8M6.4 13.4h11.2M6.4 11.8v3.2M17.6 11.8v3.2M7.4 6.4h9.8M17.2 3.6l3.6 2.8l-3.6 2.8Z",
+        fill: "M3 3.2h4.4v6.4H3l1.8-3.2Z" },
+    // the tray: a leather bag with a flap and a strap; the buckle solid
+    prop_airsatchel: { d: "M4 8.6h16v11.9H4ZM4 8.6L6.4 15h11.2L20 8.6M7 8.6Q7 3 12 3Q17 3 17 8.6",
+        fill: "M10.2 13.2h3.6v4h-3.6Z" }
+};
+
+// Potato farm: what one person needs for a very long stay
+var redfield = {
+    // the launcher: a plant in a deep tray, a potato in its earth; the potato solid
+    prop_growtray: { d: "M3.6 13.4h16.8L19 20.5H5ZM12 13.4V5M12 11Q7.4 11.4 5.4 8Q9.6 6.4 12 11ZM12 11Q16.6 11.4 18.6 8Q14.4 6.4 12 11ZM12 6.6Q9.4 5 12 2.4Q14.6 5 12 6.6Z",
+        fill: "M15 17A3 1.7 0 1 1 9 17A3 1.7 0 1 1 15 17Z" },
+    // the tool: a hand trowel; its grip solid
+    prop_handtrowel: { d: "M12 9v4M8.4 13h7.2v2.6L12 21l-3.6-5.4Z",
+        fill: "M10 2.8h4V9h-4Z" },
+    // the battery: a gas bottle, filling, a dial on its valve; the valve solid
+    prop_oxycylinder: { d: "M7 11Q7 8 10 8h4q3 0 3 3v9.5H7ZM19.6 5A1.9 1.9 0 1 1 15.8 5A1.9 1.9 0 1 1 19.6 5ZM13.6 5h2.2",
+        fill: "M10.4 3h3.2v5h-3.2Z", level: "M7 11Q7 8 10 8h4q3 0 3 3v9.5H7Z" },
+    // the money: a potato, not quite even; its three eyes solid
+    prop_spud: { d: "M4 13.6Q3.2 8.4 8 6.6Q11 5.8 13.4 4.6Q18.4 3.4 20.4 8Q21.6 13 17.4 16.6Q14 18.4 11.4 19.4Q5.4 20.4 4 13.6Z",
+        fill: "M10.1 11A1.1 1.1 0 1 1 7.9 11A1.1 1.1 0 1 1 10.1 11ZM15.9 8.6A1.1 1.1 0 1 1 13.7 8.6A1.1 1.1 0 1 1 15.9 8.6ZM14.1 14.6A1.1 1.1 0 1 1 11.9 14.6A1.1 1.1 0 1 1 14.1 14.6Z" },
+    // the counter: a dish on its stand, turned to the sky; the feed solid
+    prop_signaldish: { d: "M5 5Q4.4 13.6 12.4 14.8Q15.6 15 17.6 13.6ZM11 15l-3.4 5.5M12.4 14.8l3.4 5.7M5.4 20.5h12.6M11.4 9.2l3.8-3.6",
+        fill: "M18.3 4.6A1.9 1.9 0 1 1 14.5 4.6A1.9 1.9 0 1 1 18.3 4.6Z" },
+    // the tray: a hard case with ribs and two feet; its latches solid
+    prop_samplecase: { d: "M3 6h18v12.5H3ZM3 10.4h18M7.4 13v3M12 13v3M16.6 13v3M5 18.5v2M19 18.5v2M9 6V3.6h6V6",
+        fill: "M6 8.8h3.2v3.2H6ZM14.8 8.8H18v3.2h-3.2Z" }
+};
+
 for (var g in gauges)
     sprinkle[g] = lattice[g] = round[g] = piping[g] = grain[g] = tuft[g] = bean[g] = staple[g] = patch[g] = heart[g] = jasmine[g] = pass[g] =
         saucer[g] = candy[g] = gazebo[g] = calling[g] = hull[g] = bins[g] = hearth[g] = lumen[g] =
@@ -1463,7 +1573,8 @@ for (var g in gauges)
         crewship[g] = sealab[g] = frontier[g] = kraft[g] = boulevard[g] =
         coinop[g] = thicket[g] = riddler[g] = reedwind[g] = deckhand[g] =
         rooftop[g] = crystalcave[g] = huntgear[g] = labgrime[g] = galleydark[g] =
-        sparring[g] = foghush[g] = minegear[g] = paintwall[g] = castlehall[g] = gauges[g];
+        sparring[g] = foghush[g] = minegear[g] = paintwall[g] = castlehall[g] =
+        embergear[g] = drainworks[g] = ashkeep[g] = skyruin[g] = redfield[g] = gauges[g];
 var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule, drawings: lattice },
     round: { rule: rule, drawings: round }, piping: { rule: rule, drawings: piping },
     grain: { rule: rule, drawings: grain }, tuft: { rule: rule, drawings: tuft },
@@ -1507,4 +1618,9 @@ var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule
     foghush: { rule: rule, drawings: foghush },
     minegear: { rule: rule, drawings: minegear },
     paintwall: { rule: rule, drawings: paintwall },
-    castlehall: { rule: rule, drawings: castlehall } };
+    castlehall: { rule: rule, drawings: castlehall },
+    embergear: { rule: rule, drawings: embergear },
+    drainworks: { rule: rule, drawings: drainworks },
+    ashkeep: { rule: rule, drawings: ashkeep },
+    skyruin: { rule: rule, drawings: skyruin },
+    redfield: { rule: rule, drawings: redfield } };

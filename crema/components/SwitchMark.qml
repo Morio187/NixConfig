@@ -19,7 +19,8 @@ import qs.theme
 // it (on); "tophat" on its brim (off) or turned over, a coin above it (on); "chime" a wind chime still (off) or swinging (on); "chest" shut (off)
 // or open on its coins (on). Group seven: "hood" down (off) or up (on); "potion" empty (off) or full (on); "tentflap" shut (off) or tied open, a
 // lamp in it (on); "breaker" down (off) or up with a spark (on); "ajar" a small door shut (off) or ajar, light falling out (on). Group eight: "headband" untied, both ends hanging (off) or tied (on); "radio" silent (off) or its aerial up, waves (on);
-// "torch" out (off) or burning (on); "necktie" hanging open (off) or tied (on); "chandelier" dark (off) or lit (on). It moves only when the state changes.
+// "torch" out (off) or burning (on); "necktie" hanging open (off) or tied (on); "chandelier" dark (off) or lit (on). Group nine: "furnace" its door shut (off) or open, fire in it (on); "sluice" down (off) or up, water under it (on);
+// "woodpile" cold (off) or burning (on); "windmill" still (off) or turning (on); "solarwing" folded (off) or open (on). It moves only when the state changes.
 Item {
     id: root
 
@@ -48,6 +49,7 @@ Item {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath { // solid parts
+            fillRule: ["windmill", "solarwing"].includes(root.kind) ? ShapePath.WindingFill : ShapePath.OddEvenFill
             fillColor: root.color
             strokeColor: "transparent"
             PathSvg {
@@ -101,6 +103,11 @@ Item {
                     if (k === "torch") return on ? "M7.6 7.8L14.4 7.8L13.3 12.6L8.7 12.6ZM9.6 13.6L12.4 13.6L11.8 21.4L10.2 21.4ZM11 -0.42Q13.97 3.09 13.29 5.25Q12.35 6.87 11 6.87Q9.65 6.87 8.71 5.25Q8.03 3.09 11 -0.42Z" : "M7.6 6.8L14.4 6.8L13.3 11.6L8.7 11.6ZM9.6 12.6L12.4 12.6L11.8 20.4L10.2 20.4Z";
                     if (k === "necktie") return on ? "M8.6 6.4H13.4L12.4 9.6L14.8 17.4L11 21.2L7.2 17.4L9.6 9.6Z" : "M4.4 6.6L7.6 5.4L9.4 14.6L6.8 17.8L4 15.6ZM14.4 5.4L17.6 6.6L18.6 18.4L15.8 21.2L13.4 18.2Z";
                     if (k === "chandelier") return on ? "M0.8 14.4L21.2 14.4L20 17.2L2 17.2ZM1.8 9.4L4.2 9.4L4.2 14.4L1.8 14.4ZM17.8 9.4L20.2 9.4L20.2 14.4L17.8 14.4ZM9.8 11.4L12.2 11.4L12.2 14.4L9.8 14.4ZM3.9 17.2L6.1 17.2L5 20.2ZM9.9 17.2L12.1 17.2L11 20.2ZM15.9 17.2L18.1 17.2L17 20.2ZM3 3.36Q5.09 5.83 4.62 7.35Q3.95 8.49 3 8.49Q2.05 8.49 1.39 7.35Q0.91 5.83 3 3.36ZM19 3.36Q21.09 5.83 20.61 7.35Q19.95 8.49 19 8.49Q18.05 8.49 17.39 7.35Q16.91 5.83 19 3.36ZM11 7.7Q12.1 9 11.85 9.8Q11.5 10.4 11 10.4Q10.5 10.4 10.15 9.8Q9.9 9 11 7.7Z" : "M0.8 14.4L21.2 14.4L20 17.2L2 17.2ZM1.8 9.4L4.2 9.4L4.2 14.4L1.8 14.4ZM17.8 9.4L20.2 9.4L20.2 14.4L17.8 14.4ZM9.8 11.4L12.2 11.4L12.2 14.4L9.8 14.4ZM3.9 17.2L6.1 17.2L5 20.2ZM9.9 17.2L12.1 17.2L11 20.2ZM15.9 17.2L18.1 17.2L17 20.2Z";
+                    if (k === "furnace") return on ? "M7.4 3.4L1.6 1.2L1.6 21.6L7.4 19.4ZM14.13 4.84Q18.75 9.25 18.12 13.87Q17.49 17.44 13.5 17.44Q9.3 17.44 9.09 13.45Q8.88 10.3 10.56 7.78Q11.19 10.51 12.87 10.72Q14.76 8.2 14.13 4.84ZM9.4 17.6L17.6 17.6L17.6 18.8L9.4 18.8Z" : "M4.6 5H17.4V17.8H4.6ZM6.8 7.6H15.2V9.2H6.8ZM6.8 10.8H15.2V12.4H6.8ZM9.6 14.6H12.4V16.2H9.6Z";
+                    if (k === "sluice") return on ? "M4.8 4.8L17.2 4.8L17.2 7.4L4.8 7.4ZM4.8 8.4L17.2 8.4L17.2 11L4.8 11ZM7 0.4L15 0.4L15 2.2L7 2.2ZM4.8 15.6Q6.4 13.6 7.9 15.6Q9.4 17.4 11 15.6Q12.6 13.6 14.1 15.6Q15.6 17.4 17.2 15.6V21H4.8Z" : "M4.8 9.4L17.2 9.4L17.2 12L4.8 12ZM4.8 13L17.2 13L17.2 15.6L4.8 15.6ZM4.8 16.6L17.2 16.6L17.2 20L4.8 20ZM7 1.4L15 1.4L15 3.2L7 3.2Z";
+                    if (k === "woodpile") return on ? "M6 18A1 1 0 1 1 4 18A1 1 0 1 1 6 18ZM12 18A1 1 0 1 1 10 18A1 1 0 1 1 12 18ZM18 18A1 1 0 1 1 16 18A1 1 0 1 1 18 18ZM9 13A1 1 0 1 1 7 13A1 1 0 1 1 9 13ZM15 13A1 1 0 1 1 13 13A1 1 0 1 1 15 13ZM11.49 -0.23Q15.05 3.17 14.56 6.73Q14.08 9.49 11 9.49Q7.76 9.49 7.6 6.41Q7.44 3.98 8.73 2.04Q9.22 4.14 10.51 4.3Q11.97 2.36 11.49 -0.23ZM5.69 5.58Q7.78 7.58 7.49 9.66Q7.21 11.28 5.4 11.28Q3.5 11.28 3.41 9.47Q3.31 8.05 4.07 6.91Q4.36 8.14 5.12 8.24Q5.97 7.1 5.69 5.58ZM16.89 5.58Q18.98 7.58 18.69 9.66Q18.41 11.28 16.6 11.28Q14.7 11.28 14.61 9.47Q14.51 8.05 15.27 6.91Q15.56 8.14 16.32 8.24Q17.17 7.1 16.89 5.58Z" : "M6 18A1 1 0 1 1 4 18A1 1 0 1 1 6 18ZM12 18A1 1 0 1 1 10 18A1 1 0 1 1 12 18ZM18 18A1 1 0 1 1 16 18A1 1 0 1 1 18 18ZM9 13A1 1 0 1 1 7 13A1 1 0 1 1 9 13ZM15 13A1 1 0 1 1 13 13A1 1 0 1 1 15 13Z";
+                    if (k === "windmill") return on ? "M9.6 11.6H12.4L15 21.4H7ZM11.06 7.18L15.37 1.66L17.58 3.39L14.26 7.64L12.17 8.04ZM12.22 8.46L17.74 12.77L16.01 14.98L11.76 11.66L11.36 9.57ZM10.94 9.62L6.63 15.14L4.42 13.41L7.74 9.16L9.83 8.76ZM9.78 8.34L4.26 4.03L5.99 1.82L10.24 5.14L10.64 7.23Z" : "M9.6 11.6H12.4L15 21.4H7ZM10.3 7.4L10.3 0.4L13.1 0.4L13.1 5.8L11.7 7.4ZM12 7.7L19 7.7L19 10.5L13.6 10.5L12 9.1ZM11.7 9.4L11.7 16.4L8.9 16.4L8.9 11L10.3 9.4ZM10 9.1L3 9.1L3 6.3L8.4 6.3L10 7.7Z";
+                    if (k === "solarwing") return on ? "M3.9 3.98L8.24 3.98L7.81 8.62L2.79 8.62ZM2.61 9.38L7.74 9.38L7.3 14.02L1.49 14.02ZM8.83 3.98L13.17 3.98L13.51 8.62L8.49 8.62ZM8.43 9.38L13.57 9.38L13.91 14.02L8.09 14.02ZM13.76 3.98L18.1 3.98L19.21 8.62L14.19 8.62ZM14.26 9.38L19.39 9.38L20.51 14.02L14.7 14.02Z" : "M6.2 3.4L8.6 3.4L8.6 14.4L6.2 14.4ZM9.8 3.4L12.2 3.4L12.2 14.4L9.8 14.4ZM13.4 3.4L15.8 3.4L15.8 14.4L13.4 14.4ZM5.2 5.2L16.8 5.2L16.8 6.7L5.2 6.7ZM5.2 11L16.8 11L16.8 12.5L5.2 12.5Z";
                     if (k === "door") return on ? "M1 4H6L4 18H1ZM18 4H21V18H16Z" : "M1 4H13L9 18H1ZM14.5 4H21V18H10.5Z";
                     if (k === "choice") return on ? "M3.33 1.33H6V2.67H7.33V1.33H10V2.67H11.33V5.33H10V6.67H8.67V8H7.33V9.33H6V8H4.67V6.67H3.33V5.33H2V2.67H3.33ZM2 15.33H11.33V18H2Z" : "M3.33 12.67H6V14H7.33V12.67H10V14H11.33V16.67H10V18H8.67V19.33H7.33V20.67H6V19.33H4.67V18H3.33V16.67H2V14H3.33ZM2 4H11.33V6.67H2Z";
                     return "";
@@ -148,6 +155,11 @@ Item {
                     if (k === "torch") return on ? "" : "M11 5Q9.4 3.6 11 2.4Q12.4 1.4 11.4 .4";
                     if (k === "necktie") return "M11 5.2L6.8 1.4L4 4.2L6.4 9.6L11 5.2L15.6 9.6L18 4.2L15.2 1.4Z";
                     if (k === "chandelier") return "M11 4.4L6.4 14.4M11 4.4L15.6 14.4M9.6 2.6A1.4 1.4 0 1 1 12.4 2.6A1.4 1.4 0 1 1 9.6 2.6Z";
+                    if (k === "furnace") return on ? "M7.4 2.8H19.6V20H7.4Z" : "M2.4 2.8H19.6V20H2.4Z";
+                    if (k === "sluice") return on ? "M3 5V21M19 5V21M11 2V4.8" : "M3 5V21M19 5V21M11 3V9.4";
+                    if (k === "woodpile") return "M7.7 18A2.7 2.7 0 1 1 2.3 18A2.7 2.7 0 1 1 7.7 18ZM13.7 18A2.7 2.7 0 1 1 8.3 18A2.7 2.7 0 1 1 13.7 18ZM19.7 18A2.7 2.7 0 1 1 14.3 18A2.7 2.7 0 1 1 19.7 18ZM10.7 13A2.7 2.7 0 1 1 5.3 13A2.7 2.7 0 1 1 10.7 13ZM16.7 13A2.7 2.7 0 1 1 11.3 13A2.7 2.7 0 1 1 16.7 13Z";
+                    if (k === "windmill") return on ? "M2.2 5.2A9.4 9.4 0 0 1 5.4 1.2M19.8 11.6A9.4 9.4 0 0 1 16.6 15.6" : "";
+                    if (k === "solarwing") return "M11 14.6V20.8M6.4 20.8H15.6";
                     if (k === "ball") return on ? "" : "M11 3.5A7.5 7.5 0 1 1 10.9 3.5Z";
                     if (k === "hob") return "M2 18V12.5H5M20 18V12.5H17";
                     if (k === "crystal") return on ? "M11 0.8V1.8M11 21.2V20.8M2 5L4.5 7M20 5L17.5 7M1 11.5H4M21 11.5H18M2 18L4.5 16M20 18L17.5 16" : "M11 2L16 8V14.5L11 20.5L6 14.5V8ZM6 8L11 10.5L16 8M11 10.5V20.5";
