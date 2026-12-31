@@ -89,7 +89,9 @@ class SurfaceTilesTest {
             "lineon" to listOf("ticket", "ticket", "belt"), "rollroast" to listOf("knobs", "knobs", "clump"), "summit" to listOf("shards", "shards", "climb"),
             "lookout" to listOf("cabin", "cabin", "trail"), "gaslamp" to listOf("ironwork", "ironwork", "wick"),
             "crewshift" to listOf("airlock", "airlock", "wires"), "deepbase" to listOf("dome", "dome", "depth"), "frontiertown" to listOf("falsefront", "falsefront", "lasso"),
-            "box" to listOf("carton", "carton", "radar"), "sunsetcity" to listOf("ledges", "ledges", "boulevard"))
+            "box" to listOf("carton", "carton", "radar"), "sunsetcity" to listOf("ledges", "ledges", "boulevard"),
+            "invaders" to listOf("bunker", "bunker", "march"), "overgrown" to listOf("ruin", "ruin", "ivy"), "puzzlehat" to listOf("jigsaw", "jigsaw", "pieces"),
+            "pampas" to listOf("noren", "noren", "reeds"), "tavernsea" to listOf("sailcloth", "sailcloth", "pennants"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id] ?: listOf("", "", ""), listOf(w.optString("outline"), w.optString("button"), w.optString("slider")))
@@ -104,7 +106,8 @@ class SurfaceTilesTest {
             "erdgold" to ("bud" to "leaf"), "underworld" to ("coin" to "seeds"), "vaultbrew" to ("vault" to "cap"), "powersuit" to ("door" to "rooms"), "determination" to ("choice" to "heart"),
             "inkturf" to ("ink" to "splash"), "sumie" to ("ring" to "blossom"), "impossible" to ("path" to "cube"), "gardenhonk" to ("gate" to "print"), "rapture" to ("valve" to "porthole"),
             "lineon" to ("hob" to "dish"), "rollroast" to ("ball" to "lump"), "summit" to ("crystal" to "berry"), "lookout" to ("beacon" to "tower"), "gaslamp" to ("lantern" to "cobble"),
-            "crewshift" to ("vent" to "button"), "deepbase" to ("flare" to "pod"), "frontiertown" to ("saloon" to "wagon"), "box" to ("lurk" to "crate"), "sunsetcity" to ("palm" to "sundown"))
+            "crewshift" to ("vent" to "button"), "deepbase" to ("flare" to "pod"), "frontiertown" to ("saloon" to "wagon"), "box" to ("lurk" to "crate"), "sunsetcity" to ("palm" to "sundown"),
+            "invaders" to ("critter" to "cannon"), "overgrown" to ("rollup" to "moth"), "puzzlehat" to ("tophat" to "riddle"), "pampas" to ("chime" to "maple"), "tavernsea" to ("chest" to "galleon"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id]?.first ?: "", w.optString("switch"))

@@ -15,7 +15,9 @@ import qs.theme
 // what it rolled over (on); "crystal" dull (off) or bursting (on); "beacon" a lookout's lamp, shuttered (off) or sending its beam
 // (on); "lantern" dark (off) or lit (on). Group five: "vent" a floor grille shut (off) or swung up over a dark shaft (on); "flare" a stick unlit (off) or
 // burning (on); "saloon" two swing doors shut (off) or pushed open (on); "lurk" a box folded flat (off) or standing, eyes in its slot (on); "palm" a
-// palm in thin lines (off) or solid before a neon ring (on). It moves only when the state changes.
+// palm in thin lines (off) or solid before a neon ring (on). Group six: "critter" its arms down (off) or up (on); "rollup" a shop shutter down (off) or half up, leaves under
+// it (on); "tophat" on its brim (off) or turned over, a coin above it (on); "chime" a wind chime still (off) or swinging (on); "chest" shut (off)
+// or open on its coins (on). It moves only when the state changes.
 Item {
     id: root
 
@@ -82,6 +84,11 @@ Item {
                     if (k === "saloon") return on ? "M2.2 6.5L6 9.2V20.5L2.2 18ZM19.8 6.5L16 9.2V20.5L19.8 18Z" : "M2.2 7Q3 4.6 5.6 5.4Q8.6 6.4 10.3 9V18.5H2.2ZM19.8 7Q19 4.6 16.4 5.4Q13.4 6.4 11.7 9V18.5H19.8Z";
                     if (k === "lurk") return on ? "M2 5H20V20.5H2ZM4.5 9.5V14H17.5V9.5ZM7 10.5H9.5V13H7ZM12.5 10.5H15V13H12.5Z" : "M1 16H21V19.5H1Z";
                     if (k === "palm") return on ? "M9.6 21.5Q10.4 14.5 11.2 9.5L12.9 9.8Q12.3 15 12.6 21.5ZM12 9.8Q7.5 6 2.6 11.6Q3.4 5.6 8.6 6.2Q6 3.6 4 4.2Q7.6 0.8 12 7Q15.6 0.8 19.4 3.6Q17 3.8 15.2 6.2Q20.4 5.6 20.4 11.6Q16.4 6.4 12 9.8Z" : "";
+                    if (k === "critter") return on ? "M7 12h2v-2h-2zM7 6h2v2h4v-2h2v-2h2v4h2v-4h2v6h-2v8h2v2h-4v-2h-12v2h-4v-2h2v-8h-2v-6h2v4h2v-4h2zM13 14h-4v2h4zM15 10h-2v2h2z" : "M7 12h2v-2h-2zM7 6h2v2h4v-2h2v-2h2v4h2v6h2v4h-2v-2h-2v4h-2v-2h-2v2h-4v-2h-2v2h-2v-4h-2v2h-2v-4h2v-6h2v-4h2zM13 14h-4v2h4zM15 10h-2v2h2z";
+                    if (k === "rollup") return on ? "M2.5 2H19.5V5H2.5ZM4 6.5H18V8.5H4ZM10.6 21Q10.5 14.5 14.5 11.2Q16 16.5 11.6 21ZM9.8 21Q4.5 19.5 5 13.5Q9.5 15 9.8 21ZM12.8 21Q14.5 17.6 17.8 17.8Q17 20.6 12.8 21Z" : "M2.5 2H19.5V5H2.5ZM4 7H18V9.5H4ZM4 11H18V13.5H4ZM4 15H18V17.5H4ZM8.5 19H13.5V20.5H8.5Z";
+                    if (k === "tophat") return on ? "M1 9.5Q11 12.5 21 9.5Q20 13 11 13Q2 13 1 9.5ZM6.4 13.8Q11 14.8 15.6 13.8L16 20.5Q11 22 6 20.5Z" : "M6 4Q11 2.6 16 4L15.5 11.5H6.5ZM6.4 13H15.6L15.4 15.5Q11 17 6.6 15.5ZM1 15.2L5.4 15.8Q11 18.4 16.6 15.8L21 15.2Q19.5 19.5 11 19.5Q2.5 19.5 1 15.2Z";
+                    if (k === "chime") return on ? "M6.4 12.6A6.4 6.4 0 1 1 15.6 12.6ZM6.8 9Q6.6 5.2 10.4 4.2Q8.4 6 8.6 9ZM12.8 16.4L16.8 13.4L21.4 19L17.4 22Z" : "M6.4 12.6A6.4 6.4 0 1 1 15.6 12.6ZM6.8 9Q6.6 5.2 10.4 4.2Q8.4 6 8.6 9ZM8.4 15.5H13.6V22H8.4Z";
+                    if (k === "chest") return on ? "M2 13H20V21H2ZM3.4 6.5L4.4 2.6Q4.8 1 6.6 1H15.4Q17.2 1 17.6 2.6L18.6 6.5ZM4.4 12A2.2 2.2 0 0 1 8.8 12ZM13.2 12A2.2 2.2 0 0 1 17.6 12ZM8.6 9.6A2.4 2.4 0 0 1 13.4 9.6L13.2 10.4Q12.4 11 12.2 12H9.8Q9.6 11 8.8 10.4Z" : "M2 10.5Q2 5.5 6.5 5.5H15.5Q20 5.5 20 10.5ZM2 12H9V15H13V12H20V20H2Z";
                     if (k === "door") return on ? "M1 4H6L4 18H1ZM18 4H21V18H16Z" : "M1 4H13L9 18H1ZM14.5 4H21V18H10.5Z";
                     if (k === "choice") return on ? "M3.33 1.33H6V2.67H7.33V1.33H10V2.67H11.33V5.33H10V6.67H8.67V8H7.33V9.33H6V8H4.67V6.67H3.33V5.33H2V2.67H3.33ZM2 15.33H11.33V18H2Z" : "M3.33 12.67H6V14H7.33V12.67H10V14H11.33V16.67H10V18H8.67V19.33H7.33V20.67H6V19.33H4.67V18H3.33V16.67H2V14H3.33ZM2 4H11.33V6.67H2Z";
                     return "";
@@ -117,6 +124,9 @@ Item {
                     if (k === "saloon") return "M1 2V21M21 2V21";
                     if (k === "lurk") return on ? "M2 5L0.8 1.5M20 5L21.2 1.5M11 5V7.5" : "M4 13.5H18M7 16V13.5M15 16V13.5";
                     if (k === "palm") return on ? "M5.4 18.2A9.6 9.6 0 0 1 2.2 14M16.6 18.2A9.6 9.6 0 0 0 19.8 14M7 21.5H16" : "M10.6 21Q11.4 14 12 9M12 9Q8 5.5 3 11M12 9Q9 3.5 5 4M12 9Q15 3 19 4M12 9Q17 5.5 20 11";
+                    if (k === "rollup") return "M2.5 5V21M19.5 5V21";
+                    if (k === "tophat") return on ? "M11 0.8A2.9 2.9 0 1 1 10.99 0.8ZM5.5 2L6.8 3.2M16.5 2L15.2 3.2M4.5 6.2H6M17.5 6.2H16" : "";
+                    if (k === "chime") return on ? "M11 0.3V1.8M11 12.6L14.4 14.8M2.6 14.5Q1.2 17 2.4 19.7M7 15.5Q5.6 17.8 6.8 20.4" : "M11 0.3V1.8M11 12.6V15.5";
                     if (k === "ball") return on ? "" : "M11 3.5A7.5 7.5 0 1 1 10.9 3.5Z";
                     if (k === "hob") return "M2 18V12.5H5M20 18V12.5H17";
                     if (k === "crystal") return on ? "M11 0.8V1.8M11 21.2V20.8M2 5L4.5 7M20 5L17.5 7M1 11.5H4M21 11.5H18M2 18L4.5 16M20 18L17.5 16" : "M11 2L16 8V14.5L11 20.5L6 14.5V8ZM6 8L11 10.5L16 8M11 10.5V20.5";

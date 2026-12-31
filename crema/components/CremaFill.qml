@@ -18,7 +18,7 @@ Rectangle {
     property real shown: level
     // the shaped looks' own sliders (Theme.world.slider), on a lying track tall enough for a thumb; a standing fill (the
     // mug's coffee) and a thin bar keep the house's liquid
-    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "lasso", "radar", "boulevard"].includes(Theme.world.slider) ? Theme.world.slider : ""
+    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "ivy", "pieces", "reeds", "pennants"].includes(Theme.world.slider) ? Theme.world.slider : ""
     readonly property bool open: kind !== "" && kind !== "strap" && kind !== "shutter" // no trough: the ropes, the line, the rail
 
     color: open ? "transparent" : Theme.c.sunken
@@ -66,7 +66,9 @@ Rectangle {
     // rope on ice pegs, a strawberry; "trail" a winding path in dashes, dots after the pin; "wick" a wick burnt up to a flame that grows;
     // "wires" three wires joined up to the level, cut ends after the spark; "depth" floats on a diver's line, full or empty, a
     // flare; "lasso" a slack rope, a thin line ahead, its loop; "radar" sweeps running out from the left, a blip on its line; "boulevard" a road
-    // with a dashed middle, an open car
+    // with a dashed middle, an open car; "march" small critters in step, dots ahead, a cannon under them; "ivy" a brick wall grown over up to the
+    // level, a moth; "pieces" a jigsaw's strip joined up to the level, loose ahead; "reeds" grass bent by the wind up to the level, upright
+    // ahead, a maple leaf; "pennants" a line with its flags up to the level, knots ahead, a spyglass
     Shape {
         id: shaped
         readonly property real w: root.width
@@ -77,6 +79,11 @@ Rectangle {
         function tall(p: real): real { return (h / 2 - 1) * (0.35 + 0.65 * (1 - Math.abs(2 * p / Math.max(1, w) - 1))); }
         function bend(x: real): real { return h * 0.66 - Math.sin(x / 11) * 2.5; } // the trail
         function slack(x: real): real { return h / 2 + Math.sin(x / 19) * 1.6; } // the lasso
+        readonly property var critters: [[[3, 4, "h1v-1h-1z"], [3, 1, "h1v1h2v-1h1v-1h1v2h1v3h1v2h-1v-1h-1v2h-1v-1h-1v1h-2v-1h-1v1h-1v-2h-1v1h-1v-2h1v-3h1v-2h1z"], [6, 5, "h-2v1h2z"], [7, 3, "h-1v1h1z"]], [[3, 4, "h1v-1h-1z"], [3, 1, "h1v1h2v-1h1v-1h1v2h1v-2h1v3h-1v4h1v1h-2v-1h-6v1h-2v-1h1v-4h-1v-3h1v2h1v-2h1z"], [6, 5, "h-2v1h2z"], [7, 3, "h-1v1h1z"]]] // two steps, 10 x 8
+        function critter(p: real, y: real, n: int): string { return critters[n % 2].map(([a, b, d]) => `M${p + a} ${y + b}${d}`).join(""); }
+        function ivy(p: real, y: real): string { return `M${p} ${y + 5}Q${p - 2} ${y + 2} ${p - 5} ${y + 2}Q${p - 3.5} ${y} ${p - 4} ${y - 3}Q${p - 1.5} ${y - 2.5} ${p} ${y - 5}Q${p + 1.5} ${y - 2.5} ${p + 4} ${y - 3}Q${p + 3.5} ${y} ${p + 5} ${y + 2}Q${p + 2} ${y + 2} ${p} ${y + 5}Z`; }
+        // a jigsaw piece's right edge from (p, a) down to (p, b), its knob standing out to the right
+        function knob(p: real, a: real, b: real): string { const m = (a + b) / 2; return `V${m - 1.6}A3 3 0 1 1 ${p} ${m + 1.6}V${b}`; }
         function big(): real { return 4.5 + (h / 2 - 7.5) * root.shown; } // the ball's radius
         function rail(x: real): real { return h - 4 - (h - 8) * x / Math.max(1, w); }
         anchors.fill: parent
@@ -165,6 +172,11 @@ Rectangle {
                         for (let p = 4; p + 7 <= x; p += 13) d += `M${p} ${h - 5.6}H${p + 7}V${h - 3.9}H${p}Z`;
                         return d;
                     }
+                    if (k === "march") { let d = ""; for (let p = 1, n = 0; p + 10 <= x; p += 13, n++) d += shaped.critter(p, n % 2 ? 2 : 4, n); return d; }
+                    if (k === "ivy") { let d = ""; for (let p = 5, n = 0; p + 5 <= x; p += 5.5, n++) d += shaped.ivy(p, n % 2 ? h * 0.72 : h * 0.3); return d; }
+                    if (k === "pieces") { const a = h / 2 - 7, b = h / 2 + 7; return x > 1 ? `M0 ${a}H${x}V${b}H0Z` : ""; }
+                    if (k === "reeds") { let d = ""; for (let p = 1, n = 0; p + 4 <= x; p += 5, n++) { const t = [0.3, 0.16, 0.38][n % 3] * h; d += `M${p} ${h}Q${p + 0.5} ${h * 0.45} ${p + 11} ${t}Q${p + 3.4} ${h * 0.55} ${p + 2.6} ${h}Z`; } return d; }
+                    if (k === "pennants") { let d = ""; for (let p = 2; p + 9 <= x; p += 12) d += `M${p} 4H${p + 9}L${p + 4.5} ${h - 5}Z`; return d; }
                     if (k === "funicular") return x > 0 ? `M0 ${h}V${shaped.rail(0)}L${x} ${shaped.rail(x)}V${h}Z` : "";
                     return "";
                 }
@@ -173,7 +185,7 @@ Rectangle {
         ShapePath { // the lines: ropes, the fishing line, the rail, the slats, the strap's holes
             fillColor: root.kind === "strap" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.45) : "transparent"
             strokeColor: root.kind === "strap" ? "transparent" : Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, root.kind === "shutter" ? 0.4 : 0.6)
-            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller", "belt", "clump", "climb", "wick", "wires", "depth", "lasso", "radar", "boulevard"].includes(root.kind) ? 1.5 : 2
+            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller", "belt", "clump", "climb", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "pieces", "reeds", "pennants"].includes(root.kind) ? 1.5 : root.kind === "ivy" ? 1 : 2
             PathSvg {
                 path: {
                     const k = root.kind, w = shaped.w, h = shaped.h, x = shaped.x0;
@@ -230,6 +242,20 @@ Rectangle {
                         return d;
                     }
                     if (k === "wick") return `M0 ${h - 2}H${w}`;
+                    if (k === "march") { let d = ""; for (let p = 6, n = 0; p + 4 <= w; p += 13, n++) if (p + 4 > x) d += `M${p - 1} ${n % 2 ? 7 : 9}h2`; return d; }
+                    if (k === "ivy") { // the wall's bricks, three courses
+                        const r = (h - 2) / 3; let d = `M0.5 1H${w - 0.5}V${h - 1}H0.5ZM0 ${1 + r}H${w}M0 ${1 + 2 * r}H${w}`;
+                        for (let n = 0; n < 3; n++) for (let p = n % 2 ? 8 : 16; p < w - 2; p += 16) if (p > x) d += `M${p} ${1 + n * r}V${1 + (n + 1) * r}`;
+                        return d;
+                    }
+                    if (k === "pieces") { // the seams of the joined ones; the loose ones apart, every other a little lower
+                        const a = h / 2 - 7, b = h / 2 + 7; let d = "";
+                        for (let p = 17; p < x - 3; p += 17) d += `M${p} ${a}${shaped.knob(p, a, b)}`;
+                        for (let p = Math.ceil(x / 17) * 17 + 4, n = 0; p + 15 <= w; p += 19, n++) { const o = n % 2 ? 2 : -2; d += `M${p} ${a + o}H${p + 12}${shaped.knob(p + 12, a + o, b + o)}H${p}Z`; }
+                        return d;
+                    }
+                    if (k === "reeds") { let d = ""; for (let p = 2, n = 0; p < w; p += 5, n++) if (p + 3 > x) d += `M${p} ${h}Q${p + 0.6} ${h * 0.5} ${p + 1.2} ${[0.3, 0.1, 0.4][n % 3] * h}`; return d; }
+                    if (k === "pennants") { let d = `M0 4H${w}`; for (let p = 6.5; p < w - 2; p += 12) if (p + 4.5 > x) d += `M${p - 2} 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z`; return d; }
                     if (k === "wires") { // the cut ends bent apart, the block they go to
                         const m = h / 2, e = Math.min(w - 5, x + 20), n = Math.min(w - 5, x + 11);
                         return x > w - 14 ? `M${w - 1.5} ${m - 8}V${m + 8}` : `M${n} ${m - 8.5}Q${n + 4} ${m - 5} ${e} ${m - 5}H${w - 3}M${n + 3} ${m}H${w - 3}M${n} ${m + 8.5}Q${n + 4} ${m + 5} ${e} ${m + 5}H${w - 3}M${w - 1.5} ${m - 8}V${m + 8}`;
@@ -276,7 +302,7 @@ Rectangle {
             }
         }
         ShapePath { // the thumb
-            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" || ["climb", "trail", "depth", "radar"].includes(root.kind) ? Theme.c.cherry : root.kind === "boulevard" ? Theme.c.accent : root.kind === "lasso" ? Theme.c.brass : root.kind === "clump" ? Theme.c.brass : root.kind === "wick" ? Theme.c.liquid : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
+            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" || ["climb", "trail", "depth", "radar", "reeds"].includes(root.kind) ? Theme.c.cherry : root.kind === "pennants" ? Theme.c.brass : ["boulevard", "march", "pieces"].includes(root.kind) ? Theme.c.accent : root.kind === "lasso" ? Theme.c.brass : root.kind === "clump" ? Theme.c.brass : root.kind === "wick" ? Theme.c.liquid : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
             strokeColor: Theme.c.ink
             strokeWidth: root.kind === "strap" || root.kind === "tanks" ? 2.5 : root.kind === "dial" || root.kind === "strike" ? 0.5 : 1.5
             joinStyle: ShapePath.MiterJoin
@@ -336,6 +362,20 @@ Rectangle {
                         const c = Math.max(13, Math.min(w - 13, x)), b = h - 5;
                         return `M${c - 12} ${b - 1.5}V${b - 5}Q${c - 11} ${b - 6.5} ${c - 8} ${b - 6.5}H${c + 1}L${c - 1} ${b - 11}L${c + 4.5} ${b - 6.5}Q${c + 11} ${b - 6} ${c + 12} ${b - 1.5}Z`
                             + `M${c - 9.5} ${b - 1.5}a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM${c + 4.3} ${b - 1.5}a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z`;
+                    }
+                    if (k === "march") { const c = Math.max(9, Math.min(w - 9, x)); return `M${c - 1.5} ${h - 11}H${c + 1.5}V${h - 7.5}H${c + 4.5}V${h - 5}H${c + 8}V${h - 0.8}H${c - 8}V${h - 5}H${c - 4.5}V${h - 7.5}H${c - 1.5}Z`; }
+                    if (k === "ivy") { // a moth, wings spread
+                        const c = Math.max(11, Math.min(w - 11, x)), y = h / 2;
+                        return `M${c} ${y - 3}Q${c + 4} ${y - 9.5} ${c + 10.5} ${y - 8}Q${c + 10.5} ${y - 0.5} ${c + 4} ${y + 1}Q${c + 8} ${y + 2.5} ${c + 6.5} ${y + 8.5}Q${c + 2} ${y + 8} ${c} ${y + 3.5}Q${c - 2} ${y + 8} ${c - 6.5} ${y + 8.5}Q${c - 8} ${y + 2.5} ${c - 4} ${y + 1}Q${c - 10.5} ${y - 0.5} ${c - 10.5} ${y - 8}Q${c - 4} ${y - 9.5} ${c} ${y - 3}Z`;
+                    }
+                    if (k === "pieces") { // the one being set: a knob on top and at the right, a hollow at the left
+                        const c = Math.max(9, Math.min(w - 12, x)), a = h / 2 - 6, b = h / 2 + 10;
+                        return `M${c - 8} ${a}H${c - 1.8}A3.4 3.4 0 1 1 ${c + 1.8} ${a}H${c + 8}V${a + 6.2}A3.4 3.4 0 1 1 ${c + 8} ${a + 9.8}V${b}H${c - 8}V${a + 9.8}A3.4 3.4 0 1 0 ${c - 8} ${a + 6.2}Z`;
+                    }
+                    if (k === "reeds") { const c = Math.max(9, Math.min(w - 9, x)); return `M${c} ${h / 2 + 3}l-1.3 -0.2l-1.9 1.0l0.7 -2.0l-1.0 0.1l-1.4 0.1l-3.6 -1.0l3.2 -1.7l1.5 -0.5l-1.5 -1.4l-1.9 -3.6l3.9 1.3l1.6 1.3l0.1 -2.4l1.6 -4.0l1.6 4.0l0.1 2.4l1.6 -1.3l3.9 -1.3l-1.9 3.6l-1.5 1.4l1.5 0.5l3.2 1.7l-3.6 1.0l-1.4 -0.1l-1.0 -0.1l0.7 2.0l-1.9 -1.0z`; }
+                    if (k === "pennants") { // a spyglass pulled out, its wide end ahead
+                        const c = Math.max(11, Math.min(w - 11, x)), m = h / 2 + 1;
+                        return `M${c - 11} ${m - 2.5}H${c - 4}V${m - 4}H${c + 3}V${m - 5.5}H${c + 11}V${m + 5.5}H${c + 3}V${m + 4}H${c - 4}V${m + 2.5}H${c - 11}ZM${c - 4} ${m - 2.5}V${m + 2.5}M${c + 3} ${m - 4}V${m + 4}`;
                     }
                     if (k === "shutter") { const c = Math.max(3, Math.min(w - 3, x)); return `M${c - 2} 0H${c + 2}V${h}H${c - 2}ZM${c - 5} ${h / 2 - 2}H${c + 5}V${h / 2 + 2}H${c - 5}Z`; }
                     return "";

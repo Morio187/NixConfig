@@ -164,7 +164,12 @@ const shaped = [
     { id: "deepbase", name: "Deep base", price: 1900, about: "A glass dome on the sea floor, floats on a line and a flare.", aboutDe: "Eine Glaskuppel am Meeresgrund, Schwimmer an der Leine und eine Fackel." },
     { id: "frontiertown", name: "Frontier town", price: 1700, about: "Painted shop fronts, a lasso and swing doors.", aboutDe: "Bemalte Ladenfronten, ein Lasso und Schwingtüren." },
     { id: "box", name: "Cardboard box", price: 1500, about: "Brown card, a strip of tape and somebody looking out.", aboutDe: "Brauner Karton, ein Streifen Klebeband und jemand, der herausschaut." },
-    { id: "sunsetcity", name: "Sunset city", price: 1800, about: "A rounded hotel corner in neon, an open car and a palm before the sun.", aboutDe: "Eine runde Hotelecke in Neon, ein offener Wagen und eine Palme vor der Sonne." }
+    { id: "sunsetcity", name: "Sunset city", price: 1800, about: "A rounded hotel corner in neon, an open car and a palm before the sun.", aboutDe: "Eine runde Hotelecke in Neon, ein offener Wagen und eine Palme vor der Sonne." },
+    { id: "invaders", name: "Invaders", price: 1600, about: "Small critters marching in step and one cannon under a shelter.", aboutDe: "Kleine Biester im Gleichschritt und eine Kanone unter dem Bunker." },
+    { id: "overgrown", name: "Overgrown city", price: 1900, about: "Broken concrete, ivy over the bricks and a pale moth.", aboutDe: "Geborstener Beton, Efeu über den Ziegeln und eine helle Motte." },
+    { id: "puzzlehat", name: "Puzzle top hat", price: 1600, about: "A jigsaw on sepia card, a magnifying glass and a tall hat.", aboutDe: "Ein Puzzle auf sepiafarbener Pappe, eine Lupe und ein hoher Hut." },
+    { id: "pampas", name: "Pampas wind", price: 2000, about: "Tall grass bent by the wind, a cloth in the doorway and red maple.", aboutDe: "Hohes Gras im Wind, ein Tuch in der Tür und roter Ahorn." },
+    { id: "tavernsea", name: "Tavern at sea", price: 1800, about: "Canvas between two spars, a chest of coins and turquoise water.", aboutDe: "Segeltuch zwischen zwei Spieren, eine Truhe voll Münzen und türkises Wasser." }
 ];
 for (const t of shaped)
     list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
@@ -647,7 +652,24 @@ const worlds = {
         outline: "carton", button: "carton", slider: "radar", switch: "lurk", pip: "crate" },
     // a hotel corner in neon, a road, a palm
     sunsetcity: { glyphs: "boulevard", round: 0.4, border: 1, solid: true, display: "Dancing Script", ui: "Jost*", figures: "ui", displayFrom: 18, weight: 700,
-        outline: "ledges", button: "ledges", slider: "boulevard", switch: "palm", pip: "sundown" }
+        outline: "ledges", button: "ledges", slider: "boulevard", switch: "palm", pip: "sundown" },
+    // group six, five games (plans/themes-g6-batch11.md)
+    // a pixel shelter, critters in step, a cannon
+    invaders: { round: 0, border: 2, solid: true, display: "Ark Pixel 16px M latin", ui: "Pixel Code", caps: true, track: 1, weight: 700,
+        sizes: { small: 11, body: 12, label: 13, title: 16, large: 32, huge: 48, clock: 112 },
+        outline: "bunker", button: "bunker", slider: "march", switch: "critter", pip: "cannon" },
+    // broken concrete, ivy, a roller shutter, a moth
+    overgrown: { round: 0, border: 1, solid: true, display: "League Gothic", ui: "Barlow Semi Condensed", track: 1, weight: 600,
+        outline: "ruin", button: "ruin", slider: "ivy", switch: "rollup", pip: "moth" },
+    // a jigsaw's card, its pieces, a top hat, a magnifying glass
+    puzzlehat: { round: 0.5, border: 1, solid: true, display: "Fraunces 72pt", ui: "Literata", figures: "ui", weight: 600,
+        outline: "jigsaw", button: "jigsaw", slider: "pieces", switch: "tophat", pip: "riddle" },
+    // a cloth on a rod, grass in the wind, a wind chime, maple
+    pampas: { round: 0, border: 1, solid: true, display: "Cormorant Garamond", ui: "Spectral", weight: 700,
+        outline: "noren", button: "noren", slider: "reeds", switch: "chime", pip: "maple" },
+    // canvas and spars, flags on a line, a chest, a ship
+    tavernsea: { round: 0, border: 1, solid: true, display: "Cormorant SC", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 700,
+        outline: "sailcloth", button: "sailcloth", slider: "pennants", switch: "chest", pip: "galleon" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -1433,7 +1455,22 @@ const own = {
         espresso: { surface: "#3a2a1a", raised: "#4c3a26", sunken: "#261a0e", ink: "#f4e6cc", inkSoft: "#d8c4a2", inkFaint: "#c4ae8c", accent: "#c4cc8a", accentInk: "#1e2408", accentSoft: "#5a6030", liquid: "#98a658", foam: "#f0dfba", brass: "#b08a58", cherry: "#ffa68a", sage: "#a8c48a" } },
     sunsetcity: {
         latte: { surface: "#fde8da", raised: "#fff6ef", sunken: "#f6d0bc", ink: "#2c1238", inkSoft: "#4a2a56", inkFaint: "#5a3a64", accent: "#a81664", accentInk: "#ffffff", accentSoft: "#f8b4d0", liquid: "#1ca4c4", foam: "#fffaf2", brass: "#0f7a94", cherry: "#a81836", sage: "#0c5e56" },
-        espresso: { surface: "#1f1038", raised: "#321c50", sunken: "#140926", ink: "#ffeef4", inkSoft: "#dcc2e0", inkFaint: "#b49ac0", accent: "#ff86c0", accentInk: "#3a0424", accentSoft: "#6c2060", liquid: "#38c8e4", foam: "#fff0e4", brass: "#48c4dc", cherry: "#ff7a8a", sage: "#6ce0c8" } }
+        espresso: { surface: "#1f1038", raised: "#321c50", sunken: "#140926", ink: "#ffeef4", inkSoft: "#dcc2e0", inkFaint: "#b49ac0", accent: "#ff86c0", accentInk: "#3a0424", accentSoft: "#6c2060", liquid: "#38c8e4", foam: "#fff0e4", brass: "#48c4dc", cherry: "#ff7a8a", sage: "#6ce0c8" } },
+    invaders: {
+        latte: { surface: "#e6e8e2", raised: "#f6f7f3", sunken: "#cfd3ca", ink: "#0e120e", inkSoft: "#2c342c", inkFaint: "#454f45", accent: "#0f5e22", accentInk: "#ffffff", accentSoft: "#a9dcae", liquid: "#25a83c", foam: "#ffffff", brass: "#4a5a4a", cherry: "#a8201c", sage: "#1c5c30" },
+        espresso: { surface: "#060806", raised: "#141a14", sunken: "#000200", ink: "#f0f4ee", inkSoft: "#c2ccc0", inkFaint: "#94a092", accent: "#4cf060", accentInk: "#032008", accentSoft: "#14501e", liquid: "#34d848", foam: "#ffffff", brass: "#8a9a88", cherry: "#ff6a5a", sage: "#6ae08a" } },
+    overgrown: {
+        latte: { surface: "#d3dec8", raised: "#eaf1e2", sunken: "#b9c9ad", ink: "#18241a", inkSoft: "#2e3f30", inkFaint: "#415343", accent: "#2f5d28", accentInk: "#ffffff", accentSoft: "#a8cf98", liquid: "#4f8f3c", foam: "#f4f1e2", brass: "#8a4a26", cherry: "#8e2c14", sage: "#2b5632" },
+        espresso: { surface: "#161e17", raised: "#243026", sunken: "#0d130e", ink: "#e8efdf", inkSoft: "#c0ccb8", inkFaint: "#95a38f", accent: "#9ad07a", accentInk: "#12240a", accentSoft: "#365a2c", liquid: "#74b256", foam: "#efe9d2", brass: "#c07a4a", cherry: "#f2906a", sage: "#98cf98" } },
+    puzzlehat: {
+        latte: { surface: "#efdfbf", raised: "#faf1dc", sunken: "#dcc69c", ink: "#2a1c10", inkSoft: "#47331f", inkFaint: "#574230", accent: "#1f4e7e", accentInk: "#ffffff", accentSoft: "#a9c8e4", liquid: "#3f7fb4", foam: "#fffaec", brass: "#6a4622", cherry: "#8e2a1a", sage: "#3f5a2c" },
+        espresso: { surface: "#172233", raised: "#243348", sunken: "#0d1521", ink: "#f4e8d0", inkSoft: "#d0c6b2", inkFaint: "#a49c8c", accent: "#8cc0ec", accentInk: "#0a2440", accentSoft: "#2c4e70", liquid: "#5a9ed2", foam: "#fff2d6", brass: "#c89a5c", cherry: "#f48a70", sage: "#a8c088" } },
+    pampas: {
+        latte: { surface: "#ece6dc", raised: "#faf7f1", sunken: "#d6ccbd", ink: "#231426", inkSoft: "#413046", inkFaint: "#533f57", accent: "#9a1f22", accentInk: "#ffffff", accentSoft: "#ecb6ac", liquid: "#b8924e", foam: "#fffdf6", brass: "#5c3a56", cherry: "#a01c1c", sage: "#3e5a3a" },
+        espresso: { surface: "#1e1322", raised: "#2f2135", sunken: "#130b16", ink: "#f2ebdf", inkSoft: "#cfc2c8", inkFaint: "#a595a2", accent: "#f08468", accentInk: "#360a06", accentSoft: "#6a2630", liquid: "#cdb07a", foam: "#f6eeda", brass: "#c4b49a", cherry: "#ff8a78", sage: "#a4c49a" } },
+    tavernsea: {
+        latte: { surface: "#edeadb", raised: "#fbfaf0", sunken: "#d6d0ba", ink: "#1c2a2a", inkSoft: "#34484a", inkFaint: "#465a5a", accent: "#0a6664", accentInk: "#ffffff", accentSoft: "#98dcd2", liquid: "#1aa89e", foam: "#fffbee", brass: "#5e3d22", cherry: "#962c18", sage: "#1f5c48" },
+        espresso: { surface: "#231812", raised: "#35261c", sunken: "#150e0a", ink: "#f4ecd6", inkSoft: "#d4c8b0", inkFaint: "#a89c88", accent: "#5ad8c8", accentInk: "#04302c", accentSoft: "#17595a", liquid: "#30b8ac", foam: "#fff4d8", brass: "#b07c48", cherry: "#ff9a70", sage: "#88d4a4" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

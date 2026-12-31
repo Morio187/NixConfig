@@ -27,7 +27,9 @@ import qs.theme
 // "ironwork" (thin iron spears with wide gaps, a lantern hung from a scrolled bracket). Group five: "airlock" (a hull plate, a hazard band
 // along its top, latches cut into its sides), "dome" (a glass dome on a white hull, two legs on pads), "falsefront" (a stepped shop front
 // with cornices, a boardwalk at its foot), "carton" (two flaps standing open, tape at the foot) and "ledges" (a hotel corner: the upper right one widely
-// rounded, slim ledges round it, the edge a double neon line). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
+// rounded, slim ledges round it, the edge a double neon line). Group six: "bunker" (a pixel shelter, its upper corners in steps, an opening
+// in its foot), "ruin" (a broken concrete edge, bent steel bars, ivy over a corner), "jigsaw" (a card with a knob on top and a hollow in
+// its side), "noren" (a cloth on a rod, its foot slit, one flap blown aside) and "sailcloth" (canvas laced between two spars). "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
 // outline runs again 3 px inside, in a thinner line (trim "double"). A button's face draws its own kind (QuickToggle).
 Shape {
     id: root
@@ -42,13 +44,13 @@ Shape {
     // a small toggle's face: the silhouette only (the dossier keeps its folded corner); the detail is the panels'
     property bool plain: false
     readonly property bool drawn: ["tag", "shield", "inked", "pricked", "gable", "skew", "hull", "crt", "taped", "notched",
-        "stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges"].includes(kind)
+        "stepped", "waterline", "suitcase", "box", "dossier", "ogee", "pillars", "cog", "pauldron", "pixel", "splat", "brushed", "block", "picket", "fan", "ticket", "knobs", "shards", "cabin", "ironwork", "airlock", "dome", "falsefront", "carton", "ledges", "bunker", "ruin", "jigsaw", "noren", "sailcloth"].includes(kind)
     property real tallFrom: 60
     readonly property bool tall: height >= tallFrom
     // how far in from the left and right a short panel's cut reaches (a skewed one's at any height), so a texture can stay inside it
     readonly property real cut: kind === "tag" ? (tall ? 16 : Math.round(height * 0.3)) : kind === "shield" ? (tall ? 0 : Math.round(height * 0.32))
         : kind === "skew" ? (tall ? 14 : Math.round(height * 0.3)) : 0
-    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : kind === "airlock" ? (tall ? 10 : 5) : kind === "dome" ? (tall ? 12 : 6) : kind === "falsefront" || kind === "carton" ? (tall ? 10 : 5) : 0 // the gable's rise above its eaves, the ogee's point
+    readonly property real rise: kind === "ogee" ? (tall ? 12 : 6) : kind === "gable" ? (tall ? 16 : Math.round(height * 0.22)) : kind === "picket" ? (tall ? 13 : 7) : kind === "ironwork" ? (tall ? 9 : 8) : kind === "airlock" ? (tall ? 10 : 5) : kind === "dome" ? (tall ? 12 : 6) : kind === "falsefront" || kind === "carton" ? (tall ? 10 : 5) : kind === "ruin" ? (tall ? 12 : 6) : kind === "jigsaw" ? (tall ? 7 : 4) : kind === "noren" || kind === "sailcloth" ? (tall ? 9 : 5) : 0 // the gable's rise above its eaves, the ogee's point
     readonly property real foot: kind === "shield" && tall ? 18 : 0 // below the panel
     // the hull's chamfer, the screen's corner and bow, the notch's radius, the tape's band (from the corner, along it)
     readonly property real chamfer: tall ? 10 : Math.min(8, Math.round(height * 0.22))
@@ -191,6 +193,29 @@ Shape {
             }
             return p;
         }
+        if (kind === "ruin") {
+            const u = t ? 1 : 0.5;
+            if (n === 0) return [[w * 0.5, 1], [w * 0.57, 0.75]].map(([x, k]) => { const s = u * k; return `M${x - 1.4 * s} ${y + 4 * u}L${x - 2.6 * s} ${y - 14 * s}L${x + 8 * s} ${y - 20 * s}L${x + 9.4 * s} ${y - 17.6 * s}L${x + 0.4 * s} ${y - 12.6 * s}L${x + 1.6 * s} ${y + 4 * u}Z`; }).join("");
+            if (n === 2) return (t ? [[88, 2], [74, 7], [60, 1], [46, 6], [33, 0], [19, 6], [5, 2], [-1, 15], [3, 27], [-3, 38], [2, 50], [-2, 61]].filter(([a, b]) => a < w * 0.42 && b < h - 22) : [[30, 1], [20, 5], [9, 1], [2, 8]].filter(([a, b]) => b < h * 0.6 && a < w * 0.4)).map(([a, b], i) => {
+                const s = (t ? 1.35 : 0.85) * (i % 3 === 1 ? 0.8 : 1), p = (dx, dy) => `${a + dx * s} ${b + dy * s}`;
+                return `M${p(0, 5)}Q${p(-2, 2)} ${p(-5, 2)}Q${p(-3.5, 0)} ${p(-4, -3)}Q${p(-1.5, -2.5)} ${p(0, -5)}Q${p(1.5, -2.5)} ${p(4, -3)}Q${p(3.5, 0)} ${p(5, 2)}Q${p(2, 2)} ${p(0, 5)}Z`; }).join("");
+            if (n === 4 && t) return `M${Math.min(94, w * 0.42)} 5Q${Math.min(50, w * 0.25)} -1 6 5Q-2 20 0 ${Math.min(66, h - 20)}`;
+            return "";
+        }
+        if (kind === "noren") {
+            const r = t ? 2.6 : 1.6, c = r + (t ? 1.4 : 0.6), o = t ? 6 : 2;
+            if (n === 1) { const k = Math.max(3, Math.round(w / (t ? 58 : 34))), b = t ? 9 : 5; let d = ""; for (let i = 0; i < k; i++) { const x = (i + 0.5) * w / k; d += `M${x - b} ${y + 1}V${c - r - 1}H${x + b}V${y + 1}Z`; } return d; } // the loops
+            if (n === 2) return `M${-o} ${c - r}H${w + o}A${r * 1.7} ${r * 1.7} 0 1 1 ${w + o} ${c + r}H${-o}A${r * 1.7} ${r * 1.7} 0 1 1 ${-o} ${c - r}Z`;
+            if (n === 4) return `M${t ? 5 : 3} ${y + (t ? 4 : 2.5)}H${w - (t ? 5 : 3)}`;
+            return "";
+        }
+        if (kind === "sailcloth") { // the spars, thicker in the middle; the lacing over them
+            const r = t ? 3 : 1.8, a = t ? 5 : 2, spar = c => `M${-a} ${c - r * 0.5}Q${m} ${c - r * 1.5} ${w + a} ${c - r * 0.5}V${c + r * 0.5}Q${m} ${c + r * 1.5} ${-a} ${c + r * 0.5}Z`, up = y - r - 0.5, low = t || plain, dn = low ? h - up : h - 1; // the bar: a thin lower one, clear of the date
+            if (n === 2) return spar(up) + (low ? spar(dn) : `M${-a} ${h - 1.8}H${w + a}V${h}H${-a}Z`);
+            let d = "";
+            if (n === 4) for (let i = 0, k = Math.max(3, Math.round(w / (t ? 20 : 15))); i < k; i++) { const x = (i + 0.5) * w / k, e = t ? 4 : 2.2; d += `M${x - 1.5} ${up - e}L${x + 1.5} ${up + e + 1.5}` + (low ? `M${x + 1.5} ${dn - e - 1.5}L${x - 1.5} ${dn + e}` : ""); }
+            return d;
+        }
         return "";
     }
 
@@ -324,6 +349,29 @@ Shape {
             const q = Math.max(1, bend - i);
             return `M${i} ${i}H${w - i - q}A${q} ${q} 0 0 1 ${w - i} ${i + q}V${h - i}H${i}Z`;
         }
+        if (kind === "bunker") { // three steps at each upper corner, an opening in the foot, a bite out of a tall one's top
+            const s = tall ? 5 : 3, m = w / 2, a = Math.min(w * 0.16, tall ? 40 : 14), g = tall ? 10 : plain ? 5 : 0, r = w - i; // the bar has no room for the opening
+            return `M${3 * s} ${i}` + (tall ? `H${w * 0.72 - 8}v4h4v4h8v-4h4v-4` : "") + `H${w - 3 * s}V${s + i}H${w - 2 * s}V${2 * s + i}H${w - s}V${3 * s + i}H${r}V${h - i}` + (g ? `H${m + a}V${h - g / 2}H${m + a - s}V${h - g}H${m - a + s}V${h - g / 2}H${m - a}V${h - i}` : "") + `H${i}V${3 * s + i}H${s}V${2 * s + i}H${2 * s}V${s + i}H${3 * s}Z`;
+        }
+        if (kind === "ruin") {
+            const y = rise, p = [[0, 0.1], [0.3, 0], [0.33, 0.45], [0.39, 0.3], [0.43, 1], [0.52, 0.8], [0.6, 1.1], [0.66, 0.55], [0.72, 0.7], [0.76, 0.15], [0.9, 0.25], [1, 0.05]];
+            return "M" + p.map(([a, b]) => `${i + a * (w - 2 * i)} ${i + b * y}`).join("L") + `V${h - i}H${i}Z`;
+        }
+        if (kind === "jigsaw") {
+            const q = tall ? 6 : 4, r = tall ? 7.5 : 4.4, n = tall ? 4.4 : 2.6, y = rise + i, m = w * 0.3, s = h * 0.7, e = w - i;
+            return `M${i + q} ${y}H${m - n}A${r} ${r} 0 1 1 ${m + n} ${y}H${e - q}A${q} ${q} 0 0 1 ${e} ${y + q}` + (tall && h > 130 ? `V${s - n}A${r} ${r} 0 1 0 ${e} ${s + n}` : "")
+                + `V${h - i - q}A${q} ${q} 0 0 1 ${e - q} ${h - i}H${i + q}A${q} ${q} 0 0 1 ${i} ${h - i - q}V${y + q}A${q} ${q} 0 0 1 ${i + q} ${y}Z`;
+        }
+        if (kind === "noren") {
+            const y = rise + i, b = h - i, e = w - i;
+            if (!tall) return `M${i} ${y}H${e}V${b}H${i}Z`;
+            const s = 15, p = w / 3, q = 2 * w / 3; // the slits; the last flap's foot lifted by the wind
+            return `M${i} ${y}H${e}V${b - 11}Q${w - p * 0.3} ${b - 12} ${w - p * 0.55} ${b - 4}Q${w - p * 0.8} ${b + 1} ${q + 3} ${b - 3}L${q} ${b - s}L${q - 2} ${b}H${p + 2}L${p} ${b - s}L${p - 2} ${b}H${i}Z`;
+        }
+        if (kind === "sailcloth") {
+            const y = rise, b = tall ? Math.min(14, h * 0.08) : 5, f = h - (tall || plain ? y : 1);
+            return `M${i} ${y}H${w - i}Q${w - i - b} ${h / 2} ${w - i} ${f}H${i}Q${i + b} ${h / 2} ${i} ${y}Z`;
+        }
         if (kind === "suitcase") {
             const q = Math.max(0, Math.min(radius, h / 2, w / 2) - i);
             return `M${i + q} ${i}H${w - i - q}A${q} ${q} 0 0 1 ${w - i} ${i + q}V${h - i - q}A${q} ${q} 0 0 1 ${w - i - q} ${h - i}`
@@ -379,15 +427,15 @@ Shape {
         PathSvg { path: root.kind === "knobs" ? root.behind(3) : "" }
     }
     // group five's parts behind the body: the dome's legs, the carton's inside; then the glass, the flaps
-    readonly property string fifth: ["airlock", "dome", "falsefront", "carton", "ledges"].includes(kind) ? kind : ""
+    readonly property string fifth: ["airlock", "dome", "falsefront", "carton", "ledges", "ruin", "noren", "sailcloth"].includes(kind) ? kind : ""
     ShapePath {
-        fillColor: root.fifth === "dome" ? root.line : root.fifth === "carton" ? Qt.darker(Theme.c.brass, 1.6) : "transparent"
+        fillColor: root.fifth === "dome" ? root.line : root.fifth === "ruin" ? Theme.c.brass : root.fifth === "carton" ? Qt.darker(Theme.c.brass, 1.6) : "transparent"
         strokeColor: "transparent"
         PathSvg { path: root.fifth ? root.five(0) : "" }
     }
     ShapePath {
-        fillColor: root.fifth === "dome" ? Qt.rgba(Theme.c.liquid.r, Theme.c.liquid.g, Theme.c.liquid.b, 0.6) : root.fifth === "carton" ? (Theme.dark ? Qt.lighter(Theme.c.raised, 1.6) : Theme.c.raised) : "transparent"
-        strokeColor: root.fifth === "dome" || root.fifth === "carton" ? root.line : "transparent"
+        fillColor: root.fifth === "dome" ? Qt.rgba(Theme.c.liquid.r, Theme.c.liquid.g, Theme.c.liquid.b, 0.6) : root.fifth === "carton" ? (Theme.dark ? Qt.lighter(Theme.c.raised, 1.6) : Theme.c.raised) : root.fifth === "noren" ? root.fill : "transparent"
+        strokeColor: ["dome", "carton", "noren"].includes(root.fifth) ? root.line : "transparent"
         strokeWidth: root.edge
         joinStyle: ShapePath.MiterJoin
         PathSvg { path: root.fifth ? root.five(1) : "" }
@@ -512,8 +560,8 @@ Shape {
     // group five over the body's edge: the hazard band and its stripes, the dome's collar, the timber, the tape, the ledges
     ShapePath {
         fillColor: root.fifth === "airlock" ? (Theme.dark ? Theme.c.sunken : Theme.c.ink) : root.fifth === "dome" ? Theme.c.foam : root.fifth === "falsefront" ? Theme.c.brass
-            : root.fifth === "carton" ? Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 0.6) : root.fifth === "ledges" ? root.neon : "transparent"
-        strokeColor: root.fifth === "dome" || root.fifth === "airlock" ? root.line : "transparent"
+            : root.fifth === "carton" ? Qt.rgba(Theme.c.brass.r, Theme.c.brass.g, Theme.c.brass.b, 0.6) : root.fifth === "ledges" ? root.neon : root.fifth === "ruin" ? (Theme.dark ? Theme.c.liquid : Theme.c.accent) : root.fifth === "noren" || root.fifth === "sailcloth" ? Theme.c.brass : "transparent"
+        strokeColor: ["dome", "airlock", "noren", "sailcloth"].includes(root.fifth) ? root.line : "transparent"
         strokeWidth: 1
         PathSvg { path: root.fifth ? root.five(2) : "" }
     }
@@ -524,7 +572,7 @@ Shape {
     }
     ShapePath {
         fillColor: "transparent"
-        strokeColor: root.fifth === "dome" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "falsefront" ? Theme.c.surface : root.fifth === "ledges" ? root.neon : root.fifth === "carton" ? root.line : "transparent"
+        strokeColor: root.fifth === "dome" ? (Theme.dark ? Theme.c.foam : Theme.c.ink) : root.fifth === "falsefront" ? Theme.c.surface : root.fifth === "ledges" ? root.neon : root.fifth === "carton" ? root.line : root.fifth === "ruin" ? (Theme.dark ? Theme.c.liquid : Theme.c.accent) : root.fifth === "noren" ? Theme.c.inkFaint : root.fifth === "sailcloth" ? Theme.c.foam : "transparent"
         strokeWidth: root.fifth === "ledges" ? (root.tall ? 2 : 1.4) : root.fifth === "dome" ? 1.4 : 1
         PathSvg { path: root.fifth ? root.five(4) : "" }
     }
