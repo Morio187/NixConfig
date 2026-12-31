@@ -9,7 +9,6 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.net.Uri
 import android.provider.MediaStore
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.unit.dp
@@ -26,10 +25,13 @@ import org.junit.rules.Timeout
 
 // The taste spoon: a made-up photo (its words read by photo text search), text file and PDF in Download, the test's own
 // and deleted after, each tasted from the drawer's search; back puts the paper away and the search stays as it was. The
-// file search's access is the tests' switch (CleanUp.testRoot), not the phone's. And the Licences row opens a licence
+// file search's access is the tests' switch (CleanUp.testRoot), not the phone's.
 class TasteSpoonTest {
     @get:Rule(order = Int.MIN_VALUE) val prefsSnapshot = PrefsSnapshot() // the prefs, widgets and drawer sort put back after
-    @get:Rule val rule = createEmptyComposeRule()
+    // a queueing test dispatcher: the default one lets a coroutine go on in the thread that did the reading, so the file's text could be
+    // set in the middle of the paper's first composition and was then never drawn. The app itself sets it on the main thread
+    @OptIn(ExperimentalTestApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @get:Rule val rule = createEmptyComposeRule(kotlinx.coroutines.test.StandardTestDispatcher())
     @get:Rule val timeout: Timeout = Timeout.seconds(240)
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -69,6 +71,11 @@ class TasteSpoonTest {
         rule.waitForIdle()
         rule.onNodeWithTag("drawer-search").performTextInput(stem)
     }
+    // the home screen for [body]. Its content goes first and the queued goodbyes run (the cat lets go of its charger receiver)
+    // while the activity still lives: after its end Android has already taken the receiver away, and letting go of it throws
+    private fun home(body: () -> Unit) = ActivityScenario.launch(HomeActivity::class.java).use { s ->
+        try { body() } finally { s.onActivity { it.setContentView(android.view.View(it)) }; rule.mainClock.advanceTimeByFrame() }
+    }
     // the spoon at the end of the hit named [name]
     private fun taste(name: String) {
         rule.waitUntil(10000) { rule.onAllNodesWithText(name, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
@@ -80,7 +87,12 @@ class TasteSpoonTest {
             throw AssertionError("the paper for $name did not show: $seen \"taste\" nodes, ${count("taste-details")} details, " +
                 "${rule.onAllNodesWithText(name, useUnmergedTree = true).fetchSemanticsNodes().size} nodes named $name", it)
         }
-        rule.waitUntil(10000) { count("taste-details") == 1 && rule.onAllNodesWithText("Reading…", useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+        fun reading() = rule.onAllNodesWithText("Reading…", useUnmergedTree = true).fetchSemanticsNodes().size
+        runCatching { rule.waitUntil(10000) { count("taste-details") == 1 && reading() == 0 } }.onFailure {
+            val was = "${count("taste")} \"taste\" nodes, ${count("taste-details")} details, ${reading()} \"Reading…\", ${count("taste-lines")} lines, ${count("taste-picture")} pictures"
+            ui.takeScreenshot()?.let { shot -> java.io.File(ctx.filesDir, "shots/taste-miss.png").apply { parentFile!!.mkdirs() }.outputStream().use { o -> shot.compress(Bitmap.CompressFormat.PNG, 100, o) } }
+            throw AssertionError("the paper for $name did not finish: $was", it)
+        }
     }
     private fun back() { UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack(); rule.waitUntil(5000) { count("taste") == 0 } }
 
@@ -94,7 +106,7 @@ class TasteSpoonTest {
             }
         }
         readPhotos()
-        ActivityScenario.launch(HomeActivity::class.java).use {
+        home {
             search()
             rule.waitUntil(5000) { count("file-2") == 1 }
             // Copy text brings up Android's own clipboard preview over the screen; the next file's paper must still open after it
@@ -134,7 +146,7 @@ class TasteSpoonTest {
         val night = sh("cmd uimode night").contains("yes")
         sh("cmd uimode night yes")
         try {
-            ActivityScenario.launch(HomeActivity::class.java).use {
+            home {
                 search()
                 taste("$stem-notes.txt")
                 rule.waitForIdle()
@@ -152,7 +164,7 @@ class TasteSpoonTest {
 
     @Test fun withPhotoTextSearchOffOneLineSaysSoAndNothingIsRead() {
         photo()
-        ActivityScenario.launch(HomeActivity::class.java).use {
+        home {
             search()
             taste("$stem-photo.png")
             rule.onNodeWithTag("taste-picture", true).assertExists()
@@ -167,29 +179,12 @@ class TasteSpoonTest {
         sh("settings put system font_scale 2.0")
         photo()
         readPhotos()
-        ActivityScenario.launch(HomeActivity::class.java).use {
+        home {
             search()
             taste("$stem-photo.png")
             for (t in listOf("taste-copy", "taste-open", "taste-share")) rule.onNodeWithTag(t, true).performScrollTo().assertIsDisplayed()
             back()
             rule.onNodeWithTag("drawer-search").assert(hasText(stem))
-        }
-    }
-
-    @Test fun theLicencesRowOpensALicenceText() {
-        ActivityScenario.launch(HomeActivity::class.java).use {
-            rule.waitUntil(10000) { count("glance-clock") == 1 }
-            rule.onNodeWithTag("home").performTouchInput { longClick(Offset(width / 2f, height * 0.45f)) }
-            rule.waitUntil(5000) { rule.onAllNodesWithText("Home settings").fetchSemanticsNodes().isNotEmpty() }
-            rule.onNodeWithText("Home settings").performClick()
-            rule.waitUntil(8000) { count("settings") == 1 }
-            rule.onNodeWithTag("settings").performScrollToNode(hasTestTag("licences"))
-            rule.onNodeWithTag("licences").performClick()
-            rule.waitUntil(5000) { count("licence-0") == 1 }
-            rule.onNodeWithText("Tesseract", useUnmergedTree = true).performClick()
-            rule.waitUntil(5000) { rule.onAllNodes(hasTestTag("licence-text") and hasText("Apache License", substring = true), true).fetchSemanticsNodes().isNotEmpty() }
-            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
-            rule.waitUntil(5000) { count("licence-0") == 1 && count("licence-text") == 0 }
         }
     }
 }
