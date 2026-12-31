@@ -493,11 +493,11 @@ internal fun partsFive(kind: String, size: Size, p: Palette, d: Density): Pair<D
         "carton" -> { val f = if (t) 17f else 9f; val o = if (t) 5f else 2f; val card = if (dark) times(p.raised, 1.6f) else p.raised
             val flaps = "M0.5 ${y + 1}L${-o} ${y - f}L${w * 0.4f} ${y - f * 0.6f}L${m - 2} ${y + 1}ZM${w - 0.5f} ${y + 1}L${w + o} ${y - f * 0.8f}L${w * 0.58f} ${y - f * 0.72f}L${m + 2} ${y + 1}Z"
             behind += fill("M${w * 0.3f} ${y}V${y - f * 0.45f}H${w * 0.7f}V${y}Z", times(brass, 1 / 1.6f)); behind += fill(flaps, card); behind += line(flaps, brass, 1f)
-            val a = if (t) 13f else 7f; val z = h - (if (t) 17 else 8)
+            val a = if (t) 13f else 7f; val z = h - (if (t) 10 else 8)
             over += fill("M${m - a} ${h}V${z}L${m - a / 2} ${z + 2.5f}L$m ${z}L${m + a / 2} ${z + 2.5f}L${m + a} ${z}V${h}Z", brass.copy(alpha = 0.6f))
             if (t) over += line(buildString { var x = 5f; while (x < w - 3) { if (abs(x - m) > 15) append("M$x ${h - 1}V${h - 4.5f}"); x += 5 } }, brass, 1f) }
         else -> { val q = bendFive(h, t); val k = 1.8f
-            over += fill((if (t) listOf(8f to 34, 11.4f to 24, 14.8f to 14) else listOf(7f to 4)).joinToString("") { (o, l) -> val r = q - o; val s = r - k
+            over += fill((if (t) listOf(8f to 34, 11.4f to 24, 14.8f to 14) else listOf(7f to 4)).joinToString("") { (o, c) -> val r = q - o; val s = r - k; val l = if (t) c * ((h - q - 9) / 34).coerceIn(0f, 1f) else c.toFloat() // short panels, short ends
                 "M${w - q - l} ${o}H${w - q}A$r $r 0 0 1 ${w - o} ${q}V${q + l}H${w - o - k}V${q}A$s $s 0 0 0 ${w - q} ${o + k}H${w - q - l}Z" }, brass)
             over += line(groupFive(kind, w, h, t, 1f)!!, p.accent, if (t) 2f else 1.4f); over += line(groupFive(kind, w, h, t, if (t) 5f else 3.5f)!!, brass, if (t) 2f else 1.4f) }
     }

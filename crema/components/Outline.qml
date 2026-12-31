@@ -172,7 +172,7 @@ Shape {
             if (n === 0) return `M${w * 0.3} ${y}V${y - T * 0.45}H${w * 0.7}V${y}Z`; // the inside, dark between the flaps
             if (n === 1) return `M0.5 ${y + 1}L${-out} ${y - T}L${w * 0.4} ${y - T * 0.6}L${m - 2} ${y + 1}ZM${w - 0.5} ${y + 1}L${w + out} ${y - T * 0.8}L${w * 0.58} ${y - T * 0.72}L${m + 2} ${y + 1}Z`;
             if (n === 2) { // the tape round the foot, its end torn; the strip still stuck to the left flap
-                const a = t ? 13 : 7, z = t ? 17 : 8;
+                const a = t ? 13 : 7, z = t ? 10 : 8;
                 return `M${m - a} ${h}V${h - z}L${m - a * 0.5} ${h - z + 2.5}L${m} ${h - z}L${m + a * 0.5} ${h - z + 2.5}L${m + a} ${h - z}V${h}Z`;
             }
             if (n === 4 && t) { // the card's fluted edge along the foot, clear of the tape
@@ -185,7 +185,7 @@ Shape {
         if (kind === "ledges") {
             if (n === 4) return d(w, h, t ? 5 : 3.5); // the inner neon line
             let p = "";
-            if (n === 2) for (const [o, l] of t ? [[8, 34], [11.4, 24], [14.8, 14]] : [[7, 4]]) { // each ledge bent round the corner, the inner ones shorter
+            if (n === 2) for (const [o, l] of t ? [[8, 34], [11.4, 24], [14.8, 14]].map(([o, l]) => [o, l * Math.min(1, Math.max(0, (h - bend - 9) / 34))]) : [[7, 4]]) { // each ledge bent round the corner, the inner ones shorter
                 const k = 1.8, r = bend - o, q = r - k;
                 p += `M${w - bend - l} ${o}H${w - bend}A${r} ${r} 0 0 1 ${w - o} ${bend}V${bend + l}H${w - o - k}V${bend}A${q} ${q} 0 0 0 ${w - bend} ${o + k}H${w - bend - l}Z`;
             }
