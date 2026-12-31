@@ -478,12 +478,13 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
         // face's "Do not disturb" at font 1.0); else one a row, no word broken. The arrow keeps to its word (no-break spaces)
         // a shaped look's switch (33 dp and its gap, Shaped.kt) sits beside the words of the toggles with a state
         val mark = if (look.world.switch.isNotEmpty()) 43.dp else 0.dp
-        val longest = with(LocalDensity.current) { items.maxOf { (n, on) -> (Words.of(n) + if (on == null) arrow else "").split(' ').maxOf { measure.measure(it, style).size.width }.toDp() + if (on != null) mark else 0.dp } }
+        val beam = look.world.button == "timbered" || look.world.button == "tracery" // its face starts under a beam or brackets: one line of words, centred on the face
+        val longest = with(LocalDensity.current) { items.maxOf { (n, on) -> (Words.of(n) + if (on == null) arrow else "").let { if (beam) listOf(it) else it.split(' ') }.maxOf { measure.measure(it, style).size.width }.toDp() + if (on != null) mark else 0.dp } }
         val perRow = if (longest + 14.dp * 2 + 30.dp <= half) 2 else 1
         for (row in items.chunked(perRow)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((name, on, act) in row) Row(Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).lookButton(look, p, if (on == true) p.accent else p.raised, (12 * look.world.round).dp, turn = name.length)
                     // a pricked button's text clear of its needle line (inside the edge by the border and 3 dp) at any font size
-                    .clickable(onClick = act).padding(horizontal = 14.dp, vertical = if (look.world.button == "pricked") (look.world.border + 6).dp else 0.dp).then(if (look.world.button == "ironwork") Modifier.padding(top = 8.dp) else Modifier) // centred in the plate under its railing
+                    .clickable(onClick = act).padding(horizontal = 14.dp, vertical = if (look.world.button == "pricked") (look.world.border + 6).dp else 0.dp).then(if (look.world.button == "ironwork") Modifier.padding(top = 8.dp) else if (beam) Modifier.padding(top = 5.dp) else Modifier) // centred in the plate under its railing
                     .semantics(mergeDescendants = true) { if (on != null) stateDescription = if (on) onWord else offWord },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val ink = if (on == true) p.accentInk else p.ink

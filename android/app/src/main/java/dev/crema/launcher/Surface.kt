@@ -750,11 +750,11 @@ private fun partsEight(kind: String, size: Size, p: Palette, d: Density): Pair<D
             if (t) line(generateSequence(9f) { it + 9 }.takeWhile { it < h - 3 }.joinToString("") { "M$b ${it}H${w - b}" }, p.ink.copy(alpha = 0.09f))
             fill("M$a 0H${b}V${h}H${a}ZM${w - b} 0H${w - a}V${h}H${w - b}Z", brass)
             if (t) { val k = max(1, (h / 26).roundToInt()); fill((0 until k).joinToString("") { val z = (it + 0.5f) * h / k; listOf(m, w - m).joinToString("") { x -> "M$x ${z - 4.4f}L${x + 3} ${z}L$x ${z + 4.4f}L${x - 3} ${z}Z" } }, foam) } }
-        "peeling" -> if (t && (h < 160 || kind.endsWith("-apps"))) { // the quiet form: down the right side the paint is gone, a ragged border, its broken edge pale over a shadow
+        "peeling" -> if (t && (h < 240 || kind.endsWith("-apps"))) { // the quiet form: down the right side the paint is gone, a ragged border, its broken edge pale over a shadow
             val k = max(4, (h / 7).roundToInt()); val deeps = floatArrayOf(5f, 6.4f, 3.8f, 6.8f, 5.4f, 7f, 4.2f, 5.8f, 3.4f, 6.2f, 4.8f)
             val ragged = (0..k).joinToString("L", "M") { i -> val e = min(1f, min(i, k - i) / 2f); "${w - deeps[i % 11] * (0.35f + 0.65f * e)} ${h * i / k}" }
             fill("${ragged}L$w ${h}V0Z", p["liquid"]); line(ragged, Color.Black.copy(alpha = 0.45f), 2.6f); line(ragged, foam, 1.2f) }
-        else { val c = w * 0.64f; val z = h * 0.62f; val l = min(34f, w * 0.12f) // u along the edge, v in from it
+        else if (t) { val c = w * 0.64f; val z = h * 0.62f; val l = min(34f, w * 0.12f) // u along the edge, v in from it
             fun at(s: ((Float, Float) -> String) -> String) = s { a, v -> "${c + a * l} $v" } + s { a, v -> "${w - v * 0.7f} ${z + a * 28}" }
             fill(at { "M${it(-1.15f, 0f)}L${it(-0.94f, 3f)}L${it(-1.02f, 6f)}L${it(-0.8f, 8f)}L${it(0.86f, 10f)}L${it(1.02f, 6.4f)}L${it(0.9f, 4f)}L${it(1.2f, 0f)}Z" }, p["liquid"])
             fill(at { "M${it(-0.85f, 8f)}L${it(-0.6f, 12.4f)}L${it(-0.26f, 15.6f)}L${it(-0.06f, 21.4f)}L${it(0.18f, 18f)}L${it(0.4f, 19.2f)}L${it(0.72f, 13.4f)}L${it(1.1f, 8.6f)}L${it(0.4f, 11f)}L${it(-0.2f, 9.8f)}Z" }, Color.Black.copy(alpha = 0.45f))

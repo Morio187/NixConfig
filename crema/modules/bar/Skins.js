@@ -3819,7 +3819,81 @@ const recast = {
         leg: [{ up: true, uv: true, hind: true, f: S, d: "M-3 -4H24V10.8H-3Z" }, { up: true, hind: false, f: S, s: E, w: 0.4, d: ell(3.4, 0, 4.2, 4) }, { up: true, hind: false, s: L, w: 0.5, d: "M1.4 -2.2Q3.4 -3.2 5.4 -2.2" }, { up: true, hind: false, f: E, d: dots([[1, 1.6], [3.4, 2.6], [5.8, 1.6]]) }, { f: K, d: "M3.4 -5.5H5V5.5H3.4Z" }, { s: E, w: 0.4, d: "M3.3 -5V5M5.1 -5V5M9.4 -5V5" }, { f: E, d: dots([[6.4, -2], [6.4, 2]]) }],
         behind: [{ f: S, s: E, w: 0.4, d: "M3.4 4Q2.6 -1.8 6.5 -2Q10.4 -1.8 9.6 4Z" }, { s: L, w: 0.6, d: "M4.6 0.2Q5 -0.8 6.2 -1.1" }],
         top: [{ f: S, s: E, w: 0.4, d: "M3.3 3.2Q6.5 2 9.7 3.2L9.5 4.8Q6.5 3.8 3.5 4.8Z" }, { f: K, s: E, w: 0.3, d: "M4 1.2Q6.5 0.3 9 1.2L9.1 2.5Q6.5 1.6 3.9 2.5Z" }, { f: "#ffd866", s: E, w: 0.3, d: ell(8.4, -0.3, 0.8, 0.8) }, { f: D, s: E, w: 0.3, d: ell(6.5, 3.6, 1.1, 0.8) },
-            { f: S, s: E, w: 0.4, d: "M1.4 10Q3.6 11.8 6.5 12.1Q9.4 11.8 11.6 10L12.3 11.9Q10 13.6 6.5 14Q3 13.6 0.7 11.9Z" }, { s: L, w: 0.4, d: "M1.8 11.2Q4 12.5 6.5 12.8" }, { f: E, d: dots([[1.8, 12], [4.4, 13.1], [8.6, 13.1], [11.2, 12]]) }] }; }
+            { f: S, s: E, w: 0.4, d: "M1.4 10Q3.6 11.8 6.5 12.1Q9.4 11.8 11.6 10L12.3 11.9Q10 13.6 6.5 14Q3 13.6 0.7 11.9Z" }, { s: L, w: 0.4, d: "M1.8 11.2Q4 12.5 6.5 12.8" }, { f: E, d: dots([[1.8, 12], [4.4, 13.1], [8.6, 13.1], [11.2, 12]]) }] }; },
+    // batch thirteen: more second cats of looks that are built, drawings only
+    // a long worn coat with a ragged hem and one patch; a brown paper bag over the head, the cat's own eyes in its two torn holes, the front torn
+    // away at the muzzle, the ears through two slits (b13-bag/w6: flat warm brown, one soft light; w4: a folded side, a few long creases)
+    "clove-biscuit": () => { const P = "#c8a072", D = "#9a7448", E = "#5a4026", C = "#6c6f66", K = "#3c3e38", L = "#8a8d82";
+        return { name: "Meow-no", tags: ["common"], fur: "#b9a58c", shade: "#93806a", stripes: false, legs: ["#4c4f48", C], paw: "#93806a", sleeves: true,
+        body: [{ f: C, s: K, w: 0.4, uv: true, low: true, d: "M-0.6 -1H5H10H16.4Q17.6 5 17.4 11.4L16.2 14.6L15.2 12.8L13.4 15.2L12 13L10 14.8L8.8 12.8L7 14.4L6 12.4L3.8 12.6Q0.6 10 -0.6 8Z" },
+            { s: K, w: 0.4, uv: true, low: true, d: "M12.4 0Q14 5 13.4 12.6M7.6 5Q8.4 9 7.8 12.4" }, { s: L, w: 0.5, uv: true, d: "M1.6 0.4H9.4" }, { f: "#4e514a", s: K, w: 0.35, uv: true, d: "M-0.6 -1H2.6L3.6 2.5L2.8 5L1.4 7.5H-0.6Z" },
+            { f: "#7d6a52", s: K, w: 0.3, uv: true, d: "M9.4 2.2L12.2 1.8L12.6 5L9.8 5.4Z" }, { s: "#d6c8a8", w: 0.3, uv: true, d: "M9 2.8L10 2.9M10.6 1.5L10.7 2.5M12 3.2L13 3.3M10.8 4.8L10.9 5.8" }, { f: K, uv: true, d: oval(4.6, 3.4, 0.5, 0.5) + oval(4.8, 6.4, 0.5, 0.5) }],
+        leg: [{ up: true, hind: false, f: C, d: "M0 -5.5H11V5.5H0Z" }, { hind: false, f: C, d: "M-1 -5.5H7.4L6.6 -3L7.8 -1L6.8 1L7.6 3L6.8 5.5H-1Z" }],
+        head: [{ f: P, s: E, w: 0.4, d: "M0.2 11.4L0.5 -1L2 -2.8H11.4L12.8 -1.2L12.9 11L11.6 12L10.6 11L9.9 12.2L8.9 11.2L8.2 9.4L7.4 9.9L6.6 8.7L5.4 8.9L4.6 8.5L3.4 9.2L2.4 9L1.9 11.4L1.2 12Z" }, { f: D, d: "M11.4 -2.8L12.8 -1.2L12.9 11L11.8 11.8L11.2 -1Z" },
+            { s: D, w: 0.4, d: "M0.6 -1H11.2M2 1.2L3.8 2.2M10.4 1.6L8.6 3M6.2 -0.6L6.6 2.4" }, { s: "#e2c298", w: 0.5, d: "M1.3 0.2L1.2 4.4M3 -1.9H8.4" },
+            { f: "#2a1f16", s: E, w: 0.3, d: "M2.2 5.2L3.6 4.5L5.4 4.9L6 6.4L5.4 8L3.6 8.3L2.3 7.4ZM7.2 5L8.8 4.4L10.6 5L10.9 6.8L10 8.1L8 8.2L7 6.8Z" }],
+        top: [{ f: "#b9a58c", s: E, w: 0.35, d: "M1.6 -0.8Q1.4 -4.4 2.4 -5.2Q4 -4.4 5 -1.2ZM8 -1.2Q9 -4.4 10.6 -5.2Q11.6 -4.4 11.2 -0.8Z" }, { f: "#e0aa9c", d: "M2.4 -1.6Q2.2 -3.4 2.7 -4Q3.6 -3.2 4 -1.6ZM9 -1.6Q9.6 -3.2 10.4 -4Q10.8 -3.2 10.5 -1.6Z" }, { s: E, w: 0.4, d: "M1.3 -0.8L5.3 -1.2M7.7 -1.2L11.5 -0.8" }] }; },
+    // a riding bird: a coat of short yellow feathers laid in rows, longer loose ones at the chest and the rump, three crest feathers; a leather saddle on a
+    // red cloth with its girth, reins to the neck (b13-down/w1: short feathers in rows, w5: loose tips; b13-saddle/w2: saddle, girth, reins)
+    "clove-cake": () => { const F = "#f0bc2c", D = "#c48a16", L = "#ffe07a", B = "#7c4a26", K = "#3e2412", R = "#b8322a", T = "M7 2M22 5";
+        const row = (x0, x1, y, w, h) => { let d = ""; for (let x = x0; x + w <= x1 + 0.01; x += w) d += `M${r2(x)} ${y}Q${r2(x + w * 0.1)} ${r2(y + h)} ${r2(x + w * 0.62)} ${r2(y + h)}Q${r2(x + w)} ${r2(y + h * 0.7)} ${r2(x + w)} ${y}`; return d; };
+        const plume = (x, y, a, b) => `M${x} ${y}Q${r2(x + a * 0.2 - b * 0.35)} ${r2(y + b * 0.6)} ${r2(x + a)} ${r2(y + b)}Q${r2(x + a * 0.75)} ${r2(y + b * 0.35)} ${r2(x + 1.7)} ${r2(y + 0.4)}Z`;
+        return { name: "Choco-Bobtail", tags: ["common"], fur: F, shade: D, stripes: false, legs: [D, F], paw: "#d8762a", nose: "#c8602a", tail: { k: "stub", w: 2.4 },
+        body: [{ f: D, s: "#8a5e0c", w: 0.35, low: true, d: "M25 8Q28.6 7.6 32.4 9.4Q29.6 11 25.2 10Z" }, { f: F, s: D, w: 0.35, low: true, d: "M25 8Q28.4 4.4 34 5.2Q31.4 8.4 25.2 9.6Z" }, { f: F, s: D, w: 0.35, low: true, d: "M25 8Q26.6 2.4 32.2 0.6Q31.4 5.6 26 9Z" }, { f: L, s: D, w: 0.35, low: true, d: "M25 8Q23.8 2.6 27.6 -1.4Q29.2 3.6 26.4 8.6Z" },
+            { s: D, w: 0.5, uv: true, d: row(0.4, 8, 1, 2.4, 1.7) + row(1.4, 8, 4, 2.4, 1.7) + row(0.4, 8, 7, 2.4, 1.7) + row(15.4, 21, 1.6, 2.6, 1.8) + row(14.4, 21, 4.8, 2.6, 1.8) + row(15.4, 21, 7.8, 2.6, 1.6) },
+            { f: F, s: D, w: 0.4, uv: true, low: true, d: "M-0.4 5Q1 9 0.6 12.4Q2 11.4 2.4 10Q3.2 12.4 3 14Q4.6 12.4 4.8 10.4Q6 12 6.2 13.2Q7.4 11.6 7 9.4Q4 8 -0.4 5Z" },
+            { f: R, s: "#6e1812", w: 0.35, uv: true, d: "M7.6 -0.9H10H15.2V2.5V5L14.8 6.6H8L7.6 5V2.5Z" }, { s: "#f2c85a", w: 0.45, uv: true, d: "M8.4 5.7H14.4" }, { f: B, s: K, w: 0.35, uv: true, d: band(10.6, 1.5) },
+            { f: B, s: K, w: 0.4, d: "M10.36 5.16Q10.04 2.76 11.16 2.44Q12.92 3.72 15.64 2.92Q17.72 1.48 18.36 2.44Q18.68 4.04 18.04 5.8Q16.44 7.56 14.04 7.4Q11.16 7.24 10.36 5.16Z" + T }, { s: "#b27a48", w: 0.6, d: "M11.32 4.2Q13.72 5.16 17.08 3.56" + T }, { f: "#d5dae0", s: K, w: 0.3, d: ell(13.6, 10, 1.1, 1.2) + T }, { s: K, w: 0.5, d: "M13.6 7.6V8.8" + T },
+            { s: K, w: 0.6, uv: true, d: "M0.4 4.6Q4 1.6 8.4 1.4" }],
+        leg: [{ hind: true, up: true, uv: true, s: D, w: 0.45, d: row(14, 21, 5.4, 2.4, 1.6) }, { f: "#d8762a", d: "M5.6 -5.5H10V5.5H5.6Z" }, { s: "#8e4412", w: 0.4, d: "M5.6 -5V5M7.8 -4V4" }],
+        behind: [{ f: F, s: D, w: 0.4, d: plume(5.6, 2.2, -4.4, -6) + plume(5.8, 1.8, 0.6, -8) + plume(6.4, 2.2, 5.4, -5.6) }],
+        top: [{ f: L, s: D, w: 0.35, d: "M5.4 3.2Q5 1.4 6.4 0.4Q6.6 1.6 7.6 1.2Q8 2.4 7.4 3.2Q6.4 2.6 5.4 3.2Z" }] }; },
+    // an armoured machine: a skirt of bronze panels with two rows of three large studs, a grille of slats round the neck, two lamps on the dome and one blue
+    // lens held out ahead on a stalk (b13-studs/w6: few studs, each with its own shadow; w2: the brass's broad soft light)
+    "clove-loaf": () => { const B = "#b8853a", L = "#e6bf74", D = "#7e5620", E = "#3a2610", K = "#2a2622", S = "#d8a04a";
+        const at = [[12.8, 9.4], [17, 9.2], [21.2, 9.7], [12.8, 15.3], [17, 15.2], [21.2, 15.4]]; // round and all one size: no uv
+        return { name: "Daleclaw", tags: ["common"], fur: "#a98a5e", shade: "#806440", stripes: false, legs: ["#7e5620", "#b8853a"], paw: "#3a2e20", sleeves: true, iris: "#8fd8ff", rimDark: "#c8a468", tail: { ring: "#6a5030" },
+        body: [{ f: B, s: E, w: 0.45, uv: true, low: true, d: "M5 -1H8H13H19.4L20.4 5L21.4 10L22.6 24H17L14.5 22L12 20L6.6 15.8L4.5 11.4L4.4 10L4.6 5Z" },
+            { s: E, w: 0.45, uv: true, low: true, d: "M9.6 -0.6L9.4 5V17.4M14 -0.6L14.2 5L14.4 23.4" }, { s: L, w: 0.7, uv: true, d: "M5.8 0.4H19" },
+            { f: E, o: 0.5, d: at.map(([x, y]) => ell(x + 0.4, y + 0.5, 1.6, 1.6)).join("") }, { f: S, s: E, w: 0.3, d: at.map(([x, y]) => ell(x, y, 1.5, 1.5)).join("") }, { f: "#fff0c4", d: at.map(([x, y]) => ell(x - 0.45, y - 0.5, 0.45, 0.45)).join("") },
+            { f: K, s: E, w: 0.4, uv: true, d: "M-0.8 -1.2H5.2L5 2.5L4.6 5V7.5V10.2H-0.8Z" }, { s: L, w: 0.65, uv: true, d: "M0.6 -0.9V2.5V5V9.8M2.2 -0.9V2.5V5V9.9M3.8 -0.9L3.7 2.5L3.6 5V10" }],
+        leg: [{ up: true, uv: true, hind: true, f: B, d: "M-3 -4H24V11H-3Z" }, { up: true, hind: false, f: B, d: "M-1 -5.5H11V5.5H-1Z" }, { f: B, d: "M-2 -5.5H7V5.5H-2Z" }, { f: K, d: "M6.6 -5.5H10V5.5H6.6Z" }],
+        behind: [{ f: B, s: E, w: 0.35, d: "M3.2 4.4Q3 -0.6 6.5 -0.8Q10 -0.6 9.8 4.4Z" }],
+        top: [{ f: B, s: E, w: 0.35, d: "M3.4 4.2Q3.8 1 6.5 0.9Q9.2 1 9.6 4.2Q6.5 3.2 3.4 4.2Z" }, { s: E, w: 1.5, d: "M6.2 2.2L1.6 -0.1" }, { s: L, w: 0.8, d: "M6.2 2.2L1.8 0" }, { s: "#9fd8f4", w: 0.6, d: "M4 -0.3L3.2 2" }, { f: K, s: E, w: 0.35, d: ell(1, -0.5, 1.7, 1.9) }, { f: "#7cd0ff", d: ell(0.8, -0.5, 1.05, 1.25) }, { f: "#ffffff", d: ell(0.5, -1, 0.35, 0.4) },
+            { f: D, s: E, w: 0.3, d: "M3.7 0.6H5.3V-0.8H3.7ZM9 1.2H10.8V-0.4H9Z" }, { f: "#fff2b8", s: E, w: 0.3, d: "M3.6 -0.8V-2.8Q4.5 -4 5.4 -2.8V-0.8ZM8.9 -0.4V-2.4Q9.9 -3.6 10.9 -2.4V-0.4Z" }] }; },
+    // a hunter for hire: pale grey cloth under small green plates, a red-brown edge on each, chips of bare metal at the edges; a pack with two nozzles, a
+    // short sand-coloured cape over one shoulder; the helmet pushed up (b13-plates/w1: each plate lies over the next at the shoulder)
+    "clove-scone": () => { const T = "M7 2M22 5", C = "#c6c8c4", D = "#989b98", G = "#6f9a68", H = "#4a6e48", E = "#2c3a2a", R = "#a84a30", M = "#e2e6e2", Y = "#d8a83a";
+        return { name: "Boba Purrfett", tags: ["common"], fur: "#c09468", shade: "#96704a", stripes: false, legs: [D, C], paw: "#7c5a3c", sleeves: true, rimDark: "#b8c0b4",
+        body: [{ f: C, uv: true, d: "M-0.6 -0.9H5H10H15H21V10.6H-0.6Z" }, { s: D, w: 0.45, uv: true, d: "M7.2 5L8.4 8.4M12.4 6L12 9.8M16.8 2L18 6" }, { f: "#8a5a34", s: "#4a2e18", w: 0.35, uv: true, d: band(13.2, 1.7) }, { f: Y, s: "#4a2e18", w: 0.3, uv: true, d: "M13.2 5.4H14.9V7.4H13.2Z" },
+            { f: G, s: E, w: 0.4, uv: true, d: "M1 2.6L5.6 2.2L6.2 6.8L2.4 8.4L0.6 6.2Z" }, { f: G, s: E, w: 0.4, uv: true, d: "M7.4 3.6L11.4 3.4L11.6 7.2L8 7.8Z" }, { f: G, s: E, w: 0.4, uv: true, d: "M16 1.8L20 2.2L19.6 6.6L16.4 6.2Z" }, { s: R, w: 0.6, uv: true, d: "M1.4 3.4L5 3.1M7.9 4.4L11 4.2M16.6 2.7L19.4 3" },
+            { f: M, uv: true, d: "M5.4 6L6.1 6.8L4.6 7.3ZM11.5 6.4L11.6 7.2L10.6 7.3ZM19.7 5.6L19.6 6.6L18.8 6.4Z" },
+            { f: "#c8b48a", s: "#7a6844", w: 0.35, uv: true, low: true, d: "M-0.4 -0.9H4.6Q5.4 4 6.4 9.6L5.2 12.6L4.4 11L3 13.4L2 11.4L0.6 12.2Q-0.6 6 -0.4 -0.9Z" }, { s: "#9a865c", w: 0.4, uv: true, low: true, d: "M1.6 0Q2.4 5 2 10.8M3.4 0Q4.4 5 4.6 10.4" },
+            { f: H, s: E, w: 0.4, d: "M11.4 3.4V-4Q11.4 -5.6 12.8 -5.6Q14.2 -5.6 14.2 -4V3.4ZM16.8 3.4V-4Q16.8 -5.6 18.2 -5.6Q19.6 -5.6 19.6 -4V3.4Z" + T }, { f: G, s: E, w: 0.4, d: "M13.4 4V-3.4H17.6V4Z" + T }, { f: R, s: E, w: 0.35, d: "M14 -3.4L15.5 -8L17 -3.4Z" + T }, { f: Y, d: "M13.7 -0.6H17.3V0.8H13.7Z" + T }, { f: "#5c625c", s: E, w: 0.35, d: "M11 3.4H14.6L15 5.4H10.6ZM16.4 3.4H20L20.4 5.4H16Z" + T }, { s: "#a8c8a0", w: 0.5, d: "M12.2 -4V2M17.6 -4V2" + T }],
+        leg: [{ up: true, uv: true, hind: true, f: C, d: "M-3 -4H24V10.8H-3Z" }, { up: true, hind: false, f: C, d: "M0 -5.5H11V5.5H0Z" }, { up: true, hind: false, f: Y, s: E, w: 0.4, d: "M0.4 -3.6Q3.6 -4.8 6 -2.6L6.2 2.4Q3.4 4.4 0.4 3.2Z" }, { hind: false, f: C, d: "M-1 -5.5H8V5.5H-1Z" }, { f: G, s: E, w: 0.35, d: "M3.4 -3.6H7.6V3.6H3.4Z" }, { s: R, w: 0.5, d: "M4.4 -3V3" }],
+        behind: [{ f: G, s: E, w: 0.4, d: "M2.6 4.6Q1.8 -3 6.5 -3.2Q11.2 -3 10.4 4.6Z" }],
+        top: [{ f: G, s: E, w: 0.4, d: "M2.8 4.4Q3 -2 6.5 -2.2Q10 -2 10.2 4.4Q8.4 3.6 6.5 3.6Q4.6 3.6 2.8 4.4Z" }, { f: R, d: "M3.4 -0.4Q6.5 -1.4 9.6 -0.4L9.8 1.7L7.5 1.4V3.7H5.5V1.4L3.2 1.7Z" }, { f: "#1e241e", s: E, w: 0.25, d: "M3.9 0.1Q6.5 -0.8 9.1 0.1L9.2 1.1L7 0.8V3.6H6V0.8L3.8 1.1Z" }, { f: M, d: "M8.6 -1.5L9.4 -0.9L8.7 -0.7Z" }, { s: E, w: 0.5, d: "M10.6 2.6V-3.8" }, { f: Y, d: ell(10.6, -4, 0.6, 0.6) }] }; },
+    // someone's costume of a green riding dinosaur: a suit with a pale quilted belly and a zip, three soft felt plates, a red saddle with a white rim,
+    // orange boots; the hood lies back, the cat's own face is free (b13-saddle/w3: a high front and back, the seat between them, a strap below)
+    "clove-tart": () => { const G = "#58b04a", D = "#36782e", L = "#8ed67e", W = "#f6f2e4", R = "#d8362a", E = "#234a1e", O = "#e08030", T = "M7 2M22 5";
+        return { name: "Meowshi", tags: ["common"], fur: "#e8a860", shade: "#c07e3c", stripes: false, legs: [D, G], paw: O, sleeves: true, tail: { c: G, w: 4.6 },
+        body: [{ f: G, uv: true, d: "M-0.6 -0.9H5H10H15H21V10.6H-0.6Z" }, { f: W, uv: true, d: "M-0.6 6.2Q3 7.6 7 7.4H13Q17 7.4 19 8.6V10.6H-0.6Z" }, { s: "#d2ccb2", w: 0.4, uv: true, d: "M3.4 7.4V10.4M7 7.4V10.4M10.6 7.4V10.4M14.2 7.6V10.4" }, { s: E, w: 0.35, uv: true, d: "M-0.4 6.2Q3 7.6 7 7.4H13Q17 7.4 19 8.6" },
+            { f: O, s: "#8a3e12", w: 0.4, d: "M19.6 4.6Q19.4 0 22 -1.4Q24.4 1 24 5.6ZM23.6 5.6Q24.4 2 27 1.6Q28 4.6 26.4 7.6Z" + T }, { s: L, w: 0.6, uv: true, d: "M1 0.4H6.4" },
+            { f: W, s: E, w: 0.4, d: "M8 5.4Q7.4 -0.2 9.8 -1.2Q11.4 -1.2 12 0.4Q14 1.6 16 0.4Q17 -1.8 18.8 -1.2Q20.4 0.6 19.6 5.4Q18.6 8 13.8 8.2Q9 8 8 5.4Z" + T }, { f: R, s: "#6e120c", w: 0.35, d: "M9.2 5Q8.8 0.6 10.2 -0.1Q11 0 11.4 1.3Q14 3 16.8 1.3Q17.6 -0.4 18.4 0Q19.2 1.4 18.5 5Q17.4 6.8 13.8 7Q10.2 6.8 9.2 5Z" + T }, { s: "#ff9a8a", w: 0.6, d: "M10.6 3Q13.8 4.8 17.4 3" + T },
+            { s: "#6e4a2a", w: 0.8, uv: true, d: "M11.4 5.4V7.5V10.2" }],
+        leg: [{ up: true, uv: true, hind: true, f: G, d: "M-3 -4H24V10.8H-3Z" }, { up: true, hind: false, f: G, d: "M0 -5.5H11V5.5H0Z" }, { f: G, d: "M-1 -5.5H7V5.5H-1Z" }, { f: O, d: "M5.6 -5.5H10V5.5H5.6Z" }, { f: "#ffb870", s: "#8a3e12", w: 0.35, d: "M4.8 -5.6H6.6V5.6H4.8Z" }],
+        behind: [{ f: D, s: E, w: 0.4, d: "M0.8 11Q-0.6 4.6 3 2.4Q6.5 0.6 10 2.4Q13.6 4.6 12.2 11L10.8 13H2.2Z" }, { f: O, s: "#8a3e12", w: 0.35, d: "M4.8 2.2Q5 -0.8 6.6 -1.2Q8.2 -0.8 8.4 2.2Z" }],
+        top: [{ f: G, s: E, w: 0.35, d: "M1.6 10.4Q3.6 12 6.5 12.2Q9.4 12 11.4 10.4L12 12Q9.8 13.8 6.5 14Q3.2 13.8 1 12Z" }, { f: "#e8e4d4", s: E, w: 0.25, d: "M6 12.2H7V14H6Z" }] }; },
+    // a princess: a rose satin gown, soft folds fanning from the waist, a pale lace at the foot, puffed sleeves, a blue brooch at the neck, long white
+    // gloves, a small gold crown between two ears in sight (b13-gown/w4: satin folds, broad light beside deep fold; w2: bell skirt, puffed sleeves)
+    "clove-roll": () => { const P = "#f49ab8", D = "#d4668e", L = "#ffd2e0", E = "#8a2e52", W = "#fff6f8", G = "#f2c038", K = "#8a5a10";
+        return { name: "Purrincess Peach", tags: ["common"], fur: "#f4dcae", shade: "#d8b67c", stripes: false, iris: "#5aa8e8", legs: [D, P], paw: W, sleeves: true, tail: { w: 4.6 },
+        body: [{ f: W, s: "#c88aa2", w: 0.35, uv: true, low: true, d: "M7.4 13H12H17H22L23.4 24H18H13L8.4 16Z" }, { f: P, s: E, w: 0.4, uv: true, low: true, d: "M6 -1H10H15H20.6Q21.8 5 22.8 14.6" + [0, 1, 2, 3, 4, 5, 6].map(i => `Q${r2(21.7 - i * 2.3)} 18.4 ${r2(20.5 - i * 2.3)} 14.8`).join("") + "Q6.2 8 6 -1Z" },
+            { f: D, o: 0.75, uv: true, low: true, d: "M7.6 2Q9 8 9 15.4L11 15.6Q9.8 8 7.6 2ZM8 1.4Q12 7 13.2 15.6L15.4 15.6Q13.4 7 8 1.4ZM8.6 0.9Q15.4 5 17.6 15.6L19.8 15.4Q17 5 8.6 0.9Z" },
+            { f: P, uv: true, d: "M-0.6 -0.9H6.6V2.5V5V7.5V10.4H-0.6Z" }, { s: E, w: 0.4, uv: true, d: "M-0.4 -0.6H6.4" }, { s: D, w: 1.1, uv: true, d: "M6.6 -0.7V2.5V5V7.5V9.8" }, { f: W, s: "#d8a4b8", w: 0.3, uv: true, d: "M-0.8 -1H1.2L1.8 2.5L1.4 5L1.8 7.5L1 10H-0.8Z" }, { f: L, s: E, w: 0.4, uv: true, low: true, d: oval(4, 8, 2.9, 3.4) }, { s: D, w: 0.5, uv: true, low: true, d: "M3 5.4Q3.6 6.4 3.4 7.4M5 5.4Q5 6.4 4.6 7.4" }],
+        leg: [{ up: true, uv: true, hind: true, f: P, d: "M-3 -4H24V11H-3Z" }, { up: true, hind: false, f: W, d: "M3 -5.5H11V5.5H3Z" }, { hind: false, f: W, d: "M-1 -5.5H10V5.5H-1Z" }, { hind: false, s: "#d8a4b8", w: 0.4, d: "M2.6 -5V5" }],
+        top: [{ f: G, s: K, w: 0.35, d: "M4.9 3.2L4.5 0.1L5.7 1.4L6.5 -0.8L7.3 1.4L8.5 0.1L8.1 3.2Q6.5 2.7 4.9 3.2Z" }, { f: "#e0384a", d: ell(6.5, 1.9, 0.5, 0.55) },
+            { f: G, s: K, w: 0.3, d: ell(6.5, 13, 1.5, 1.3) }, { f: "#4aa0e0", d: ell(6.5, 13, 0.95, 0.8) }, { f: "#d8f0ff", d: ell(6.2, 12.7, 0.3, 0.3) }] }; }
 };
 for (const id in recast) {
     const r = recast[id]();
