@@ -90,5 +90,10 @@
  "overgrown": {"seed":"74B256","style":"TONAL_SPOT","error":0.047},
  "puzzlehat": {"seed":"8F6F75","style":"EXPRESSIVE","error":0.058},
  "pampas": {"seed":"9A1F22","style":"TONAL_SPOT","error":0.058},
- "tavernsea": {"seed":"30B8AC","style":"RAINBOW","error":0.041}
+ "tavernsea": {"seed":"30B8AC","style":"RAINBOW","error":0.041},
+ "leapoffaith": {"seed":"926F69","style":"RAINBOW","error":0.057},
+ "crystalmenu": {"seed":"3A8187","style":"EXPRESSIVE","error":0.09},
+ "huntcamp": {"seed":"A26A3E","style":"VIBRANT","error":0.046},
+ "crowbar": {"seed":"A46941","style":"RAINBOW","error":0.047},
+ "hungryship": {"seed":"524410","style":"VIBRANT","error":0.034}
 }

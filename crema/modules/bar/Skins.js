@@ -3774,13 +3774,13 @@ const recast = {
             { s: "#4a4c46", w: 0.3, d: "M10.9 5.2L10.2 6.4L10.9 7.6L10.3 9M10.2 6.4L9.6 6.6" }, { f: C, o: 0.75, d: oval(2.2, 9.4, 0.6, 0.45) }] }; },
     // a red quilted body warmer over a denim jacket and jeans: few thick rows, each bulging between its seams, the jacket's hem and collar
     // showing; white shoes (b12-vest/w6: the light on top of each roll, small creases at the seams)
-    "almond-loaf": () => { const V = "#cf3b22", E = "#6e160c", J = "#5f8ec2", N = "#3c5f94", D = "#25406c", X = [-0.5, 2.6, 5.7, 8.8, 11.9];
-        const roll = (x, w) => `M${x} -0.7Q${r2(x + w / 2)} -1.7 ${r2(x + w)} -0.7V2.5V5V7.5V10.2Q${r2(x + w / 2)} 11.1 ${x} 10.2V7.5V5V2.5Z`;
+    "almond-loaf": () => { const V = "#cf3b22", E = "#6e160c", J = "#5f8ec2", N = "#3c5f94", D = "#25406c", X = [-0.5, 3.3, 7.1, 10.9];
+        const roll = (x, w) => `M${x} -0.7Q${r2(x + w / 2)} -1.3 ${r2(x + w)} -0.7V2.5V5V7.5V10.2Q${r2(x + w / 2)} 11.1 ${x} 10.2V7.5V5V2.5Z`;
         return { name: "Marty McFluff", tags: ["common"], fur: "#c98d58", shade: "#a06a3a", stripes: false, legs: [D, N], paw: "#f2f0ea", sleeves: true,
         body: [{ f: N, uv: true, d: "M14 -0.9H18H21V10.6H14Z" }, { s: "#d8a048", w: 0.35, uv: true, d: "M18.6 0.6Q19.4 5 18.6 10" }, { f: J, s: D, w: 0.35, uv: true, d: "M14.4 -0.9H17V2.5V5V7.5V10.5H14.4Z" }, { s: "#d8a048", w: 0.3, uv: true, d: "M16.3 0V10" },
-            ...X.map(x => ({ f: V, s: E, w: 0.4, uv: true, d: roll(x, 3.1) })), { s: "#f0785c", w: 0.6, uv: true, d: X.map(x => `M${r2(x + 1.1)} 0.6Q${r2(x + 1.7)} 3 ${r2(x + 1.2)} 5.6`).join("") }, { s: E, w: 0.3, uv: true, d: X.slice(1).map(x => `M${x} 3L${r2(x + 0.8)} 3.5M${x} 6.4L${r2(x - 0.8)} 6.9`).join("") }],
-        leg: [{ up: true, uv: true, hind: true, f: N, d: "M-3 -4H24V11H-3Z" }, { up: true, hind: true, f: N, d: "M2 -5H11V5H2Z" }, { up: true, hind: false, f: J, d: "M0 -5.5H11V5.5H0Z" }, { hind: false, f: J, d: "M-1 -5.5H8V5.5H-1Z" }, { hind: false, f: "#a8c6e6", s: D, w: 0.3, d: "M6 -5.6H8V5.6H6Z" }, { hind: true, s: "#d8a048", w: 0.35, d: "M6.8 -5V5" }],
-        top: [{ f: J, s: D, w: 0.35, d: "M2 10.2Q4 11.7 6.5 12L4.8 14L1.4 12.4ZM11 10.2Q9 11.7 6.5 12L8.2 14L11.6 12.4Z" }] }; },
+            ...X.map(x => ({ f: V, s: E, w: 0.4, uv: true, d: roll(x, 3.8) })), { s: "#dc5238", w: 1, uv: true, d: X.map(x => `M${r2(x + 1.6)} 0.8Q${r2(x + 2)} 2.6 ${r2(x + 1.7)} 4.6`).join("") }, { s: E, w: 0.3, uv: true, d: X.slice(1).map(x => `M${x} 3L${r2(x + 0.8)} 3.5M${x} 6.4L${r2(x - 0.8)} 6.9`).join("") },
+            { f: J, s: D, w: 0.35, uv: true, d: "M-0.8 -1H2.4L2.6 2.5L2.8 5L4.6 8.6L1.4 10.2L-0.8 9Z" }, { s: D, w: 0.3, uv: true, d: "M0.8 -0.8L1.2 5L1.8 8.6" }],
+        leg: [{ up: true, uv: true, hind: true, f: N, d: "M-3 -4H24V11H-3Z" }, { up: true, hind: true, f: N, d: "M2 -5H11V5H2Z" }, { up: true, hind: false, f: J, d: "M0 -5.5H11V5.5H0Z" }, { hind: false, f: J, d: "M-1 -5.5H8V5.5H-1Z" }, { hind: false, f: "#a8c6e6", s: D, w: 0.3, d: "M6 -5.6H8V5.6H6Z" }, { hind: true, s: "#d8a048", w: 0.35, d: "M6.8 -5V5" }] }; },
     // a very tall friend's long coat: shag in the outline at the belly, the legs, the cheeks and the crown, two browns; one broad strap across
     // with silver clips (b12-shag/w5: long ragged locks at the belly, w3: they hang over the feet, w6: strands in two browns)
     "molasses-loaf": () => { const F = "#8a5832", D = "#5c3819", L = "#b07c4c", E = "#3e2410";

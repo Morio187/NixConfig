@@ -14466,6 +14466,10 @@
     "house": false,
     "pen": "rooftop",
     "icons": {}
+   },
+   "system": {
+    "seed": "926F69",
+    "style": "RAINBOW"
    }
   },
   {
@@ -14574,6 +14578,10 @@
     "house": false,
     "pen": "crystalcave",
     "icons": {}
+   },
+   "system": {
+    "seed": "3A8187",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -14682,6 +14690,10 @@
     "house": false,
     "pen": "huntgear",
     "icons": {}
+   },
+   "system": {
+    "seed": "A26A3E",
+    "style": "VIBRANT"
    }
   },
   {
@@ -14790,6 +14802,10 @@
     "house": false,
     "pen": "labgrime",
     "icons": {}
+   },
+   "system": {
+    "seed": "A46941",
+    "style": "RAINBOW"
    }
   },
   {
@@ -14898,6 +14914,10 @@
     "house": false,
     "pen": "galleydark",
     "icons": {}
+   },
+   "system": {
+    "seed": "524410",
+    "style": "VIBRANT"
    }
   }
  ]
