@@ -39,7 +39,7 @@ import "Older.js" as Older
 // "girder" (a steel beam's two wide flanges, the panel between them), "quoins" (stones of uneven height and depth up both sides, bare wall between some), "turf" (a slab broken at its
 // lower corners, a strip of grass on it) and "habitat" (canvas over hoops, three shallow bulges a side, a zip). The older looks' first five: "vanity" (a mirror
 // with round upper corners, bulbs round it, a shelf at its foot), "outrigger" (a hull, a slender float lashed below it), "collar" (round shoulders, a white collar with two points, cuffs),
-// "clapboard" (boards stepping out down both sides, small balloons on strings over the top) and "awning" (a tent wider at its foot, a striped scalloped awning, pegs). Their second and third eight and group ten are in Older.js. "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
+// "clapboard" (boards stepping out down both sides, small balloons on strings over the top) and "awning" (a tent wider at its foot, a striped scalloped awning, pegs). Their second and third eight and groups ten and eleven are in Older.js. "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
 // outline runs again 3 px inside, in a thinner line (trim "double"). A button's face draws its own kind (QuickToggle).
 Shape {
     id: root
@@ -161,7 +161,8 @@ Shape {
         longhouse: [Theme.c.brass, Qt.lighter(Theme.c.brass, 1.5), mid], lane: [Theme.c.brass, Theme.dark ? Theme.c.sunken : Theme.c.ink, mid], hedge: [Theme.dark ? Qt.darker(Theme.c.sage, 1.4) : Theme.c.sage, Theme.c.sage, mid],
         shutters: [Theme.dark ? Qt.darker(Theme.c.liquid, 1.4) : Theme.c.liquid, Theme.c.brass, mid], steamer: [Theme.c.brass, Theme.c.brass, mid],
         tendrils: [Qt.darker(Theme.c.cherry, 1.35), Theme.c.cherry, mid], handheld: [Theme.c.brass, mid, mid], tablet: [Theme.c.brass, Theme.c.brass, mid], lattice: [Theme.c.brass, Theme.c.brass, mid],
-        greenhouse: [Theme.c.foam, Theme.c.brass, mid], scrapcube: [Theme.c.brass, Theme.c.liquid, mid], clipboard: [Theme.c.brass, mid, mid], prowrock: [Theme.c.brass, Qt.darker(Theme.c.brass, 1.35), mid] })[kind] ?? null
+        greenhouse: [Theme.c.foam, Theme.c.brass, mid], scrapcube: [Theme.c.brass, Theme.c.liquid, mid], clipboard: [Theme.c.brass, mid, mid], prowrock: [Theme.c.brass, Qt.darker(Theme.c.brass, 1.35), mid],
+        pelt: [Theme.c.brass, Qt.lighter(Theme.c.brass, Theme.dark ? 1.35 : 1.8), mid], shelf: [Qt.darker(Theme.c.brass, Theme.dark ? 2.2 : 2.4), Qt.lighter(Theme.c.brass, 1.35), mid], cabinet: [Theme.c.brass, Theme.c.foam, mid], tube: [Theme.c.brass, Theme.c.liquid, mid], bumper: [Theme.c.brass, Qt.lighter(Theme.c.brass, 1.3), mid] })[kind] ?? null
     function five(n: int): string {
         const w = width, h = height, t = tall, y = rise, m = w / 2;
         if (w <= 0) return "";

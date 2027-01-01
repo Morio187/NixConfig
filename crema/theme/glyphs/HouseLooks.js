@@ -6,7 +6,7 @@
 // couch, "staple": Paper company, "patch": Valley farm, "heart": Dream house, "jasmine": Uncle's tea shop, "pass": Yes, chef, "saucer": Cup and saucer, "candy": Dalgona game, "gazebo": Small-town
 // refill, "calling": Phantom roast, "hull": Ship's cat, "bins": Macrodata refill, "hearth": Twenty-two minutes, "lumen": Hollow roast, "carved": Temple of crumb, "barrel": Bigger boat, "luggage": Marmalade platform,
 // "ribbon": Pastry box pink, "stamp": Border stamp, "gilt": Golden tree, "marble": Underworld espresso, "shelter": Vault brew,
-// "visor": Orange power suit, "wetpaint": Ink turf, "inkwash": Sumi-e sunrise, "isles": Impossible pour, "hedge": Garden honk, "deepbrass": Rapture deco, "galley": Kitchen on fire, "scraps": Roll the roast, "icefall": Summit strawberry, "ranger": Fire lookout, "nightwatch": Gaslamp hunt, "crewship": Emergency meeting, "sealab": Deep base, "frontier": Frontier town, "kraft": Cardboard box, "boulevard": Sunset city, "coinop": Invaders, "thicket": Overgrown city, "riddler": Puzzle top hat, "reedwind": Pampas wind, "deckhand": Tavern at sea, "rooftop": Leap of faith, "crystalcave": Crystal menu, "huntgear": Hunt camp, "labgrime": Crowbar, "galleydark": Hungry ship, "sparring": Street dojo, "foghush": Ash fog, "minegear": Mine shaft, "paintwall": Paint on the wall, "castlehall": Whip and candle, "embergear": Heat generator, "drainworks": Industrial rain, "ashkeep": Ash and bonfire, "skyruin": Floating garden ruin, "redfield": Potato farm, "coldhearth": Frost axe, "lanenight": White Russian lane, "wintercare": Hedge maze roast, "harbouroven": Bakery by the sea, "brothhouse": Noodle-shop dojo). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
+// "visor": Orange power suit, "wetpaint": Ink turf, "inkwash": Sumi-e sunrise, "isles": Impossible pour, "hedge": Garden honk, "deepbrass": Rapture deco, "galley": Kitchen on fire, "scraps": Roll the roast, "icefall": Summit strawberry, "ranger": Fire lookout, "nightwatch": Gaslamp hunt, "crewship": Emergency meeting, "sealab": Deep base, "frontier": Frontier town, "kraft": Cardboard box, "boulevard": Sunset city, "coinop": Invaders, "thicket": Overgrown city, "riddler": Puzzle top hat, "reedwind": Pampas wind, "deckhand": Tavern at sea, "rooftop": Leap of faith, "crystalcave": Crystal menu, "huntgear": Hunt camp, "labgrime": Crowbar, "galleydark": Hungry ship, "sparring": Street dojo, "foghush": Ash fog, "minegear": Mine shaft, "paintwall": Paint on the wall, "castlehall": Whip and candle, "embergear": Heat generator, "drainworks": Industrial rain, "ashkeep": Ash and bonfire, "skyruin": Floating garden ruin, "redfield": Potato farm, "coldhearth": Frost axe, "lanenight": White Russian lane, "wintercare": Hedge maze roast, "harbouroven": Bakery by the sea, "brothhouse": Noodle-shop dojo, "snowinn": Northern crest, "farmcoord": Dust bowl, "basementoffice": The truth is in there, "parceldock": Delivery city, "porchdojo": Wax on). Their marks are the house's, unchanged (House.js, and the shared skeletons it draws in its pen:
 // Glyphs.houseMark); their props are their own, drawn here in the house pen and by its rule (House.rule: a 24 px grid,
 // strokes centred in 3..21, outer corners 2 px and inner 1 px, round caps and joins, an outline with at most one solid
 // accent, the stroke 1.5 real px and the `s` variant at 18 px and under). HouseGlyph draws them.
@@ -1674,6 +1674,116 @@ var brothhouse = {
         fill: "M8 5.8h8v2.4H8Z" }
 };
 
+// Northern crest: what hangs and stands in a mountain inn
+var snowinn = {
+    // the launcher: a log house under a steep roof, two snow peaks behind; the roof solid
+    prop_passhouse: { d: "M7 14v6.5h10.4V14M10.6 20.5v-4h3.2v4M1.4 20.5h21M1.4 13L6.6 4.4L8.8 7.8M15.6 7L17.8 3.6L22.8 12.4",
+        fill: "M12.2 6.4L20 13.2L18.6 15L12.2 9.8L5.8 15L4.4 13.2Z" },
+    // the tool: a smith's hammer, one face square, one drawn to a wedge; the handle solid
+    prop_forgehammer: { d: "M3.4 5.4H14.6Q17 5.6 21 8.2L20.4 9.6Q16.6 10.6 14.6 10.6H3.4Z",
+        fill: "M8 10.6h2.6L11.4 21.4H7.2Z" },
+    // the battery: a round stoppered flask with a wrapped neck, filling; the stopper and the wrap solid
+    prop_redbottle: { d: "M9.6 7.4v2.4A6 6 0 1 0 14.4 9.8V7.4",
+        fill: "M9.8 2h4.4v2.2H9.8ZM8.8 5.2h6.4v2.2H8.8Z", level: "M9.6 9.2v.6A6 6 0 1 0 14.4 9.8v-.6Z" },
+    // the money: a worn coin with a mountain on it; the mountain solid
+    prop_septcoin: { d: "M20.8 12A8.8 8.8 0 1 1 3.2 12A8.8 8.8 0 1 1 20.8 12Z",
+        fill: "M5.6 15.8L10 8.4L12.2 11.8L14 9.6L18.4 15.8Z" },
+    // the counter: a wheel of cheese from above, one wedge pulled out; the wedge solid
+    prop_cheesewheel: { d: "M11 12.6L17.6 6.2A9 9 0 1 0 19.8 15.4ZM6.6 10.2v.2M7.4 15.6v.2M11.4 17.6v.2",
+        fill: "M14 11.6L20.4 5.2Q23 8.6 22.4 13.8Z" },
+    // the tray: a banded chest; the lock and the bands solid
+    prop_ironchest: { d: "M3 11.4Q3 5 7.4 5H16.6Q21 5 21 11.4V20H3ZM3 11.4H21",
+        fill: "M5.4 5.6h2v14.4h-2ZM16.6 5.6h2v14.4h-2ZM10.2 10h3.6v4.4h-3.6Z" }
+};
+
+// Dust bowl: a farmhouse with a rocket scientist upstairs
+var farmcoord = {
+    // the launcher: a farmhouse with a porch, lines of dust in the wind beside it; the roof solid
+    prop_dustfarm: { d: "M6.4 11V20.5H17.6V11M10.4 20.5V15h3.2v5.5M1.6 20.5H22.4M1.4 13h2.8M1.4 16.6h2.8M19.8 14.6h2.8M19.8 11h1.6",
+        fill: "M12 3.4L20.6 9.4V11.4H3.4V9.4Z" },
+    // the tool: a big spanner for the tractor; its shaft solid
+    prop_fieldspanner: { d: "M15.05 1.29L17.04 2.96L14.72 5.72L17.79 8.29L20.1 5.53L22.09 7.2L19.44 10.98L15.37 11.48L12 8.65L11.78 4.56ZM6.22 15.55L9.59 18.38L9.55 21.22L6.68 22.46L2.69 19.12L3.42 16.08Z",
+        fill: "M12.38 8.98L14.99 11.16L9.2 18.06L6.6 15.87Z" },
+    // the battery: a slatted cell with a handle, filling; its two contacts solid
+    prop_fuelcell: { d: "M5 7h14v13.5H5ZM8.6 7V4.4h6.8V7",
+        fill: "M2.6 10.4H5v2.4H2.6ZM2.6 15H5v2.4H2.6Z", level: "M5 7h14v13.5H5Z" },
+    // the money: a seed packet with one grain on it; the grain solid
+    prop_seedpacket: { d: "M5 3h14v18H5ZM5 6.6h14M8 18.2h8",
+        fill: "M12 9Q15.4 11 14.8 14Q14 16.6 12 16.8Q10 16.6 9.2 14Q8.6 11 12 9Z" },
+    // the counter: three books on a board, one leaning; the leaning one solid
+    prop_booklean: { d: "M4 5h4v14.4H4ZM8 7.4h3.4v12H8M2 20.6h20M4 8h4M4 16.4h4M8 10.4h3.4",
+        fill: "M16.98 5.59L20.42 6.65L16.44 19.65L13 18.6Z" },
+    // the tray: an old wireless set with a round top; its dial and knobs solid
+    prop_farmradio: { d: "M4 20.5V11Q4 4 12 4Q20 4 20 11V20.5ZM7.4 10.6h5M7.4 13h5M7.4 8.2h5M4 16.4h16",
+        fill: "M17.9 10.4A1.9 1.9 0 1 1 14.1 10.4A1.9 1.9 0 1 1 17.9 10.4ZM9.1 18.4A1.1 1.1 0 1 1 6.9 18.4A1.1 1.1 0 1 1 9.1 18.4ZM17.1 18.4A1.1 1.1 0 1 1 14.9 18.4A1.1 1.1 0 1 1 17.1 18.4Z" }
+};
+
+// The truth is in there: a desk in a basement
+var basementoffice = {
+    // the launcher: a listening dish on its frame; the dish solid
+    prop_radiomast: { d: "M12 14.4L7 20.5h10L12 14.4M4 20.5h16M14 8.6L19.6 3M17.2 2.6a4 4 0 0 1 3 3",
+        fill: "M4.4 4.6Q3.6 15.6 16.8 16Q14.4 14.6 10.6 10.8Q6.6 6.8 4.4 4.6Z" },
+    // the tool: a torch held up, a cone of light; the torch solid
+    prop_penlight: { d: "M13.6 7.4L15.2 2.4M16.6 10.4L21.6 8.8M15.6 8.4L20 4",
+        fill: "M12.27 7.2L16.8 11.73L15.38 13.14L13.05 13.64L5.56 21.13L2.87 18.44L10.36 10.95L10.86 8.62Z" },
+    // the battery: a reel of tape, filling; its hub solid
+    prop_taperoll: { d: "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12ZM13.5 5.9A1.5 1.5 0 1 1 10.5 5.9A1.5 1.5 0 1 1 13.5 5.9ZM8.3 15A1.5 1.5 0 1 1 5.3 15A1.5 1.5 0 1 1 8.3 15ZM18.7 15A1.5 1.5 0 1 1 15.7 15A1.5 1.5 0 1 1 18.7 15Z",
+        fill: "M14.1 12A2.1 2.1 0 1 1 9.9 12A2.1 2.1 0 1 1 14.1 12Z", level: "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12Z" },
+    // the money: a coin for the pay phone with a slot cut in; the slot solid
+    prop_phonecoin: { d: "M20.8 12A8.8 8.8 0 1 1 3.2 12A8.8 8.8 0 1 1 20.8 12ZM12 3.2v1.8M12 19v1.8M3.2 12H5M19 12h1.8",
+        fill: "M10.6 7h2.8v10h-2.8Z" },
+    // the counter: an open card box, one card standing up; the card solid
+    prop_indexbox: { d: "M3 11.4h18v9.1H3ZM5 11.4V8.4h6M19 11.4V8.4h-1.4M10 15.8h4",
+        fill: "M11.6 3.6h6.2v7h-6.2Z" },
+    // the tray: a board with three notes joined by a thread; one note solid
+    prop_boardpins: { d: "M2.6 4h18.8v15.6H2.6ZM5.2 7h4.4v3.8H5.2ZM13.6 13.4h5v3.6h-5ZM9.6 9L14 8.4M16.4 10.6V13.4",
+        fill: "M14 6.4h4.8v4.2H14Z" }
+};
+
+// Delivery city: the loading dock of a parcel firm
+var parceldock = {
+    // the launcher: three round towers, a tube between them; the middle one solid
+    prop_domecity: { d: "M2.6 20.5V12.6Q2.6 9.8 5 9.8Q7.4 9.8 7.4 12.6V20.5M16.6 20.5V11Q16.6 8 19 8Q21.4 8 21.4 11V20.5M7.4 14h1.4M15.2 14h1.4M1.6 20.5h20.8",
+        fill: "M8.8 20.5V7.4Q8.8 3.6 12 3.6Q15.2 3.6 15.2 7.4V20.5ZM11.4 1h1.2v3h-1.2Z" },
+    // the tool: a parcel tape cutter with its roll; the roll's core and the grip solid
+    prop_parcelgun: { d: "M15.4 9.4A6 6 0 1 1 3.4 9.4A6 6 0 1 1 15.4 9.4ZM15.2 10.6L21.4 12.4V15.4L12.6 14.8M21.4 12.4l-1.4-1.6",
+        fill: "M11.6 9.4A2.2 2.2 0 1 1 7.2 9.4A2.2 2.2 0 1 1 11.6 9.4ZM11.4 15.6h4.2l1.4 6h-4Z" },
+    // the battery: a round power cell in two cups, filling; the cups solid
+    prop_ionjar: { d: "M6 6.6V17.4M18 6.6V17.4",
+        fill: "M8 2.6h8q3 .2 3 4H5q0-3.8 3-4ZM5 17.4h14q0 3.8-3 4H8q-3-.2-3-4Z", level: "M6 6.6h12v10.8H6Z" },
+    // the money: a three-sided fare chip with round corners and a hole; the ring round the hole solid
+    prop_farechip: { d: "M10 4.6Q12 1.8 14 4.6L21.4 17.2Q22.6 20.4 19.2 20.5H4.8Q1.4 20.4 2.6 17.2Z",
+        fill: "M12 9.8A3.9 3.9 0 1 1 12 17.6A3.9 3.9 0 1 1 12 9.8ZM12 11.9A1.8 1.8 0 1 0 12 15.5A1.8 1.8 0 1 0 12 11.9Z" },
+    // the counter: a round window in the wall, a slip on the sill; the slip solid
+    prop_slipcounter: { d: "M19.4 10A7.4 7.4 0 1 1 4.6 10A7.4 7.4 0 1 1 19.4 10ZM7.4 8.2h9.2M7.4 11.4h9.2M2.4 20.5H21.6",
+        fill: "M8 14.6h8v4.6H8Z" },
+    // the tray: two parcels on a cart that floats; the lower parcel solid
+    prop_parcelcart: { d: "M8.6 3.6h6.8v5.4H8.6ZM2.6 16.4H20.4V6.4H22.4M6 20h3M14 20h3",
+        fill: "M5 9.8h12.6v5.4H5Z" }
+};
+
+// Wax on: a garage, a porch and a garden
+var porchdojo = {
+    // the launcher: a low house with a long porch and one pine; the pine solid
+    prop_porchhouse: { d: "M2.4 20.5V12.4H13.4V20.5M1.4 12.4L4.4 8.4H12L14.4 12.4M5.2 20.5V15.4h3.4v5.1M1.4 20.5h21M10.6 15.4h.8",
+        fill: "M18.6 2.6L22.4 9.6H20.8L23 15H19.6V20.5H17.6V15H14.4L16.6 9.6H15Z" },
+    // the tool: a polishing mitt; its cuff solid
+    prop_waxmitt: { d: "M7 15.6V7.4Q7 2.8 11.4 2.8Q15.8 2.8 15.8 7.4V10.4Q17.4 7.6 19.4 8.4Q21.2 9.4 20 11.8L16.8 15.6M9.8 7.2Q12.8 5.8 13 9Q12.6 11.6 10 10.6",
+        fill: "M6 16.6h11.8v4.6H6Z" },
+    // the battery: a flat round tin of wax, filling; its key on the lid solid
+    prop_waxtin: { d: "M3.4 8.6V18Q3.4 20.5 12 20.5Q20.6 20.5 20.6 18V8.6M20.6 8.6A8.6 2.9 0 1 1 3.4 8.6A8.6 2.9 0 1 1 20.6 8.6Z",
+        fill: "M10.4 1.6h3.2v3h-3.2ZM8.4 7.6h7.2v2H8.4Z", level: "M3.4 8.6V18Q3.4 20.5 12 20.5Q20.6 20.5 20.6 18V8.6Z" },
+    // the money: a small cup on a foot; the foot solid
+    prop_trophycup: { d: "M7 3.4h10v5.2Q16.6 13.6 12 14Q7.4 13.6 7 8.6ZM7 5H3.8Q3.8 10 7.6 10.4M17 5H20.2Q20.2 10 16.4 10.4M12 14v3",
+        fill: "M7.6 17h8.8v4H7.6Z" },
+    // the counter: a pail of fence paint with a brush across it; the brush's bristles solid
+    prop_paintpail: { d: "M5.4 10H18.6L17.4 20.5H6.6ZM3 7.4H13.4M5.4 10Q8 13.6 10.4 11.6T18.6 10",
+        fill: "M13.4 5.2h3.4v4.4h-3.4ZM16.8 5.8L21.4 5V9.8L16.8 9Z" },
+    // the tray: a folded training jacket with its belt round it; the belt solid
+    prop_beltfold: { d: "M4 4.4H20V20H4ZM8.4 4.4L12 9.6L15.6 4.4M12 9.6V11.6M12 17V20",
+        fill: "M3 12h18v2.6H3ZM10 11.4h4v3.8h-4ZM10.2 15.2h1.5L10.4 19H8.6ZM12.3 15.2h1.5L15.4 19h-1.8Z" }
+};
+
 for (var g in gauges)
     sprinkle[g] = lattice[g] = round[g] = piping[g] = grain[g] = tuft[g] = bean[g] = staple[g] = patch[g] = heart[g] = jasmine[g] = pass[g] =
         saucer[g] = candy[g] = gazebo[g] = calling[g] = hull[g] = bins[g] = hearth[g] = lumen[g] =
@@ -1685,7 +1795,8 @@ for (var g in gauges)
         rooftop[g] = crystalcave[g] = huntgear[g] = labgrime[g] = galleydark[g] =
         sparring[g] = foghush[g] = minegear[g] = paintwall[g] = castlehall[g] =
         embergear[g] = drainworks[g] = ashkeep[g] = skyruin[g] = redfield[g] =
-        coldhearth[g] = lanenight[g] = wintercare[g] = harbouroven[g] = brothhouse[g] = gauges[g];
+        coldhearth[g] = lanenight[g] = wintercare[g] = harbouroven[g] = brothhouse[g] =
+        snowinn[g] = farmcoord[g] = basementoffice[g] = parceldock[g] = porchdojo[g] = gauges[g];
 var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule, drawings: lattice },
     round: { rule: rule, drawings: round }, piping: { rule: rule, drawings: piping },
     grain: { rule: rule, drawings: grain }, tuft: { rule: rule, drawings: tuft },
@@ -1739,4 +1850,9 @@ var sets = { sprinkle: { rule: rule, drawings: sprinkle }, lattice: { rule: rule
     lanenight: { rule: rule, drawings: lanenight },
     wintercare: { rule: rule, drawings: wintercare },
     harbouroven: { rule: rule, drawings: harbouroven },
-    brothhouse: { rule: rule, drawings: brothhouse } };
+    brothhouse: { rule: rule, drawings: brothhouse },
+    snowinn: { rule: rule, drawings: snowinn },
+    farmcoord: { rule: rule, drawings: farmcoord },
+    basementoffice: { rule: rule, drawings: basementoffice },
+    parceldock: { rule: rule, drawings: parceldock },
+    porchdojo: { rule: rule, drawings: porchdojo } };
