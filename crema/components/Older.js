@@ -321,7 +321,7 @@ function ahead(k, w, h, x) {
     if (k === "jet") {  return each(x + 26, w - 3, 15, (p, n) => { const b = m + 6 * sin(n * 2.4 + 1); const a = iff(n % 2 === 0, 3.2, 1.8); return `M${p - a} ${b}H${p + a}M${p} ${b - a}V${b + a}`; }); }
     if (k === "jukebox") {  return each(7, w - 5, 13, (p, n) => iff(p - 5 > x, `M${p - 3.4} ${m - 6.4}H${p + 3.4}Q${p + 4.4} ${m - 6.4} ${p + 4.4} ${m - 5.4}V${m + 7}H${p - 4.4}V${m - 5.4}Q${p - 4.4} ${m - 6.4} ${p - 3.4} ${m - 6.4}ZM${p - 2.4} ${m + 4}H${p + 2.4}`, "")); }
     if (k === "chain") {  return iff(w - x > 14, `M${x} ${m}Q${(x + w) / 2} ${m + 5} ${w - 2} ${m}`, ""); }
-    if (k === "boards") {  return each(0, w - 17, 19, (p, n) => iff(p > x - 4, `M${p + 1} ${m - 9.6}H${p + 16}V${m + 9.6}H${p + 1}ZM${p + 1} ${m - 3}q3.7 -2.4 7.5 0t7.5 0M${p + 1} ${m + 3.6}q3.7 -2.4 7.5 0t7.5 0`, "")); }
+    if (k === "boards") {  return each(0, w - 17, 19, (p, n) => iff(p > x - 4, `M${p + 1} ${m - 9.6}H${p + 16}V${m + 9.6}H${p + 1}ZM${p + 1} ${m - 3.2}H${p + 16}M${p + 1} ${m + 3.2}H${p + 16}`, "")); }
     if (k === "deal") {  return each(x + 17, w - 6, 12, (p, n) => `M${p} ${m - 8.6}h6M${p} ${m + 8.6}h6`); }
     if (k === "blueglass") {  return `M${x} ${m - 9.6}H${w - 1}V${m + 9.6}H${x}` + each(x + 20, w - 14, 26, (p, n) => `M${p} ${m + 4.6}l7 -9M${p + 6} ${m + 4.6}l3.6 -4.6`); }
     if (k === "tape") {  return iff(w - x > 16, `M${x} ${m + 3}Q${(x + w) / 2} ${m + 8} ${w - 3} ${m}M${w - 3} ${m - 7}V${m + 8}`, ""); }

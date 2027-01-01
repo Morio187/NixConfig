@@ -294,7 +294,7 @@ internal object Older {
             "jet" -> { each(x + 26f, w - 3f, 15f, { p: Float, n: Float -> val b = m + 6f * sin(n * 2.4f + 1f); val a = iff(n % 2f == 0f, 3.2f, 1.8f); "M${p - a} ${b}H${p + a}M${p} ${b - a}V${b + a}" }) }
             "jukebox" -> { each(7f, w - 5f, 13f, { p: Float, n: Float -> iff(p - 5f > x, "M${p - 3.4f} ${m - 6.4f}H${p + 3.4f}Q${p + 4.4f} ${m - 6.4f} ${p + 4.4f} ${m - 5.4f}V${m + 7f}H${p - 4.4f}V${m - 5.4f}Q${p - 4.4f} ${m - 6.4f} ${p - 3.4f} ${m - 6.4f}ZM${p - 2.4f} ${m + 4f}H${p + 2.4f}", "") }) }
             "chain" -> { iff(w - x > 14f, "M${x} ${m}Q${(x + w) / 2f} ${m + 5f} ${w - 2f} ${m}", "") }
-            "boards" -> { each(0f, w - 17f, 19f, { p: Float, n: Float -> iff(p > x - 4f, "M${p + 1f} ${m - 9.6f}H${p + 16f}V${m + 9.6f}H${p + 1f}ZM${p + 1f} ${m - 3f}q3.7 -2.4 7.5 0t7.5 0M${p + 1f} ${m + 3.6f}q3.7 -2.4 7.5 0t7.5 0", "") }) }
+            "boards" -> { each(0f, w - 17f, 19f, { p: Float, n: Float -> iff(p > x - 4f, "M${p + 1f} ${m - 9.6f}H${p + 16f}V${m + 9.6f}H${p + 1f}ZM${p + 1f} ${m - 3.2f}H${p + 16f}M${p + 1f} ${m + 3.2f}H${p + 16f}", "") }) }
             "deal" -> { each(x + 17f, w - 6f, 12f, { p: Float, n: Float -> "M${p} ${m - 8.6f}h6M${p} ${m + 8.6f}h6" }) }
             "blueglass" -> { "M${x} ${m - 9.6f}H${w - 1f}V${m + 9.6f}H${x}" + each(x + 20f, w - 14f, 26f, { p: Float, n: Float -> "M${p} ${m + 4.6f}l7 -9M${p + 6f} ${m + 4.6f}l3.6 -4.6" }) }
             "tape" -> { iff(w - x > 16f, "M${x} ${m + 3f}Q${(x + w) / 2f} ${m + 8f} ${w - 3f} ${m}M${w - 3f} ${m - 7f}V${m + 8f}", "") }
