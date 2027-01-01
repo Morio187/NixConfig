@@ -253,9 +253,9 @@ fun Home(apps: LauncherApps) {
     val screen = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
     val tone by androidx.compose.runtime.produceState<WallTone?>(null, lookId, dark, screen) {
         value = WallTone.load(ctx, lookId, dark, screen.width.toFloat(), screen.height.toFloat()) }
-    // 0 the glance, 1 page 1's row, 2 the dock, 3 the app pages (their plates, menus and widgets), 4 an open folder
-    val panelAt = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(5) }
-    val panelDark = remember { androidx.compose.runtime.mutableStateListOf<Boolean?>(null, null, null, null, null) }
+    // 0 the glance, 1 page 1's row, 2 the dock, 3 the app pages (their plates, menus and widgets), 4 an open folder, 5 the page marks (no glass: straight on the wallpaper)
+    val panelAt = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(6) }
+    val panelDark = remember { androidx.compose.runtime.mutableStateListOf<Boolean?>(null, null, null, null, null, null) }
     // the day's wash over the wallpaper (DayWash), when on: its phase looked at on each return to home and each minute
     // while home shows, never while another app is in front
     DayWash.load(ctx)
@@ -273,7 +273,7 @@ fun Home(apps: LauncherApps) {
         // the folder opens in the middle of the screen
         panelAt[4] = androidx.compose.ui.geometry.Rect(screen.width * 0.07f, screen.height * 0.3f, screen.width * 0.93f, screen.height * 0.7f)
         // and again as the dim's slider moves: followed here, so a drag recomposes nothing
-        androidx.compose.runtime.snapshotFlow { WallDim.amount }.collect { for (i in 0..4) judge(i) }
+        androidx.compose.runtime.snapshotFlow { WallDim.amount }.collect { for (i in 0..5) judge(i) }
     }
     // a page off screen reports an empty rect: only one in view counts
     fun Modifier.panel(i: Int, still: () -> Boolean) = onGloballyPositioned { val r = it.boundsInWindow(); if (still() && r.width > 10f) { panelAt[i] = r; judge(i) } }
@@ -747,6 +747,8 @@ fun Home(apps: LauncherApps) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {
             android.app.WallpaperManager.getInstance(ctx).getWallpaperColors(android.app.WallpaperManager.FLAG_SYSTEM)?.let { it.colorHints and android.app.WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 }
         }.getOrNull() } }
+    // the page marks lie straight on the wallpaper: by what the still says under them, else by the same hint
+    val marksDark by remember(dark, wash) { androidx.compose.runtime.derivedStateOf { panelDark[5] ?: hintLight?.let { WallTone.washed(if (it) 0.75f else 0.2f, wash, WallDim.amount) < 0.5f } ?: dark } }
     var barIconsDark by remember { mutableStateOf(!dark) }
     val barView = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(tone, wash, dark, hintLight, screen) {
@@ -1000,8 +1002,8 @@ fun Home(apps: LauncherApps) {
             }
             }
             // the bar's workspace selector as the page indicator (Pages.kt)
-            PageSelector(look, p, dark, pager, occupied = { i -> appPages.getOrElse(i - 1) { emptyList() }.any { it != Grid.ADDED } },
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 14.dp)) // clear of the curated glass, whatever pops
+            PageSelector(look, look.palette(marksDark), marksDark, pager, occupied = { i -> appPages.getOrElse(i - 1) { emptyList() }.any { it != Grid.ADDED } },
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 14.dp).semantics { this[GlassDark] = panelDark[5] }.panel(5) { drawer.progress == 0f }) // clear of the curated glass, whatever pops
             Spacer(Modifier.height(8.dp))
             // the café cat lies on the dock's rim, as on the laptop's bar island
             // at the right end, as on the bar: its walks go left along the dock, as far as the screen has room

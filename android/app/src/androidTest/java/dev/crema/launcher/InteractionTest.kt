@@ -303,6 +303,7 @@ class InteractionTest {
         fun glass() = node("dock").fetchSemanticsNode().config.getOrElseNullable(GlassDark) { null }
         // the empty row's hint wears the row's judged glass; the status bar's icons follow the ground under them
         fun hint() = node("pin-hint").fetchSemanticsNode().config.getOrElseNullable(GlassDark) { null }
+        fun marks() = node("page-selector").fetchSemanticsNode().config.getOrElseNullable(GlassDark) { null } // straight on the wallpaper
         fun icons() = node("home").fetchSemanticsNode().config[BarIconsDark]
         fun at(h: Int, m: Int) { DayWash.at = java.time.LocalDateTime.of(2026, 12, 23, h, m); relaunch() }
         val was = listOf("wallFollows", "wallOwn").associateWith { if (prefs.contains(it)) prefs.getBoolean(it, false) else null }
@@ -320,6 +321,7 @@ class InteractionTest {
             rule.waitUntil(8000) { glass() != null }
             assertEquals("by day a middling still reads light", false, glass())
             assertEquals("the hint too", false, hint())
+            assertEquals("the page marks too", false, marks())
             assertEquals("dark icons on the light ground", !night, icons())
             homeMenu("Wallpaper")
             node("wallpaper").performScrollToNode(hasTestTag("wall-tint"))
@@ -331,6 +333,7 @@ class InteractionTest {
             at(21, 0)
             rule.waitUntil(8000) { glass() == true }
             assertEquals("the hint turns with the dock", true, hint())
+            assertEquals("and the page marks", true, marks())
             assertEquals("light icons over the roast", false, icons())
             shot("day-wash-house-night")
             at(16, 20)
@@ -340,7 +343,7 @@ class InteractionTest {
             prefs.edit().putString("look", "greathall").putString("wallSet", Walls.stamp(java.io.File(dir, "greathall-${if (night) "espresso" else "latte"}.webp"))).commit()
             at(21, 0)
             rule.waitUntil(8000) { glass() == true }
-            assertEquals(true, hint()); assertEquals(false, icons())
+            assertEquals(true, hint()); assertEquals(true, marks()); assertEquals(false, icons())
             shot("day-wash-greathall-night")
             at(16, 20)
             rule.waitUntil(8000) { glass() == false }

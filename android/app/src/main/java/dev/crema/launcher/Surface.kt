@@ -988,7 +988,7 @@ private fun DrawScope.trackOlder(k: String, w: Float, x: Float, u: Float, p: Pal
         if (fill.isNotEmpty()) drawPath(dpPath(fill, u), if (k == "bobber") p.accent else liquid)
         if (lines.isNotEmpty()) drawPath(dpPath(lines, u), lineInk, style = Stroke(1.5f * u))
         val body = dpPath(thumb, u); if (k in Older.sliders) body.fillType = PathFillType.EvenOdd // windows and slots stay open
-        drawPath(body, when (k) { "starpath", "chop" -> p["foam"]; "plait", "candles", "anchorchain", "smokerings", "corridor", "stream" -> p["brass"]; else -> p["cherry"] }); drawPath(body, p.ink, style = Stroke(1.5f * u))
+        drawPath(body, when (k) { "starpath", "chop", "candles" -> p["foam"]; "plait", "anchorchain", "smokerings", "corridor", "stream" -> p["brass"]; else -> p["cherry"] }); drawPath(body, p.ink, style = Stroke(1.5f * u))
     }
 }
 
@@ -1065,6 +1065,10 @@ fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
 
 // home's clock card stands at the edge its page is cut off at: room for what an older look's outline puts outside it (bulbs, cuffs, pegs, a pole's knob, a handle)
 fun Modifier.edgeRoom(look: Look): Modifier = padding(start = when (look.world.outline) { "banner" -> 11.dp; "awning", "copperpot", "leafroof" -> 8.dp; "vanity", "rounddoor" -> 6.dp; "collar", "raft", "ooze" -> 4.dp; "blastdoor" -> 2.dp; else -> 0.dp })
+
+// how far below its padding the control centre's scrolled content is cut, top and bottom (at most its own 18 dp): a rope, a seam, drips, a collar, strings
+internal fun centreClip(look: Look): Pair<Dp, Dp> = when (look.world.outline) { "raft" -> 5.dp to 5.dp; "blastdoor" -> 11.dp to 7.dp; "ooze" -> 8.dp to 0.dp; "banner" -> 1.dp to 3.dp; "copperpot" -> 3.dp to 0.dp
+    "vanity" -> 3.dp to 0.dp; "collar" -> 7.dp to 0.dp; "clapboard" -> 14.dp to 0.dp; "awning" -> 3.dp to 0.dp; else -> 0.dp to 0.dp }
 
 // the dock's tiles, clear of an edge that stands lower than the panel's top: the broken concrete, the knob, the rod, the spars
 fun Modifier.dockPad(look: Look): Modifier = when (look.world.outline) { "ruin", "jigsaw", "noren", "rooftile" -> padding(top = 9.dp); "crooked" -> padding(top = 11.dp, bottom = 3.dp); "hatchway" -> padding(top = 6.dp, bottom = 3.dp); "timbered" -> padding(top = 9.dp); "tracery" -> padding(top = 11.dp, bottom = 3.dp); "grate" -> padding(bottom = 7.dp); "girder" -> padding(top = 6.dp, bottom = 5.dp); "turf" -> padding(top = 10.dp); "vanity" -> padding(bottom = 5.dp); "outrigger" -> padding(bottom = 9.dp); "collar" -> padding(top = 7.dp); "awning" -> padding(top = 12.dp); "banner" -> padding(start = 4.dp, top = 5.dp, end = 4.dp, bottom = 9.dp); "copperpot" -> padding(top = 6.dp); "raft" -> padding(vertical = 9.dp); "rounddoor" -> padding(vertical = 5.dp); "leafroof" -> padding(top = 12.dp); "elbow" -> padding(start = 7.dp, top = 6.dp); "ooze" -> padding(top = 9.dp); "sailcloth", "hide" -> padding(vertical = 5.dp); else -> this }

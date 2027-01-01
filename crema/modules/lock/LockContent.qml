@@ -191,13 +191,17 @@ Item {
         opacity: root.shown * root.fore
 
         Txt {
+            id: clock
             Layout.alignment: Qt.AlignHCenter
             display: true
             text: Time.format("HH:mm")
             font.pixelSize: Theme.size.clock
+            TextMetrics { id: digits; font: clock.font; text: "0123456789:" }
         }
         Txt {
             Layout.alignment: Qt.AlignHCenter
+            // some faces draw their digits below their own line: the date starts under the ink
+            Layout.topMargin: Math.max(0, clock.baselineOffset + digits.tightBoundingRect.y + digits.tightBoundingRect.height + 2 - clock.height)
             text: Time.format("dddd, d MMMM")
             font.pixelSize: Theme.size.large
         }

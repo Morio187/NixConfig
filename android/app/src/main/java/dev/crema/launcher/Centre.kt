@@ -220,7 +220,8 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
         // ticket's Send under it went below them at a large font); its scroll then shows what is asked into view
         val dv = androidx.compose.ui.platform.LocalView.current
         LaunchedEffect(dv) { (dv.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
-        Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 760.dp).background(p.surface, homeShape(look, r)).lookMarks(look, p, homeShape(look, r)).lookPad(look).verticalScroll(rememberScrollState()).padding(18.dp).testTag("centre")) {
+        val clip = centreClip(look) // what scrolls ends below the outline's lowest point; at rest nothing moves
+        Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 760.dp).background(p.surface, homeShape(look, r)).lookMarks(look, p, homeShape(look, r)).lookPad(look).padding(top = clip.first, bottom = clip.second).verticalScroll(rememberScrollState()).padding(start = 18.dp, top = 18.dp - clip.first, end = 18.dp, bottom = 18.dp - clip.second).testTag("centre")) {
             if (report) { BatteryReport(look, p, power) { report = false }; return@Column }
             // the clock and the mug, as the bar's two ends
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -264,7 +265,7 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
             // without exact alarms the end stays inexact, as before: one line says so, a tap opens Android's page to allow them
             val exact = remember(tick) { Brew.exact(ctx) }
             if (!exact) Text(Words.of("Without exact alarms the end may come a little late; tap to allow them"), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
-                modifier = Modifier.padding(top = 8.dp).testTag("brew-inexact").clip(RoundedCornerShape(r))
+                modifier = Modifier.padding(top = 8.dp).testTag("brew-inexact") // no rounded clip: it cut the first letters at large corners
                     .clickable { open(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + ctx.packageName))) })
             title("Commute")
             CommuteBoards(look, p)
@@ -295,7 +296,7 @@ private fun BaristaModes(look: Look, p: Palette, open: (Intent) -> Unit) {
             Chip(look, p, Words.of(name), "mode-$m", on = mode == m) { Barista.set(ctx, if (mode == m) null else m) }
     }
     if (!access) Text(Words.of("Do not disturb needs crema's access, which Android's own page turns on") + "  ›", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp,
-        modifier = Modifier.padding(top = 8.dp).testTag("mode-access").clip(RoundedCornerShape((10 * look.world.round).dp))
+        modifier = Modifier.padding(top = 8.dp).testTag("mode-access") // no rounded clip here either
             .clickable(role = androidx.compose.ui.semantics.Role.Button) { open(Barista.accessPage()) }.padding(vertical = 6.dp))
 }
 
