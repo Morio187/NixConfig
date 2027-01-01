@@ -17950,6 +17950,10 @@
     "house": false,
     "pen": "tavernkit",
     "icons": {}
+   },
+   "system": {
+    "seed": "A56A00",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -18059,6 +18063,10 @@
     "house": false,
     "pen": "serviceshaft",
     "icons": {}
+   },
+   "system": {
+    "seed": "3A8187",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -18168,6 +18176,10 @@
     "house": false,
     "pen": "oldtown",
     "icons": {}
+   },
+   "system": {
+    "seed": "627C7B",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -18277,6 +18289,10 @@
     "house": false,
     "pen": "pithall",
     "icons": {}
+   },
+   "system": {
+    "seed": "8D7259",
+    "style": "VIBRANT"
    }
   },
   {
@@ -18386,6 +18402,10 @@
     "house": false,
     "pen": "bootroom",
     "icons": {}
+   },
+   "system": {
+    "seed": "A06581",
+    "style": "TONAL_SPOT"
    }
   }
  ]
