@@ -41,6 +41,7 @@ class World(
     val sound: String,
     val props: Boolean, // a theme world (its own things, icons and words), not the house or a café palette
     val pip: String, // the page markers, as the bar's workspaces: "bean", "piece", "prop" or a shaped look's drawn kind (Pages.kt, Shaped.kt)
+    val sign: String, // a café look's own sign in the cup's place on page 1's marker, "" for the cup (Shaped.kt)
     val pieces: List<androidx.compose.ui.graphics.Color>,
     val pips: List<List<Layer>>,
     val counter: List<Layer>, // page 1's marker: the world's counter prop
@@ -185,6 +186,7 @@ object Looks {
                     sound = w.optString("sound"),
                     props = !w.isNull("props"),
                     pip = w.optString("pip", "bean"),
+                    sign = w.optString("sign"),
                     pieces = w.optJSONArray("pieces")?.let { a -> (0 until a.length()).map { color(a.getString(it)) } } ?: emptyList(),
                     pips = w.optJSONArray("pips")?.let { a -> (0 until a.length()).map { layers(a.getJSONArray(it)) } } ?: emptyList(),
                     counter = layers(w.optJSONArray("counter")),

@@ -1,6 +1,7 @@
 import QtQuick
 import qs.theme
 import qs.components
+import qs.modules.bar
 import qs.services as Svc // bare State would be QtQuick's State type
 import "../../theme/Themes.js" as Themes
 import "../../theme/glyphs/Glyphs.js" as Glyphs
@@ -119,12 +120,18 @@ Tap {
             color: Theme.c.ink
         }
         CoffeeIcon {
-            visible: !root.world.props
+            visible: !root.world.props && !root.world.sign
             anchors.centerIn: parent
             name: "cup"
             own: false
             size: 24
             color: Theme.c.ink
+        }
+        ShapePip {
+            visible: !!root.world.sign
+            anchors.centerIn: parent
+            kind: root.world.sign
+            focused: true
         }
     }
 

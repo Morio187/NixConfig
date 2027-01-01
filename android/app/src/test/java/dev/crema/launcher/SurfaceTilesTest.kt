@@ -133,6 +133,10 @@ class SurfaceTilesTest {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id]?.first ?: "", w.optString("switch"))
             if (id in want) assertEquals(id, want.getValue(id).second, w.optString("pip"))
+            // no house cup in the two café looks with things of their own
+            val sign = mapOf("diner" to "roadsign", "gold" to "coupe")[id] ?: ""
+            assertEquals(id, sign, w.optString("sign"))
+            if (sign.isNotEmpty()) assertTrue(sign, PathParser().parsePathString(pipPaths(sign, true, true).second).toNodes().isNotEmpty())
         }
         for ((sw, pip) in want.values) {
             val states = listOf(false, true).map { switchPaths(sw, it) }

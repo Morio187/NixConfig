@@ -145,7 +145,7 @@ Scope {
                         }
                         LatteCup {
                             id: latte
-                            visible: !Brew.running && !emblem.active
+                            visible: !Brew.running && !emblem.active && !Theme.world.sign
                             size: 22
                             art: seasonal || ["heart", "tulip", "rosetta"][Math.round((new Date(Time.now).setHours(0, 0, 0, 0) - new Date(Time.now.getFullYear(), 0, 0)) / 86400000) % 3]
                             NumberAnimation on poured { id: pour; running: false; from: 0; to: 1; duration: Theme.anim.slow; easing.type: Easing.OutBack }
@@ -171,6 +171,12 @@ Scope {
                                     emblemBounce.restart();
                                 }
                             }
+                        }
+                        ShapePip { // a café look's own sign
+                            visible: !Brew.running && !!Theme.world.sign
+                            anchors.centerIn: parent
+                            kind: Theme.world.sign
+                            focused: true
                         }
                         Mug {
                             visible: Brew.running

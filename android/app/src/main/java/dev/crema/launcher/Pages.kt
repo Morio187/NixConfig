@@ -142,6 +142,7 @@ fun PageSelector(look: Look, p: Palette, dark: Boolean, pager: PagerState, occup
                                 val quiet = !focused && !full && w.pips.isNotEmpty() && Pens.kit?.rules?.get(w.pen)?.engine != "circuit"
                                 pen(ctx, w.pen, if (form in fam) form else n, if (focused) p.accent else if (quiet) lerp(p.ink, p.surface, 0.5f) else p.ink, solid = true)
                             }
+                            i == 0 && w.sign.isNotEmpty() -> shapePip(w.sign, focused, true, ink, p.inkSoft, p.surface, 0f)
                             i == 0 -> coffee(Markers.cup, focused, ink, p.accentInk)
                             // a shaped look's drawn mark (Shaped.kt, ShapePip.qml): the route and the key board run through
                             // the whole cell (40 dp, the canvas 24: 6.7 units either side)

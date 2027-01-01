@@ -230,10 +230,10 @@ for (const t of shaped)
 // "funicular" (a slanted rail and a cable car), "shutter" (slats and a pull) (CremaFill); group two's outlines "ogee", "pillars",
 // "cog", "pauldron", "pixel", sliders "bough", "river", "dial", "tanks", "strike"; switch: a toggle's state as a
 // shape beside its words, readable without colour (SwitchMark.qml: "plate", "float", "lid", "bell", "stamps");
-// pip "route", "fin", "label", "keys", "window" (ShapePip.qml: drawn, not props).
+// pip "route", "fin", "label", "keys", "window" (ShapePip.qml: drawn, not props). sign: a café look's own in the cup's place.
 const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besley", ui: "Literata", caps: false, track: 0,
     sizes: null, texture: "", glyphs: "", tint: "", cursor: "", steps: 0, signature: "", pieces: [],
-    edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, text: 1, pip: "", props: null, words: null,
+    edge: "zig", shadow: "soft", press: "dip", enter: "", frame: "", trim: "", slant: false, weight: 0, text: 1, pip: "", sign: "", props: null, words: null,
     outline: "", button: "", slider: "", switch: "" };
 // ---- the café looks: not worlds (no props, words or sounds: the bar keeps its coffee), the house's glass in their own
 // colours, each with its own outline, a faint surface and a display face; worldOf lays them over the house as a world ----
@@ -251,9 +251,9 @@ const cafeLooks = {
     // lavender's figures in its ui face (figures: "ui"): its italic display figures read faint and small beside a slider
     lavender: { outline: "arch", button: "pill", display: "Cormorant Infant", slant: true, weight: 600, figures: "ui", texture: "drapes-cafe", edge: "straight", glyphs: "sprinkle" },
     // chrome and tile: square corners, a faint checker floor, a sign-painter's script, tickets cut straight
-    diner: { pip: "fries", outline: "chromeband", button: "chromeband", slider: "jukebox", switch: "milkshake", round: 0, display: "Shrikhand", texture: "checker-cafe", edge: "straight", frame: "sign", glyphs: "neon" },
+    diner: { pip: "fries", sign: "roadsign", outline: "chromeband", button: "chromeband", slider: "jukebox", switch: "milkshake", round: 0, display: "Shrikhand", texture: "checker-cafe", edge: "straight", frame: "sign", glyphs: "neon" },
     // art deco: square corners with a lit bevel, a fine pinstripe, Roman capitals spaced wide
-    gold: { pip: "onyx", outline: "artdeco", button: "artdeco", slider: "chain", switch: "foldfan", round: 0, bevel: true, display: "Cinzel", caps: true, track: 2, weight: 700, texture: "pinstripe-cafe", glyphs: "facet" },
+    gold: { pip: "onyx", sign: "coupe", outline: "artdeco", button: "artdeco", slider: "chain", switch: "foldfan", round: 0, bevel: true, display: "Cinzel", caps: true, track: 2, weight: 700, texture: "pinstripe-cafe", glyphs: "facet" },
     // a medal plate: panels cut like a shield (the bar's ends pointed, a popup's foot), heavy bevelled buttons, a thick
     // bevelled edge, brushed metal, a high-contrast Didone
     renowned: { round: 0.3, border: 2, bevel: true, outline: "shield", button: "bevel", display: "Bodoni Moda", weight: 700, texture: "brushed-cafe", frame: "shield", glyphs: "stud" }

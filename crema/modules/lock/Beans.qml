@@ -1,8 +1,9 @@
 import QtQuick
 import qs.theme
 import qs.components
+import qs.modules.bar
 
-// The password as coffee beans: one lights up per character, 16 slots.
+// The password as coffee beans: one lights up per character, 16 slots. A café look with a sign of its own types its page marks.
 Item {
     id: root
 
@@ -36,30 +37,53 @@ Item {
             Repeater {
                 model: root.slots
 
-                CoffeeIcon {
-                    id: bean
+                Item {
+                    id: slot
 
                     required property int index
                     readonly property bool lit: index < root.count
 
-                    name: "bean"
-                    size: root.beanSize
-                    filled: lit
-                    color: lit ? (root.failed ? Theme.c.cherry : Theme.c.accent) : Theme.c.inkFaint
-                    cutColor: Theme.c.surface
-                    rotation: ((index * 7) % 5 - 2) * 9
-                    scale: lit ? 1 : 0.8
+                    width: root.beanSize
+                    height: root.beanSize
 
-                    // Lit beans pop in with a small overshoot.
-                    Behavior on scale {
-                        Anim {
-                            duration: 140
-                            easing.bezierCurve: Theme.anim.overshoot
+                    ShapePip {
+                        id: mark
+                        visible: !!Theme.world.sign
+                        anchors.centerIn: parent
+                        scale: root.beanSize / 24 * (slot.lit ? 1 : 0.8)
+                        occupied: slot.lit
+                        ink: slot.lit ? (root.failed ? Theme.c.cherry : Theme.c.accent) : Theme.c.inkSoft
+
+                        Behavior on scale {
+                            Anim {
+                                duration: 140
+                                easing.bezierCurve: Theme.anim.overshoot
+                            }
                         }
                     }
-                    Behavior on color {
-                        CAnim {
-                            duration: Theme.anim.tap
+                    CoffeeIcon {
+                        id: bean
+
+                        name: "bean"
+                        size: root.beanSize
+                        filled: slot.lit
+                        color: slot.lit ? (root.failed ? Theme.c.cherry : Theme.c.accent) : Theme.c.inkFaint
+                        cutColor: Theme.c.surface
+                        visible: !Theme.world.sign
+                        rotation: ((slot.index * 7) % 5 - 2) * 9
+                        scale: slot.lit ? 1 : 0.8
+
+                        // Lit beans pop in with a small overshoot.
+                        Behavior on scale {
+                            Anim {
+                                duration: 140
+                                easing.bezierCurve: Theme.anim.overshoot
+                            }
+                        }
+                        Behavior on color {
+                            CAnim {
+                                duration: Theme.anim.tap
+                            }
                         }
                     }
                 }
