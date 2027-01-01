@@ -96,7 +96,8 @@ class SurfaceTilesTest {
             "crowbar" to listOf("hatchway", "hatchway", "conduit"), "hungryship" to listOf("crooked", "crooked", "footprints"),
             "dojo" to listOf("mat", "mat", "combo"), "ashfog" to listOf("peeling", "peeling", "static"), "mineshaft" to listOf("timbered", "timbered", "pitline"), "noirsepia" to listOf("impasto", "impasto", "smear"), "whiphall" to listOf("tracery", "tracery", "coils"),
             "generator" to listOf("grate", "grate", "coalbed"), "slugrain" to listOf("girder", "girder", "downpour"), "bonfire" to listOf("quoins", "quoins", "embers"), "skygarden" to listOf("turf", "turf", "updraft"), "potatofarm" to listOf("habitat", "habitat", "furrow"),
-            "dreamhouse" to listOf("vanity", "vanity", "lipstick"), "wayfinder" to listOf("outrigger", "outrigger", "starpath"), "woe" to listOf("collar", "collar", "plait"), "balloonhouse" to listOf("clapboard", "clapboard", "bunch"), "islandlife" to listOf("awning", "awning", "bobber"))
+            "dreamhouse" to listOf("vanity", "vanity", "lipstick"), "wayfinder" to listOf("outrigger", "outrigger", "starpath"), "woe" to listOf("collar", "collar", "plait"), "balloonhouse" to listOf("clapboard", "clapboard", "bunch"), "islandlife" to listOf("awning", "awning", "bobber"),
+            "greathall" to listOf("banner", "banner", "candles"), "littlechef" to listOf("copperpot", "copperpot", "chop"), "cursedrum" to listOf("raft", "raft", "anchorchain"), "breakfast" to listOf("rounddoor", "rounddoor", "smokerings"), "darkside" to listOf("blastdoor", "blastdoor", "corridor"), "forestspirit" to listOf("leafroof", "leafroof", "busroute"), "frontier" to listOf("elbow", "elbow", "segments"), "slimer" to listOf("ooze", "ooze", "stream"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id] ?: listOf("", "", ""), listOf(w.optString("outline"), w.optString("button"), w.optString("slider")))
@@ -116,9 +117,10 @@ class SurfaceTilesTest {
             "leapoffaith" to ("hood" to "pinion"), "crystalmenu" to ("potion" to "facetgem"), "huntcamp" to ("tentflap" to "haunch"), "crowbar" to ("breaker" to "prybar"), "hungryship" to ("ajar" to "raincoat"),
             "dojo" to ("headband" to "knot"), "ashfog" to ("radio" to "handset"), "mineshaft" to ("torch" to "pickaxe"), "noirsepia" to ("necktie" to "cravat"), "whiphall" to ("chandelier" to "lash"),
             "generator" to ("furnace" to "heattower"), "slugrain" to ("sluice" to "glowfruit"), "bonfire" to ("woodpile" to "ashsword"), "skygarden" to ("windmill" to "skystone"), "potatofarm" to ("solarwing" to "planttray"),
-            "dreamhouse" to ("compact" to "prop"), "wayfinder" to ("clawsail" to "prop"), "woe" to ("umbrella" to "prop"), "balloonhouse" to ("balloon" to "prop"), "islandlife" to ("fossil" to "prop"))
+            "dreamhouse" to ("compact" to "prop"), "wayfinder" to ("clawsail" to "prop"), "woe" to ("umbrella" to "prop"), "balloonhouse" to ("balloon" to "prop"), "islandlife" to ("fossil" to "prop"),
+            "greathall" to ("spellbook" to "prop"), "littlechef" to ("shaker" to "prop"), "cursedrum" to ("chart" to "prop"), "breakfast" to ("kettle" to "prop"), "darkside" to ("hilt" to "prop"), "forestspirit" to ("spintop" to "prop"), "frontier" to ("replicator" to "prop"), "slimer" to ("trap" to "prop"))
         // these older looks keep their picture marks, which Pages.kt paints (LookSheets shows them): no drawn page mark to check below
-        assertEquals(setOf("dreamhouse", "wayfinder", "woe", "balloonhouse", "islandlife"), want.filterValues { it.second == "prop" }.keys)
+        assertEquals(setOf("dreamhouse", "wayfinder", "woe", "balloonhouse", "islandlife", "greathall", "littlechef", "cursedrum", "breakfast", "darkside", "forestspirit", "frontier", "slimer"), want.filterValues { it.second == "prop" }.keys)
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id]?.first ?: "", w.optString("switch"))

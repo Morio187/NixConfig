@@ -333,14 +333,14 @@ const worlds = {
         pieces: ["#ffd84a", "#4ab0ff", "#6ae07a", "#ff5a4a", "#f2f0e6", "#c8a0ff"] },
     // the flagship's deck: black panels behind vent grilles, chiselled imperial capitals over a plain mono,
     // icons drawn in blades; panels part like blast doors and a ticket is crushed in two jerks
-    darkside: { round: 0.2, border: 1, solid: true, display: "Cinzel", ui: "IBM Plex Mono", caps: true, track: 4,
+    darkside: { outline: "blastdoor", button: "blastdoor", slider: "corridor", switch: "hilt", round: 0.2, border: 1, solid: true, display: "Cinzel", ui: "IBM Plex Mono", caps: true, track: 4,
         texture: "vents", glyphs: "saber", cursor: "saber", signature: "choke", edge: "straight", shadow: "hard", press: "drop",
         enter: "door", frame: "deck", pip: "blade",
         pieces: ["#ff3030", "#4a4a50", "#5ad07a", "#4a8aff", "#ffd23a", "#eeeeee"] },
     // a starship console: flat black, round keys and pill bars in amber, blue and salmon, soft round icons;
     // panels sweep in and a ticket shimmers away in a beam
-    frontier: { round: 2, border: 1, solid: true, display: "Barlow Condensed", ui: "Lexend", caps: true, track: 2, weight: 600,
-        glyphs: "console", cursor: "comm", signature: "beam", edge: "straight", enter: "sweep", frame: "key", trim: "console",
+    frontier: { outline: "elbow", button: "elbow", slider: "segments", switch: "replicator", round: 2, border: 1, solid: true, display: "Barlow Condensed", ui: "Lexend", caps: true, track: 2, weight: 600,
+        glyphs: "console", cursor: "comm", signature: "beam", edge: "straight", enter: "sweep", frame: "key",
         pip: "pill",
         pieces: ["#f2a93a", "#8ab0ff", "#c77a5a", "#cc99cc", "#ffcc66", "#7ad0a0"] },
     // a friendly guidebook: big fat letters, a handwritten hand, a striped towel weave, cross-stitched icons;
@@ -376,9 +376,9 @@ const worlds = {
         pieces: ["#c8a6ff", "#7ae0c8", "#d8b04a", "#ff9ab8", "#9ac8ff", "#f0eaf6"] },
     // slime: fat rounded panels, a brush-lettered display, goo pooled along every popup's foot, dripping icons;
     // a ticket is caught in a flash and pulled down into a trap
-    slimer: { round: 1.6, border: 2, solid: true, display: "Knewave", ui: "Comfortaa",
+    slimer: { outline: "ooze", button: "ooze", slider: "stream", switch: "trap", round: 1.6, border: 2, solid: true, display: "Knewave", ui: "Comfortaa",
         texture: "goo", glyphs: "slime", cursor: "goo", signature: "trap", edge: "straight", enter: "drop", frame: "slime",
-        trim: "ooze", pip: "drop",
+        pip: "drop",
         pieces: ["#7aff3a", "#ff7a1a", "#3ad0ff", "#ff3a5a", "#d8d8d8", "#ffd23a"] },
     // a diner in a small town: heavy draped curtains, a soft heavy serif, lattice-crust icons on a dish, cherries
     // for tables; panels open between the curtains and a ticket is closed behind them
@@ -388,8 +388,8 @@ const worlds = {
     // ---- fantasy ----
     // a candlelit hall of stone: unicase display, icons in broad-nib strokes, apps on hanging banners in four
     // house colours; panels unfurl like a banner and a ticket vanishes in a spell
-    greathall: { round: 0.5, border: 1, solid: true, display: "Cormorant Unicase", ui: "Goudy Bookletter 1911", track: 1, weight: 700,
-        texture: "stone", glyphs: "nib", cursor: "wand", signature: "spell", enter: "unfurl", frame: "banner", trim: "double",
+    greathall: { outline: "banner", button: "banner", slider: "candles", switch: "spellbook", round: 0.5, border: 1, solid: true, display: "Cormorant Unicase", ui: "Goudy Bookletter 1911", track: 1, weight: 700,
+        texture: "stone", glyphs: "nib", cursor: "wand", signature: "spell", enter: "unfurl", frame: "banner",
         pip: "banner",
         pieces: ["#a8262a", "#2a4a9a", "#2f7a3a", "#d8a830", "#e8b84a", "#6a5038"] },
     // a dungeon store room: scaled walls, bubbling icons, apps in glass flasks filled with their colour; panels
@@ -400,7 +400,7 @@ const worlds = {
         pieces: ["#5ae0a8", "#b8c4c8", "#c86aff", "#ffb03a", "#ff5a6a", "#3ac8ff"] },
     // a burrow under a hill: everything round and soft, moss on the panels, apps behind round doors with a
     // brass knob; a ticket goes up as a smoke ring
-    breakfast: { round: 2, border: 2, solid: true, display: "Fraunces 144pt Soft", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 600,
+    breakfast: { outline: "rounddoor", button: "rounddoor", slider: "smokerings", switch: "kettle", round: 2, border: 2, solid: true, display: "Fraunces 144pt Soft", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 600,
         texture: "moss", glyphs: "round", cursor: "pipe", signature: "smokering", frame: "door", pip: "door",
         pieces: ["#3f7a2a", "#e0a040", "#8a5a30", "#c8a060", "#5a8a3a", "#b0442a"] },
     // a desert under two suns: a strange mono display, dunes on every panel, grainy sand icons under twin suns;
@@ -424,7 +424,7 @@ const worlds = {
         pieces: ["#c8301e", "#f0c060", "#2a2a2a", "#8ac8c0", "#e8e0d0", "#7a3a28"] },
     // rain on a big leaf: soft round letters, rain on every panel, droplet icons on leaves, acorns for tables;
     // a ticket drifts down like a falling leaf
-    forestspirit: { round: 1.8, border: 1, solid: true, display: "Comfortaa", ui: "Nunito", weight: 700,
+    forestspirit: { outline: "leafroof", button: "leafroof", slider: "busroute", switch: "spintop", round: 1.8, border: 1, solid: true, display: "Comfortaa", ui: "Nunito", weight: 700,
         texture: "rain", glyphs: "droplet", cursor: "raindrop", signature: "leaffall", enter: "drop", frame: "leaf",
         pip: "acorn",
         pieces: ["#4a9a3a", "#8ab8e0", "#8a6a4a", "#c8a040", "#2f6a2a", "#e8e0c8"] },
@@ -449,9 +449,9 @@ const worlds = {
     // ---- sea & snow ----
     // a ship's hold: tarred deck boards, rope along every popup's foot, a chiselled serif, rope-strand icons on
     // rum barrels, a holed coin for each table; a ticket walks the plank
-    cursedrum: { round: 0.4, border: 2, solid: true, display: "Junicode", ui: "Spectral", caps: true, track: 2, weight: 700,
+    cursedrum: { outline: "raft", button: "raft", slider: "anchorchain", switch: "chart", round: 0.4, border: 2, solid: true, display: "Junicode", ui: "Spectral", caps: true, track: 2, weight: 700,
         texture: "deck", glyphs: "rope", cursor: "spyglass", signature: "plank", shadow: "hard", enter: "slide", frame: "barrel",
-        trim: "rope", pip: "medallion",
+        pip: "medallion",
         pieces: ["#d8a84a", "#8a3a1a", "#3a3a32", "#c8b890", "#6a4a2a", "#a8a8a0"] },
     // a reef: light rippling on every panel, round soft letters, coral icons, apps as fish; panels sweep in on the
     // tide and a ticket is carried off by the current
@@ -515,7 +515,7 @@ const worlds = {
         pieces: ["#ff5a6a", "#ffb84a", "#5ac8ff", "#a86ae8", "#7ad06a", "#ffe04a", "#ff8ad0"] },
     // a kitchen in the city at night: white tiles, a copper-warm italic, piped icons in copper pans, a chef's hat
     // per table; panels slide in and a ticket is tossed from the pan
-    littlechef: { round: 0.3, border: 1, solid: true, display: "Cormorant Infant", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, slant: true, weight: 700,
+    littlechef: { outline: "copperpot", button: "copperpot", slider: "chop", switch: "shaker", round: 0.3, border: 1, solid: true, display: "Cormorant Infant", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, slant: true, weight: 700,
         texture: "kitchen", glyphs: "piping", cursor: "whisk", signature: "toss", edge: "straight", enter: "slide", frame: "pan",
         pip: "toque",
         pieces: ["#c8743a", "#f2d47a", "#2a2a5a", "#e8e0d0", "#6a8a3a", "#a8261e"] },

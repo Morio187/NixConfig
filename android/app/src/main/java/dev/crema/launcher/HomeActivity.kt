@@ -882,7 +882,7 @@ fun Home(apps: LauncherApps) {
             androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).testTag("pager").nestedScroll(todayPull).keyPart(keyParts, 0), beyondViewportPageCount = pageCount) { page ->
                 if (page == 0) Column(Modifier.fillMaxSize()) {
                     val still = { !pager.isScrollInProgress && drawer.progress == 0f }
-                    Box(Modifier.panel(0, still)) { Glance(look, pal(0), radius); WeatherGlass(look, pal(0), Modifier.matchParentSize()) }
+                    Box(Modifier.edgeRoom(look).panel(0, still)) { Glance(look, pal(0), radius); WeatherGlass(look, pal(0), Modifier.matchParentSize()) }
                     LiveCup(look, pal(0)) { centre = true }
                     val entries = pins.filter { Folder.of(it) != null || app(it) != null || it in shortcuts }
                     // everything below the glance takes a drop at the end of the row, empty or not

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Notifications
 import qs.theme
+import "../../components/Older.js" as Older
 import qs.components
 
 // One notification in the history: a paper slip punched onto the order spike, a brass rod that runs
@@ -39,7 +40,7 @@ Item {
     Item {
         id: slip
         width: parent.width - 4
-        height: content.implicitHeight + 16 + cut.rise + (cut.kind === "outrigger" ? 6 : 0) // a gable's text under its roof, a hull's above its float
+        height: content.implicitHeight + 16 + cut.rise + (cut.kind === "outrigger" ? 6 : Older.row(cut.kind) * 2) // a gable's text under its roof, a hull's above its float, clear of a frame
         opacity: 1 - root.pull
         // Slips never land square: each hangs a little off true, turned around its hole.
         transform: [
@@ -87,7 +88,7 @@ Item {
         // The punched hole, with the rod passing through it.
         Rectangle {
             x: root.rodX - 5
-            y: cut.kind === "skew" ? slip.height - 17 : 7 + cut.rise
+            y: cut.kind === "skew" ? slip.height - 17 : 7 + cut.rise + Older.row(cut.kind)
             width: 10
             height: 10
             radius: Theme.r(5)
@@ -106,7 +107,7 @@ Item {
         RowLayout {
             id: content
             x: root.rodX + 14
-            y: 8 + cut.rise
+            y: 8 + cut.rise + Older.row(cut.kind)
             width: parent.width - x - 4 - cut.cut // the close button whole inside a cut end (shield, tag)
             spacing: 10
 

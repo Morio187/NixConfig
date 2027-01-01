@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.theme
+import "Older.js" as Older
 
 // The crema line: a liquid level with a foam edge. Shows any 0..1 value
 // (volume, brightness, battery, progress). Set `live` while a finger drags it so it tracks 1:1.
@@ -18,7 +19,7 @@ Rectangle {
     property real shown: level
     // the shaped looks' own sliders (Theme.world.slider), on a lying track tall enough for a thumb; a standing fill (the
     // mug's coffee) and a thin bar keep the house's liquid
-    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "ivy", "pieces", "reeds", "pennants", "leap", "facetbar", "spit", "conduit", "footprints", "combo", "static", "pitline", "smear", "coils", "coalbed", "downpour", "embers", "updraft", "furrow", "lipstick", "starpath", "plait", "bunch", "bobber"].includes(Theme.world.slider) ? Theme.world.slider : ""
+    readonly property string kind: !vertical && height >= 10 && ["bridge", "barrel", "strap", "funicular", "shutter", "bough", "river", "dial", "tanks", "strike", "roller", "stroke", "stairs", "hose", "gauge", "belt", "clump", "climb", "trail", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "ivy", "pieces", "reeds", "pennants", "leap", "facetbar", "spit", "conduit", "footprints", "combo", "static", "pitline", "smear", "coils", "coalbed", "downpour", "embers", "updraft", "furrow", "lipstick", "starpath", "plait", "bunch", "bobber", "candles", "chop", "anchorchain", "smokerings", "corridor", "busroute", "segments", "stream"].includes(Theme.world.slider) ? Theme.world.slider : ""
     readonly property bool open: kind !== "" && kind !== "strap" && kind !== "shutter" // no trough: the ropes, the line, the rail
 
     color: open ? "transparent" : Theme.c.sunken
@@ -76,7 +77,9 @@ Rectangle {
     // group nine: "coalbed" lumps that glow, cold ones ahead, a shovel; "downpour" rain under a ledge, dry ground ahead, a pipe's mouth; "embers" ash with
     // glowing dots, a sword laid flat; "updraft" small clouds, a thread of wind ahead, a little plane; "furrow" plants, bare earth ahead, a trowel;
     // the older looks' first five: "lipstick" the stick turned out of its case, its slanted tip; "starpath" knots on a cord, open ones ahead, a star; "plait"
-    // a plait, loose hair ahead, a tied end; "bunch" balloons on a cord, limp strings ahead, one that pulls; "bobber" water, the line ahead, a float
+    // a plait, loose hair ahead, a tied end; "bunch" balloons on a cord, limp strings ahead, one that pulls; "bobber" water, the line ahead, a float;
+    // their second eight are in Older.js: "candles" in the air, a winged ball; "chop" slices, the vegetable ahead, a cleaver; "anchorchain" links, rope ahead, an
+    // anchor; "smokerings" rings, the pipe's long stem ahead; "corridor" wall lights, a lift car; "busroute" stops, a bus; "segments" blocks; "stream" a bolt, its gun
     Shape {
         id: shaped
         readonly property real w: root.width
@@ -206,6 +209,7 @@ Rectangle {
                     if (k === "plait") { let d = ""; for (let p = 0, n = 0; p + 10 <= x; p += 4.8, n++) { const y = v => h / 2 + (n % 2 ? -v : v); d += `M${p} ${y(-6.4)}Q${p + 3.4} ${y(-9.6)} ${p + 7} ${y(-7.6)}L${p + 11.6} ${y(0)}Q${p + 8.4} ${y(1.2)} ${p + 5.6} ${y(0.2)}Z`; } return d; }
                     if (k === "bunch") { let d = x < 2 ? "" : `M0 ${h / 2 + 9}H${x}V${h / 2 + 11}H0Z`; for (let p = 6, n = 0; p + 6 <= x; p += 11, n++) { const y = h / 2 - (n % 3 === 1 ? 7 : n % 3 ? 4.4 : 2); d += `M${p - 4.7} ${y}A4.7 5 0 0 1 ${p + 4.7} ${y}Q${p + 4.4} ${y + 4} ${p + 0.7} ${y + 6}L${p + 2.2} ${y + 8}H${p + 0.5}V${h / 2 + 9}H${p - 0.5}V${y + 8}H${p - 2.2}L${p - 0.7} ${y + 6}Q${p - 4.4} ${y + 4} ${p - 4.7} ${y}Z`; } return d; }
                     if (k === "bobber") { if (x < 2) return ""; let d = `M0 ${h / 2 + 10}`; for (let p = 0; ; p = Math.min(x, p + 2)) { d += `L${p} ${h / 2 + 0.6 - 2.4 * Math.abs(Math.sin(p * Math.PI / 14))}`; if (p >= x) break; } return d + `V${h / 2 + 10}Z`; }
+                    if (Older.SLIDERS.includes(k)) return Older.done(k, w, h, x);
                     if (k === "pennants") { let d = ""; for (let p = 2; p + 9 <= x; p += 12) d += `M${p} 4H${p + 9}L${p + 4.5} ${h - 5}Z`; return d; }
                     if (k === "funicular") return x > 0 ? `M0 ${h}V${shaped.rail(0)}L${x} ${shaped.rail(x)}V${h}Z` : "";
                     return "";
@@ -215,7 +219,7 @@ Rectangle {
         ShapePath { // the lines: ropes, the fishing line, the rail, the slats, the strap's holes
             fillColor: root.kind === "strap" ? Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, 0.45) : "transparent"
             strokeColor: root.kind === "strap" ? "transparent" : Qt.rgba(Theme.c.ink.r, Theme.c.ink.g, Theme.c.ink.b, root.kind === "shutter" ? 0.4 : 0.6)
-            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller", "belt", "clump", "climb", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "pieces", "reeds", "pennants", "leap", "facetbar", "spit", "conduit", "footprints", "combo", "static", "pitline", "smear", "coils", "coalbed", "downpour", "embers", "updraft", "furrow", "lipstick", "starpath", "plait", "bunch", "bobber"].includes(root.kind) ? 1.5 : root.kind === "ivy" ? 1 : 2
+            strokeWidth: ["barrel", "river", "tanks", "bough"].includes(root.kind) ? 1.5 : ["shutter", "dial", "strike", "stroke"].includes(root.kind) ? 1 : ["hose", "gauge", "roller", "belt", "clump", "climb", "wick", "wires", "depth", "lasso", "radar", "boulevard", "march", "pieces", "reeds", "pennants", "leap", "facetbar", "spit", "conduit", "footprints", "combo", "static", "pitline", "smear", "coils", "coalbed", "downpour", "embers", "updraft", "furrow", "lipstick", "starpath", "plait", "bunch", "bobber", "candles", "chop", "anchorchain", "smokerings", "corridor", "busroute", "segments", "stream"].includes(root.kind) ? 1.5 : root.kind === "ivy" ? 1 : 2
             PathSvg {
                 path: {
                     const k = root.kind, w = shaped.w, h = shaped.h, x = shaped.x0;
@@ -309,6 +313,7 @@ Rectangle {
                     if (k === "plait") { let d = ""; for (const y of [-4.5, -1.5, 1.5, 4.5]) d += `M${x} ${h / 2 + y * 0.7}Q${(x + w) / 2} ${h / 2 + y * 1.1} ${w} ${h / 2 + y * 2}`; return d; }
                     if (k === "bunch") { let d = `M${x} ${h / 2 + 10}H${w}`; for (let p = Math.ceil((x - 6) / 22) * 22 + 6; p + 9 <= w; p += 22) d += `M${p} ${h / 2 + 10}q-1 -7 3.4 -7t4.4 5`; return d; }
                     if (k === "bobber") return `M${x} ${h / 2 - 11}Q${(x + w) / 2} ${h / 2 - 5} ${w} ${h / 2 - 12}M${x} ${h / 2 + 1}H${w}`;
+                    if (Older.SLIDERS.includes(k)) return Older.ahead(k, w, h, x);
                     if (k === "pennants") { let d = `M0 4H${w}`; for (let p = 6.5; p < w - 2; p += 12) if (p + 4.5 > x) d += `M${p - 2} 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z`; return d; }
                     if (k === "wires") { // the cut ends bent apart, the block they go to
                         const m = h / 2, e = Math.min(w - 5, x + 20), n = Math.min(w - 5, x + 11);
@@ -356,7 +361,7 @@ Rectangle {
             }
         }
         ShapePath { // the thumb
-            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" || ["climb", "trail", "depth", "radar", "reeds", "spit", "static", "lipstick", "bunch", "bobber"].includes(root.kind) ? Theme.c.cherry : ["leap", "facetbar", "combo", "embers", "starpath"].includes(root.kind) ? Theme.c.foam : ["pennants", "pitline", "smear", "coils", "coalbed", "downpour", "furrow", "plait"].includes(root.kind) ? Theme.c.brass : ["boulevard", "march", "pieces", "conduit", "footprints"].includes(root.kind) ? Theme.c.accent : root.kind === "lasso" ? Theme.c.brass : root.kind === "clump" ? Theme.c.brass : root.kind === "wick" ? Theme.c.liquid : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
+            fillColor: root.kind === "strap" || root.kind === "tanks" ? "transparent" : root.kind === "stroke" || ["climb", "trail", "depth", "radar", "reeds", "spit", "static", "lipstick", "bunch", "bobber", "busroute", "segments"].includes(root.kind) ? Theme.c.cherry : ["leap", "facetbar", "combo", "embers", "starpath", "chop"].includes(root.kind) ? Theme.c.foam : ["pennants", "pitline", "smear", "coils", "coalbed", "downpour", "furrow", "plait", "candles", "anchorchain", "smokerings", "corridor", "stream"].includes(root.kind) ? Theme.c.brass : ["boulevard", "march", "pieces", "conduit", "footprints"].includes(root.kind) ? Theme.c.accent : root.kind === "lasso" ? Theme.c.brass : root.kind === "clump" ? Theme.c.brass : root.kind === "wick" ? Theme.c.liquid : root.kind === "hose" ? Theme.c.brass : ["funicular", "shutter", "bridge", "dial", "strike"].includes(root.kind) ? Theme.c.ink : Theme.c.foam
             strokeColor: Theme.c.ink
             strokeWidth: root.kind === "strap" || root.kind === "tanks" ? 2.5 : root.kind === "dial" || root.kind === "strike" ? 0.5 : 1.5
             joinStyle: ShapePath.MiterJoin
@@ -447,6 +452,14 @@ Rectangle {
                     if (k === "plait") { const c = Math.max(11, Math.min(w - 11, x)); return `M${c + -7.0} ${h / 2 + -6.0}h4.2v1.6q6.8 -3 15.2 2l-4.8 1.8l4.4 4q-8 3.6 -14.8 1v1.6h-4.2z`; }
                     if (k === "bunch") { const c = Math.max(9, Math.min(w - 9, x)); return `M${c + 2.0} ${h / 2 + -12.0}q7.8 0.4 7 8.4q-1.4 6.4 -8 8.6l0.6 3.4l-5 -1.8l2 -2.2q-5.6 -3.6 -5 -9.4q1.4 -7 8.4 -7z`; }
                     if (k === "bobber") { const c = Math.max(8, Math.min(w - 8, x)); return `M${c + -1.1} ${h / 2 + -13.0}h2.2v5.6q5.9 0.8 6.3 6.5h-14.8q0.4 -5.7 6.3 -6.5zm-6.3 14h14.8q-0.4 5.8 -6.3 6.6v4h-2.2v-4q-5.9 -0.8 -6.3 -6.6z`; }
+                    if (k === "candles") { const c = Math.max(14, Math.min(w - 14, x)); return `M${c + -5.2} ${h / 2 + -2.4}q-3.8 -5 -12.2 -4.6q0.8 2 3.4 2.4q-0.4 1.8 2.6 2.2q0.4 1.8 5.5 2.6a5.9 5.9 0 1 0 11.8 0q5.1 -0.8 5.5 -2.6q3 -0.4 2.6 -2.2q2.6 -0.4 3.4 -2.4q-8.4 -0.4 -12.2 4.6q-5.2 -4.6 -10.4 0z`; }
+                    if (k === "chop") { const c = Math.max(7, Math.min(w - 7, x)); return `M${c + -1.7} ${h / 2 + -14.0}h3.4v8h4.9v18.6h-11.6q-1.6 0 -1.6 -1.6v-17h4.9zm3.7 10.4v2.6h2.4v-2.6z`; }
+                    if (k === "anchorchain") { const c = Math.max(10, Math.min(w - 10, x)); return `M${c + -1.5} ${h / 2 + -6.2}a3.2 3.2 0 1 1 3 0v1.6h4.5v2.8h-4.5v9.2q3.9 -0.8 4.9 -4.2l-2.4 0.6l4 -5l2.4 6l-1.8 -0.8q-1.6 6.8 -8.6 7.6q-7 -0.8 -8.6 -7.6l-1.8 0.8l2.4 -6l4 5l-2.4 -0.6q1 3.4 4.9 4.2v-9.2h-4.5v-2.8h4.5z`; }
+                    if (k === "smokerings") { const c = Math.max(11, Math.min(w - 11, x)); return `M${c + -8.0} ${h / 2 + -9.4}h13.4v3h-1q0.2 5 3.6 4.8h5v3.8h-4.4q-3 7.4 -9.8 7.4q-6.2 -0.6 -6 -8.2l0.2 -7.8h-1z`; }
+                    if (k === "corridor") { const c = Math.max(8, Math.min(w - 8, x)); return `M${c + -5.0} ${h / 2 + -12.0}h10l3 3.4v17.2l-3 3.4h-10l-3 -3.4v-17.2zm1 4.6v2.2h8v-2.2zm0 4.4v2.2h8v-2.2z`; }
+                    if (k === "busroute") { const c = Math.max(14, Math.min(w - 14, x)); return `M${c + -14.0} ${h / 2 + -7.4}q0 -3 3 -3h17q2.4 0 2.8 2.8l0.6 4.2l3.6 0.8q1.2 0.4 1.2 2v5.8h-28.2zm2.6 -0.2v4.8h4.6v-4.8zm6.6 0v4.8h4.6v-4.8zm6.6 0v4.8h4.8l-0.6 -4.8zm-12.4 12.8a3.3 3.3 0 1 0 6.6 0zm15.2 0a3.3 3.3 0 1 0 6.6 0z`; }
+                    if (k === "segments") { const c = Math.max(7, Math.min(w - 7, x)); return `M${c + -6.6} ${h / 2 + -11.0}h6.6q6.6 0 6.6 6.6v6.4h-13.2zm0 15.6h13.2v6.4h-13.2z`; }
+                    if (k === "stream") { const c = Math.max(14, Math.min(w - 14, x)); return `M${c + -14.0} ${h / 2 + -2.4}h6v-3.2h3v2h3v-6h12v6h3.6v9.6h-18.6v1.4h-3v-5h-6zm14.6 -4.6v3.4h6.8v-3.4z`; }
                     if (k === "pennants") { // a spyglass pulled out, its wide end ahead
                         const c = Math.max(11, Math.min(w - 11, x)), m = h / 2 + 1;
                         return `M${c - 11} ${m - 2.5}H${c - 4}V${m - 4}H${c + 3}V${m - 5.5}H${c + 11}V${m + 5.5}H${c + 3}V${m + 4}H${c - 4}V${m + 2.5}H${c - 11}ZM${c - 4} ${m - 2.5}V${m + 2.5}M${c + 3} ${m - 4}V${m + 4}`;
