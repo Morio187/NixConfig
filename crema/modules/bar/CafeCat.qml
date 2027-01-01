@@ -1142,13 +1142,13 @@ Item {
                         }
                     }
                     Repeater {
-                        model: root.lk.marks.body.filter(m => (m.under || M.underHaunch(m.d)) && !m.over) // over: worn over the near shoulder (an apron's bib); under: the coat's own, under the near legs
+                        model: root.lk.marks.body.filter(m => (m.under || M.underHaunch(m.d)) && !m.over && !m.front) // over: worn over the near shoulder (an apron's bib); under: the coat's own, under the near legs
                         CatMark { trunk: root.trunk }
                     }
                     CatLeg { cat: root; i: 3 }
                     CatLeg { cat: root; i: 2; opacity: 1 - root.pawO }
                     Repeater {
-                        model: root.lk.marks.body.filter(m => !(m.under || M.underHaunch(m.d)) || m.over)
+                        model: root.lk.marks.body.filter(m => (!(m.under || M.underHaunch(m.d)) || m.over) && !m.front)
                         CatMark { trunk: root.trunk }
                     }
                     // a hedgehog's spines over its back, in the tail's colours (M.spinesD)
@@ -1194,6 +1194,10 @@ Item {
                     line: M.tailP(root.trunk, "cat", root.tailUp, root.tail, root.flick, root.tailRoom)
                 }
                 CatLeg { cat: root; i: 2; lower: true; opacity: (1 - root.pawO) * Math.max(root.feetO, root.trunk.sf, root.sit) }
+                Repeater { // what lies on the floor in front of it
+                    model: root.lk.marks.body.filter(m => m.front)
+                    CatMark { trunk: root.trunk }
+                }
 
                 // the head
                 Item {

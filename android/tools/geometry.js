@@ -24,7 +24,7 @@ module.exports = bundle => {
     const distinct = (list, n) => [...new Map(list.map(m => [JSON.stringify([m.d, m.uv, m.s, m.w, m.up, m.low]), m])).values()].filter((m, i, all) => i % Math.max(1, Math.floor(all.length / n)) === 0).slice(0, n);
     const legMarks = looks2.flatMap(l => l.marks.leg);
     fx.legMarkDs = distinct(legMarks.filter(m => m.up), 3).concat(distinct(legMarks.filter(m => !m.up), 3)).map(m => ({ d: m.d, up: !!m.up }));
-    fx.bodyMarks = distinct(looks2.flatMap(l => l.marks.body), 40).map(m => ({ d: m.d, w: m.s ? m.w || 0 : 0, uv: !!m.uv, low: !!m.low })).concat({ d: "M14 4L12 -6L16 -5Z", w: 0.3, uv: false, low: true }); // the last one floats
+    fx.bodyMarks = distinct(looks2.flatMap(l => l.marks.body), 40).map(m => ({ d: m.d, w: m.s ? m.w || 0 : 0, uv: !!m.uv, low: !!m.low })).concat({ d: "M12 7.5M17.2 5M18.2 5.69M13.8 2.7L24 10", w: 1.5, uv: false, low: true }, { d: "M18 30M10 27.5H30V29.8H10Z", w: 0, uv: false, low: true }, { d: "M14 4L12 -6L16 -5Z", w: 0.3, uv: false, low: true }); // one slung, one on the floor, the last one floats
     Object.assign(fx, { trunk: [], legs: [], raised: [], scratch: [], tails: [], marks: [], yaw: [], ears: [] });
     for (const [name, a] of Object.entries(poses)) {
         const c = Mx.trunk(...a);

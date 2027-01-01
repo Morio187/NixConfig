@@ -662,6 +662,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 if (tailKind(tail) == "cat" && curl > 0.01f)
                     drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * curl, front = true, whole = true)
                 drawLeg(fr, 2, lower = true, o = (1 - r["pawO"]) * max(r["feetO"], max(c.sf, sit).toFloat()))
+                bodyMarks(fr, body, under = false, front = true)
                 drawHead(fr, yaw, turn)
                 // scratching, the near hind foot comes up behind the ear; and the raised front paw, which swipes, licks, washes
                 drawLeg(fr, 2, raised = true, o = r["pawO"])
@@ -769,14 +770,16 @@ private fun DrawScope.drawTails(fr: CatFrame, t: JSONObject, phase: Double, gait
     }
 }
 
-// the body's marks over the near legs or (under) beneath them: the coat's own and what hangs over the haunch, unless worn over the shoulder
-private fun DrawScope.bodyMarks(fr: CatFrame, a: JSONArray?, under: Boolean) {
+// the body's marks over the near legs or (under) beneath them: the coat's own and what hangs over the haunch, unless worn over the shoulder;
+// front: only what lies on the floor in front of it
+private fun DrawScope.bodyMarks(fr: CatFrame, a: JSONArray?, under: Boolean, front: Boolean = false) {
     if (a == null) return
     for (i in 0 until a.length()) {
         val m = a.getJSONObject(i)
         val d = m.optString("d")
         if (d.isEmpty() || d == CatGeometry.NONE) continue
-        if (((m.optBoolean("under") || CatGeometry.underHaunch(d)) && !m.optBoolean("over")) != under) continue
+        if (m.optBoolean("front") != front) continue
+        if (!front && ((m.optBoolean("under") || CatGeometry.underHaunch(d)) && !m.optBoolean("over")) != under) continue
         mark(m, CatGeometry.markD(d, fr.c, if (m.optString("s").isNotEmpty()) m.optDouble("w", 0.0) else 0.0, m.optBoolean("uv"), m.optBoolean("low")), fr.ga)
     }
 }
