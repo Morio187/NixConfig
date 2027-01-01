@@ -1,6 +1,7 @@
 package dev.crema.launcher
 
 import androidx.compose.ui.graphics.vector.PathParser
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -70,6 +71,16 @@ class PensTest {
             val forms = listOf("_empty", "", "_active").map { set[pip + it] }
             assertTrue("$id: $pip has its three forms", forms.all { it?.d != null })
             assertEquals("$id: three different forms", 3, forms.map { it!!.d + it.fill }.toSet().size)
+        }
+    }
+
+    // a page mark and the counter of every look are painted or in its pen's set or props: none left blank (Pages.kt)
+    @Test fun everyPageMarkIsDrawn() {
+        val looks = JSONObject(File("src/main/assets/looks.json").readText()).getJSONArray("looks")
+        for (w in List(looks.length()) { looks.getJSONObject(it).getJSONObject("world") }.filter { it.optString("pip") == "prop" }) {
+            val pen = w.getString("pen"); val names = w.getJSONObject("props").getJSONArray("pip"); val painted = w.getJSONArray("pips")
+            for (i in 0 until names.length()) assertTrue("$pen ${names.getString(i)}",
+                painted.getJSONArray(i).length() > 0 || names.getString(i) in (kit.props[pen] ?: kit.sets[pen]).orEmpty())
         }
     }
 

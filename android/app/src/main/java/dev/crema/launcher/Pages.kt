@@ -109,7 +109,8 @@ fun PageSelector(look: Look, p: Palette, dark: Boolean, pager: PagerState, occup
     val item = 40.dp
     val ctx = LocalContext.current
     // a house-family look (HouseLooks.js): its props in the house pen by name, as PropPip.qml and PropFill.qml draw them
-    val fam = Pens.kit?.props?.get(w.pen)
+    // (the nib, circuit, handheld and console pens keep theirs among their icons)
+    val fam = Pens.kit?.run { props[w.pen] ?: sets[w.pen] }
     Box(modifier.testTag("page-selector")) {
         // the coaster behind the focused marker, sliding with the pager as the finger moves (drawn, not recomposed)
         Box(Modifier.size(item, 34.dp).graphicsLayer {

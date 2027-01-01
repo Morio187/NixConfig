@@ -1072,6 +1072,9 @@ fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
     "tendrils" -> padding(4.dp); "handheld" -> padding(top = 9.dp, bottom = 4.dp); "tablet" -> padding(6.dp); "lattice" -> padding(start = 11.dp); "greenhouse" -> padding(top = 16.dp, bottom = 5.dp)
     "scrapcube" -> padding(horizontal = 8.dp, vertical = 5.dp); "clipboard" -> padding(start = 7.dp, top = 9.dp, end = 7.dp, bottom = 7.dp); "prowrock" -> padding(bottom = 18.dp); else -> this }
 
+// a card of text whose lines may run to its bottom right corner, clear of what sits there: the speaker's slits, the broken corner, the turned sheet
+fun Modifier.cornerRoom(look: Look): Modifier = when (look.world.outline) { "handheld" -> padding(end = 10.dp); "tablet", "clipboard" -> padding(end = 8.dp); else -> this }
+
 // home's clock card stands at the edge its page is cut off at: room for what an older look's outline puts outside it (bulbs, cuffs, pegs, a pole's knob, a handle)
 fun Modifier.edgeRoom(look: Look): Modifier = padding(start = when (look.world.outline) { "longhouse" -> 13.dp; "lattice" -> 10.dp; "scrapcube", "prowrock" -> 8.dp; "tendrils" -> 5.dp; "greenhouse" -> 2.dp; "banner", "shutters" -> 11.dp; "steamer" -> 6.dp; "hedge", "lane" -> 4.dp; "awning", "copperpot", "leafroof" -> 8.dp; "vanity", "rounddoor" -> 6.dp; "collar", "raft", "ooze" -> 4.dp; "blastdoor" -> 2.dp; else -> 0.dp })
 

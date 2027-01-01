@@ -221,7 +221,7 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
         val dv = androidx.compose.ui.platform.LocalView.current
         LaunchedEffect(dv) { (dv.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
         val clip = centreClip(look) // what scrolls ends below the outline's lowest point; at rest nothing moves
-        Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 760.dp).background(p.surface, homeShape(look, r)).lookMarks(look, p, homeShape(look, r)).lookPad(look).padding(top = clip.first, bottom = clip.second).verticalScroll(rememberScrollState()).padding(start = 18.dp, top = 18.dp - clip.first, end = 18.dp, bottom = 18.dp - clip.second).testTag("centre")) {
+        Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 760.dp).background(p.surface, homeShape(look, r)).lookMarks(look, p, homeShape(look, r)).lookPad(look).padding(bottom = if (look.world.outline == "handheld") 13.dp else 0.dp).padding(top = clip.first, bottom = clip.second).verticalScroll(rememberScrollState()).padding(start = 18.dp, top = 18.dp - clip.first, end = 18.dp, bottom = 18.dp - clip.second).testTag("centre")) {
             if (report) { BatteryReport(look, p, power) { report = false }; return@Column }
             // the clock and the mug, as the bar's two ends
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
