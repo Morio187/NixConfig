@@ -1,12 +1,12 @@
-// café themes: 116 (one the renown milestone gives), every palette readable (WCAG contrast) by day and by night, extras that exist
+// café themes: 121 (one the renown milestone gives), every palette readable (WCAG contrast) by day and by night, extras that exist
 const fs=require("fs"),a=require("assert");
 const T=new Function(fs.readFileSync(__dirname + "/../../theme/Themes.js","utf8").replace(".pragma library","")+";return {list,byId,cafeLooks,worldOf}")();
 const M=new Function(fs.readFileSync(__dirname + "/../../modules/bar/CatMoves.js","utf8").replace(".pragma library","")+";return {extra}")();
 const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(-6).slice(i-1,i+1),16)/255).map(c=>c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];};
 const cr=(x,y)=>{const [p,q]=[lum(x),lum(y)].sort((m,n)=>n-m);return (p+0.05)/(q+0.05);};
-a.strictEqual(T.list.length,116);
-a.strictEqual(new Set(T.list.map(t=>t.id)).size,116);
-a.strictEqual(new Set(T.list.map(t=>t.name)).size,116);
+a.strictEqual(T.list.length,121);
+a.strictEqual(new Set(T.list.map(t=>t.id)).size,121);
+a.strictEqual(new Set(T.list.map(t=>t.name)).size,121);
 a.ok(new Set(T.list.map(t=>t.price)).size>=15);
 a.ok(T.list.filter(t=>t.icons).length>=20 && T.list.filter(t=>t.motion).length>=15 && T.list.filter(t=>t.idle).length>=30);
 for (const t of T.list) {
@@ -64,6 +64,7 @@ const four={cupsaucer:"inked/inked/straw",dalgona:"pricked/pricked/",refill:"gab
     upsidedown:"tendrils/tendrils/fairylights",pocket:"handheld/handheld/healthbar",wilds:"tablet/tablet/bowdraw",teashop:"lattice/lattice/abacus",valleyfarm:"greenhouse/greenhouse/eggtray",trashplanet:"scrapcube/scrapcube/compactor",papercompany:"clipboard/clipboard/printout",pride:"prowrock/prowrock/savanna",
     frostaxe:"longhouse/longhouse/thaw",whiterussian:"lane/lane/rolling",hedgemaze:"hedge/hedge/maze",seabakery:"shutters/shutters/delivery",noodledojo:"steamer/steamer/noodle",
     nordcrest:"pelt/pelt/meadhorn",dustbowl:"shelf/shelf/dusttrail",truthin:"cabinet/cabinet/threadpins",futurecity:"tube/tube/hovertraffic",waxon:"bumper/bumper/waxswirl",
+    kombat:"ropedart/ropedart/boards",heist:"chips/chips/deal",desertblue:"camper/camper/blueglass",precinct:"lightbar/lightbar/tape",flightdeck:"carrier/carrier/launch",
     reef:"coral/coral/current",potions:"flaskneck/flaskneck/condenser",bathhouse:"curvedeaves/curvedeaves/bathtag",cherrypie:"redcurtain/redcurtain/percolator",towelday:"towelrail/towelrail/improbability",spaceranger:"wings/wings/jet",diner:"chromeband/chromeband/jukebox",gold:"artdeco/artdeco/chain"};
 for (const t of T.list) if (!T.cafeLooks[t.id]) a.strictEqual([T.worldOf(t.id).outline,T.worldOf(t.id).button,T.worldOf(t.id).slider].join("/"),four[t.id]??"//",t.id);
 // the shaped looks' switch and pip are theirs alone (SwitchMark.qml, ShapePip.qml; Centre.kt, Pages.kt), with props,
@@ -84,6 +85,7 @@ const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/la
     upsidedown:"mirrorhouse/bulb",pocket:"cartslot/hp",wilds:"claypot/heart",teashop:"flowertile/",valleyfarm:"mailbox/crop",trashplanet:"bootsprout/sprout",papercompany:"shredder/paper",pride:"lionhead/paw",
     frostaxe:"throwaxe/longhall",whiterussian:"ninepin/lanebowl",hedgemaze:"hotelkey/hallbike",seabakery:"breadoven/longloaf",noodledojo:"lidbowl/dumpling",
     nordcrest:"stein/ironbars",dustbowl:"wristwatch/spacebook",truthin:"desklamp/casefile",futurecity:"cryotube/tubestop",waxon:"bonsai/fencebrush",
+    kombat:"gong/brimhat",heist:"slotlever/vaultwheel",desertblue:"scales/campervan",precinct:"handcuffs/badge",flightdeck:"aviators/windsock",
     reef:"clam/fish",potions:"cauldron/flask",bathhouse:"bucket/lantern",cherrypie:"pie/cherry",towelday:"button/towel",spaceranger:"helmet/planet"};
 // two café looks have a switch and a page mark of their own, no world
 const cafe={diner:"milkshake/fries",gold:"foldfan/onyx"};
