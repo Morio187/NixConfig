@@ -21,6 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import kotlin.math.abs
 
 // the café looks' panels on screen (Surface.kt): a texture of their own that only lightens a latte panel and only darkens
 // an espresso one, Earl Grey's second line inside the edge, the house's panel plain
@@ -44,9 +45,9 @@ class SurfaceLookTest {
         rule.waitForIdle()
         val b = rule.onNodeWithTag("s").captureToImage().asAndroidBitmap()
         return IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }.let { all ->
-            // the middle only: corners, bevel and trim stay out
+            // the middle only: corners, bevel and trim stay out, and the paper panes in Matcha bar's corner (from 100 dp on)
             val w = b.width; val h = b.height
-            (h / 4 until h * 3 / 4).flatMap { y -> (w / 4 until w * 3 / 4).map { x -> all[y * w + x] } }.toIntArray()
+            (h / 4 until h * 3 / 4).flatMap { y -> (w / 4 until w * 5 / 8).map { x -> all[y * w + x] } }.toIntArray()
         }
     }
     private fun lum(c: Int) = ((c shr 16) and 0xff) * 0.2126 + ((c shr 8) and 0xff) * 0.7152 + (c and 0xff) * 0.0722
@@ -95,33 +96,41 @@ class SurfaceLookTest {
         return drawn(160, 96) { Box(Modifier.size(160.dp, 96.dp).background(p.raised, shape).lookSurface(look, p, shape)) }
     }
 
-    @Test fun earlGreyIsATagWithItsCornersCut() {
-        val px = panelOf("earlgrey")
-        assertEquals("the top-left corner is cut", green, px(4f, 4f))
-        assertEquals("the top-right corner is cut", green, px(-4f, 4f))
-        assertTrue("the foot keeps its corners", px(3f, -3f) != green && px(-3f, -3f) != green)
-    }
+    private fun raisedOf(id: String) = lum(Looks.byId(ctx, id).palette(false).raised.toArgb())
 
-    @Test fun renownedIsAShieldWithAFoot() {
-        val px = panelOf("renowned")
-        assertEquals("the foot curves in at the left", green, px(3f, -3f))
+    @Test fun earlGreyStandsOnASaucer() {
+        val px = panelOf("earlgrey"); val raised = raisedOf("earlgrey")
+        assertEquals("the foot is round at the left", green, px(3f, -3f))
         assertEquals("and at the right", green, px(-3f, -3f))
-        assertTrue("its point reaches the foot", px(80f, -2f) != green)
-        assertTrue("the top is square", px(1.5f, 1.5f) != green)
+        assertTrue("the top keeps its corners", px(3f, 3f) != green && px(-3f, 3f) != green)
+        assertTrue("a second line inside the foot", (-11..-7).any { lum(px(80f, it.toFloat())) < raised - 30 })
+        assertTrue("none inside the top", (7..11).none { lum(px(80f, it.toFloat())) < raised - 30 })
     }
 
-    @Test fun lavenderIsArchedAlongTheTop() {
-        val px = panelOf("lavender")
-        assertEquals("the top is round", green, px(6f, 6f))
-        assertTrue("the foot is square", px(3f, -3f) != green)
+    @Test fun renownedWearsARosette() {
+        val px = panelOf("renowned"); val raised = raisedOf("renowned")
+        assertEquals("the panel starts below the rosette's top", green, px(80f, 4f))
+        assertTrue("pleats over the top right corner", px(-17f, 2f) != green)
+        assertTrue("darker than the panel", lum(px(-31f, 20f)) < raised - 20)
+        assertEquals("nothing over the left corner", green, px(17f, 2f))
+        assertTrue("the foot is square", px(2f, -2f) != green && px(-2f, -2f) != green)
     }
 
-    @Test fun matchaHasBambooNodes() {
-        val look = Looks.byId(ctx, "matcha"); val raised = lum(look.palette(false).raised.toArgb())
-        val px = panelOf("matcha")
-        assertTrue("a dark node across the top edge", (10 until 150).any { lum(px(it.toFloat(), 1f)) < raised - 30 })
+    @Test fun lavenderStandsTiedAtTheLeft() {
+        val px = panelOf("lavender"); val raised = raisedOf("lavender")
+        fun dark(x: IntRange) = x.sumOf { a -> (6..40).count { lum(px(a.toFloat(), it.toFloat())) < raised - 40 } }
+        assertTrue("its heads at the left (${dark(2..28)})", dark(2..28) > 60)
+        assertEquals("none at the right", 0, dark(132..157))
+        assertTrue("the top and the foot are square", px(155f, 3f) != green && px(155f, -3f) != green)
+    }
+
+    @Test fun matchaHasPaperPanesAndASill() {
+        val px = panelOf("matcha"); val raised = raisedOf("matcha")
+        assertTrue("a frame between the panes at the right", (14..18).any { lum(px(-10f, it.toFloat())) < raised - 30 })
+        assertTrue("none at the left", (14..18).none { lum(px(10f, it.toFloat())) < raised - 30 })
+        assertTrue("a dark sill along the foot", listOf(10f, 80f, 150f).all { lum(px(it, -3f)) < raised - 30 })
         val house = panelOf("")
-        assertTrue("the house's edge has none", (14 until 146).none { lum(house(it.toFloat(), 1f)) < lum(Looks.byId(ctx, "").palette(false).raised.toArgb()) - 30 })
+        assertTrue("the house has none", listOf(20f, 80f, 140f).none { lum(house(it, -3f)) < raisedOf("") - 30 })
     }
 
     @Test fun theButtons() {
@@ -129,21 +138,26 @@ class SurfaceLookTest {
             val look = Looks.byId(ctx, id); val p = look.palette(false)
             return drawn(160, 48) { Box(Modifier.size(160.dp, 48.dp).lookButton(look, p, p.raised, (12 * look.world.round).dp)) }
         }
-        val pill = button("lavender")
-        assertEquals("lavender's pill: round ends", green, pill(4f, 4f))
-        assertTrue("its middle filled", pill(80f, 24f) != green)
-        assertTrue("matcha's square: its corner filled", button("matcha")(0.5f, 0.5f) != green)
-        val plate = button("renowned"); val mid = lum(plate(80f, 24f))
-        assertTrue("renowned's bevel: lit along the top", lum(plate(80f, 1f)) > mid + 4)
-        assertTrue("and shaded along the foot", lum(plate(80f, -1f)) < mid - 4)
+        // from the middle of the face: what stands on it, and where
+        val lav = button("lavender"); val face = lum(lav(80f, 12f))
+        fun marks(px: (Float, Float) -> Int, x: IntRange, y: IntRange, f: Double) = x.sumOf { a -> y.count { abs(lum(px(a.toFloat(), it.toFloat())) - f) > 25 } }
+        assertTrue("lavender's: the bundle at the left end", marks(lav, 1..9, 22..44, face) > 15)
+        assertEquals("none at the right", 0, marks(lav, 148..156, 22..44, face))
+        val sill = button("matcha"); val leaf = lum(sill(80f, 24f))
+        assertTrue("matcha's: a dark sill along the foot", listOf(10f, 80f, 150f).all { lum(sill(it, -1.3f)) < leaf - 25 })
+        assertTrue("none along the top", (30..100).none { lum(sill(it.toFloat(), 4f)) < leaf - 25 })
+        val prize = button("renowned")
+        assertEquals("renowned's face starts below the rosette's top", green, prize(80f, 1.5f))
+        assertTrue("the rosette over its right corner", prize(-6f, 2f) != green)
+        assertEquals("nothing over the left one", green, prize(6f, 1.5f))
     }
 
-    @Test fun matchaSliderIsAStalk() {
+    @Test fun matchaSliderIsSiftedPowder() {
         val look = Looks.byId(ctx, "matcha"); val p = look.palette(false)
-        val px = drawn(216, 16) { Box(Modifier.size(216.dp, 16.dp).background(p.sunken).lookTrack(look, p)) }
+        val px = drawn(216, 24) { Box(Modifier.size(216.dp, 24.dp).background(p.sunken).lookTrack(look, p) { 0.5f }) }
         val ground = lum(p.sunken.toArgb())
-        // six nodes in 216 dp: one at 36 dp
-        assertTrue("a node at 36 dp", (35..37).any { lum(px(it.toFloat(), 8f)) < ground - 10 })
+        assertTrue("powder behind the scoop", listOf(30f, 60f, 90f).all { abs(lum(px(it, 15f)) - ground) > 10 })
+        assertTrue("a bare tray ahead of it", listOf(140f, 170f, 200f).all { abs(lum(px(it, 12f)) - ground) < 3 })
         val house = Looks.byId(ctx, "")
         val plain = drawn(216, 16) { Box(Modifier.size(216.dp, 16.dp).background(house.palette(false).sunken).lookTrack(house, house.palette(false))) }
         assertEquals("the house's track is plain", 1, (0 until 216).map { plain(it.toFloat(), 8f) }.toSet().size)
