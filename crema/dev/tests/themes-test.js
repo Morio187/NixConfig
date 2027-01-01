@@ -41,7 +41,7 @@ for (const t of T.list) {
     // QuickToggle, CremaFill); the house and the other three keep the plain box
     const shape=id=>{const w=T.worldOf(id);return [w.outline,w.button,w.slider].join("/");};
     a.deepStrictEqual(Object.fromEntries(["","matcha","earlgrey","lavender","renowned","strawberry","diner","gold"].map(id=>[id,shape(id)])),
-        {"":"//",matcha:"bamboo/square/bamboo",earlgrey:"tag//",lavender:"arch/pill/",renowned:"shield/bevel/",strawberry:"//",diner:"//",gold:"//"});
+        {"":"//",matcha:"bamboo/square/bamboo",earlgrey:"tag//",lavender:"arch/pill/",renowned:"shield/bevel/",strawberry:"//",diner:"chromeband/chromeband/jukebox",gold:"artdeco/artdeco/chain"});
 }
 // the next four worlds read apart at real size by their outline, their buttons drawn the same (Outline.qml, QuickToggle,
 // CremaFill; Surface.kt lookShape, lookButton, lookTrack); every other world keeps the plain box (the fields default to "")
@@ -63,7 +63,8 @@ const four={cupsaucer:"inked/inked/straw",dalgona:"pricked/pricked/",refill:"gab
     greathall:"banner/banner/candles",littlechef:"copperpot/copperpot/chop",cursedrum:"raft/raft/anchorchain",breakfast:"rounddoor/rounddoor/smokerings",darkside:"blastdoor/blastdoor/corridor",forestspirit:"leafroof/leafroof/busroute",frontier:"elbow/elbow/segments",slimer:"ooze/ooze/stream",
     upsidedown:"tendrils/tendrils/fairylights",pocket:"handheld/handheld/healthbar",wilds:"tablet/tablet/bowdraw",teashop:"lattice/lattice/abacus",valleyfarm:"greenhouse/greenhouse/eggtray",trashplanet:"scrapcube/scrapcube/compactor",papercompany:"clipboard/clipboard/printout",pride:"prowrock/prowrock/savanna",
     frostaxe:"longhouse/longhouse/thaw",whiterussian:"lane/lane/rolling",hedgemaze:"hedge/hedge/maze",seabakery:"shutters/shutters/delivery",noodledojo:"steamer/steamer/noodle",
-    nordcrest:"pelt/pelt/meadhorn",dustbowl:"shelf/shelf/dusttrail",truthin:"cabinet/cabinet/threadpins",futurecity:"tube/tube/hovertraffic",waxon:"bumper/bumper/waxswirl"};
+    nordcrest:"pelt/pelt/meadhorn",dustbowl:"shelf/shelf/dusttrail",truthin:"cabinet/cabinet/threadpins",futurecity:"tube/tube/hovertraffic",waxon:"bumper/bumper/waxswirl",
+    reef:"coral/coral/current",potions:"flaskneck/flaskneck/condenser",bathhouse:"curvedeaves/curvedeaves/bathtag",cherrypie:"redcurtain/redcurtain/percolator",towelday:"towelrail/towelrail/improbability",spaceranger:"wings/wings/jet",diner:"chromeband/chromeband/jukebox",gold:"artdeco/artdeco/chain"};
 for (const t of T.list) if (!T.cafeLooks[t.id]) a.strictEqual([T.worldOf(t.id).outline,T.worldOf(t.id).button,T.worldOf(t.id).slider].join("/"),four[t.id]??"//",t.id);
 // the shaped looks' switch and pip are theirs alone (SwitchMark.qml, ShapePip.qml; Centre.kt, Pages.kt), with props,
 // words and a sound family of their own; every text and its ground reads at 4.5:1 at least by day and by night: the
@@ -82,10 +83,13 @@ const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/la
     greathall:"spellbook/banner",littlechef:"shaker/toque",cursedrum:"chart/medallion",breakfast:"kettle/door",darkside:"hilt/blade",forestspirit:"spintop/acorn",frontier:"replicator/pill",slimer:"trap/drop",
     upsidedown:"mirrorhouse/bulb",pocket:"cartslot/hp",wilds:"claypot/heart",teashop:"flowertile/",valleyfarm:"mailbox/crop",trashplanet:"bootsprout/sprout",papercompany:"shredder/paper",pride:"lionhead/paw",
     frostaxe:"throwaxe/longhall",whiterussian:"ninepin/lanebowl",hedgemaze:"hotelkey/hallbike",seabakery:"breadoven/longloaf",noodledojo:"lidbowl/dumpling",
-    nordcrest:"stein/ironbars",dustbowl:"wristwatch/spacebook",truthin:"desklamp/casefile",futurecity:"cryotube/tubestop",waxon:"bonsai/fencebrush"};
+    nordcrest:"stein/ironbars",dustbowl:"wristwatch/spacebook",truthin:"desklamp/casefile",futurecity:"cryotube/tubestop",waxon:"bonsai/fencebrush",
+    reef:"clam/fish",potions:"cauldron/flask",bathhouse:"bucket/lantern",cherrypie:"pie/cherry",towelday:"button/towel",spaceranger:"helmet/planet"};
+// two café looks have a switch of their own, no world
+const cafe={diner:"milkshake",gold:"foldfan"};
 for (const t of T.list) {
     const w=T.worldOf(t.id);
-    a.strictEqual([w.switch,shaped[t.id]?w.pip:""].join("/"),shaped[t.id]??"/",t.id);
+    a.strictEqual([w.switch,shaped[t.id]?w.pip:""].join("/"),shaped[t.id]??(cafe[t.id]??"")+"/",t.id);
     if (!shaped[t.id]) continue;
     a.ok(w.props && w.words && w.sound && w.glyphs, `${t.id}: props, words, sound and glyphs of its own`);
     for (const m of ["latte","espresso"]) {

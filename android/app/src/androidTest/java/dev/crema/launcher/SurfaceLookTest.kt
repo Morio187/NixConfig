@@ -259,6 +259,7 @@ class SurfaceLookTest {
 
     // home's clock card at its page's full width (font 2.0) and at its own: what the outline puts outside it stays on the
     // screen, left and right, in every look (the page keeps homeMargin inside itself: fullBleed)
+    // limit: only the clock card, and only text on cut-away edges; a part drawn on top of the card isn't seen here
     @Test fun noLooksClockCardIsCutOffAtTheScreensEdge() {
         val at = mutableStateOf("" to 1f); val seen = ArrayList<String>()
         rule.setContent { androidx.compose.runtime.key(at.value) { val look = Looks.byId(ctx, at.value.first)

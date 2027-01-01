@@ -251,9 +251,9 @@ const cafeLooks = {
     // lavender's figures in its ui face (figures: "ui"): its italic display figures read faint and small beside a slider
     lavender: { outline: "arch", button: "pill", display: "Cormorant Infant", slant: true, weight: 600, figures: "ui", texture: "drapes-cafe", edge: "straight", glyphs: "sprinkle" },
     // chrome and tile: square corners, a faint checker floor, a sign-painter's script, tickets cut straight
-    diner: { round: 0, display: "Shrikhand", texture: "checker-cafe", edge: "straight", frame: "sign", glyphs: "neon" },
+    diner: { outline: "chromeband", button: "chromeband", slider: "jukebox", switch: "milkshake", round: 0, display: "Shrikhand", texture: "checker-cafe", edge: "straight", frame: "sign", glyphs: "neon" },
     // art deco: square corners with a lit bevel, a fine pinstripe, Roman capitals spaced wide
-    gold: { round: 0, bevel: true, display: "Cinzel", caps: true, track: 2, weight: 700, texture: "pinstripe-cafe", glyphs: "facet" },
+    gold: { outline: "artdeco", button: "artdeco", slider: "chain", switch: "foldfan", round: 0, bevel: true, display: "Cinzel", caps: true, track: 2, weight: 700, texture: "pinstripe-cafe", glyphs: "facet" },
     // a medal plate: panels cut like a shield (the bar's ends pointed, a popup's foot), heavy bevelled buttons, a thick
     // bevelled edge, brushed metal, a high-contrast Didone
     renowned: { round: 0.3, border: 2, bevel: true, outline: "shield", button: "bevel", display: "Bodoni Moda", weight: 700, texture: "brushed-cafe", frame: "shield", glyphs: "stud" }
@@ -355,7 +355,7 @@ const worlds = {
         pieces: ["#f2a93a", "#8ab0ff", "#c77a5a", "#cc99cc", "#ffcc66", "#7ad0a0"] },
     // a friendly guidebook: big fat letters, a handwritten hand, a striped towel weave, cross-stitched icons;
     // panels pop up and a ticket floats off
-    towelday: { round: 1.4, border: 2, solid: true, display: "Shrikhand", ui: "Shantell Sans",
+    towelday: { outline: "towelrail", button: "towelrail", slider: "improbability", switch: "button", round: 1.4, border: 2, solid: true, display: "Shrikhand", ui: "Shantell Sans",
         texture: "towel", glyphs: "guide", cursor: "towel", signature: "floatoff", edge: "straight", enter: "pop",
         frame: "towel", pip: "towel",
         pieces: ["#9ae05a", "#ff8a3a", "#4ac8e0", "#ffd23a", "#e05a8a", "#eef4ea"] },
@@ -392,7 +392,7 @@ const worlds = {
         pieces: ["#7aff3a", "#ff7a1a", "#3ad0ff", "#ff3a5a", "#d8d8d8", "#ffd23a"] },
     // a diner in a small town: heavy draped curtains, a soft heavy serif, lattice-crust icons on a dish, cherries
     // for tables; panels open between the curtains and a ticket is closed behind them
-    cherrypie: { round: 0.6, border: 1, solid: true, display: "Fraunces", ui: "Goudy Bookletter 1911", weight: 800,
+    cherrypie: { outline: "redcurtain", button: "redcurtain", slider: "percolator", switch: "pie", round: 0.6, border: 1, solid: true, display: "Fraunces", ui: "Goudy Bookletter 1911", weight: 800,
         texture: "drapes", glyphs: "lattice", cursor: "pie", signature: "curtain", enter: "portal", frame: "dish", pip: "cherry",
         pieces: ["#c8141e", "#2a1a12", "#f2e4c8", "#5a8a3a", "#e8a040", "#7a4a2a"] },
     // ---- fantasy ----
@@ -404,7 +404,7 @@ const worlds = {
         pieces: ["#a8262a", "#2a4a9a", "#2f7a3a", "#d8a830", "#e8b84a", "#6a5038"] },
     // a dungeon store room: scaled walls, bubbling icons, apps in glass flasks filled with their colour; panels
     // pop like a bubble and a ticket floats up wobbling and pops
-    potions: { round: 1.2, border: 1, solid: true, display: "Cormorant Garamond", ui: "Spectral", caps: true, track: 2, weight: 700,
+    potions: { outline: "flaskneck", button: "flaskneck", slider: "condenser", switch: "cauldron", round: 1.2, border: 1, solid: true, display: "Cormorant Garamond", ui: "Spectral", caps: true, track: 2, weight: 700,
         texture: "scales", glyphs: "bubble", cursor: "cauldron", signature: "popbubble", edge: "straight", enter: "pop",
         frame: "flask", pip: "flask",
         pieces: ["#5ae0a8", "#b8c4c8", "#c86aff", "#ffb03a", "#ff5a6a", "#3ac8ff"] },
@@ -428,7 +428,7 @@ const worlds = {
     // ---- hand-painted nature ----
     // a bathhouse at dusk: lacquered red, paper screens, a heavy painted sign face, brush-stroke icons, apps
     // in paper lanterns; panels rise like steam and a ticket drifts off in it
-    bathhouse: { round: 0.4, border: 2, solid: true, display: "Fraunces 72pt", ui: "Spectral", weight: 900,
+    bathhouse: { outline: "curvedeaves", button: "curvedeaves", slider: "bathtag", switch: "bucket", round: 0.4, border: 2, solid: true, display: "Fraunces 72pt", ui: "Spectral", weight: 900,
         texture: "shoji", glyphs: "brush", cursor: "lantern", signature: "steam", edge: "straight", enter: "rez",
         frame: "lantern", pip: "lantern",
         pieces: ["#c8301e", "#f0c060", "#2a2a2a", "#8ac8c0", "#e8e0d0", "#7a3a28"] },
@@ -465,7 +465,7 @@ const worlds = {
         pieces: ["#d8a84a", "#8a3a1a", "#3a3a32", "#c8b890", "#6a4a2a", "#a8a8a0"] },
     // a reef: light rippling on every panel, round soft letters, coral icons, apps as fish; panels sweep in on the
     // tide and a ticket is carried off by the current
-    reef: { round: 1.6, border: 1, solid: true, display: "Fraunces 144pt SuperSoft", ui: "Nunito", weight: 700,
+    reef: { outline: "coral", button: "coral", slider: "current", switch: "clam", round: 1.6, border: 1, solid: true, display: "Fraunces 144pt SuperSoft", ui: "Nunito", weight: 700,
         texture: "caustics", glyphs: "coral", cursor: "fish", signature: "current", edge: "straight", enter: "sweep",
         frame: "fish", pip: "fish",
         pieces: ["#ff8a5a", "#f2c84a", "#3ad0d0", "#ff5a8a", "#8a6ad8", "#f4f4f0"] },
@@ -513,7 +513,7 @@ const worlds = {
         pieces: ["#ff9a3a", "#e8402a", "#f8d050", "#3a2a1a", "#a8c06a", "#7a4a26"] },
     // a toy box in space: glossy plastic, chunky wide capitals, studded icons under a bubble visor, planets for
     // tables; panels pop out of the box and a ticket shakes and blasts off
-    spaceranger: { round: 1.2, border: 2, solid: true, display: "Orbitron", ui: "Nunito", caps: true, track: 2, weight: 900,
+    spaceranger: { outline: "wings", button: "wings", slider: "jet", switch: "helmet", round: 1.2, border: 2, solid: true, display: "Orbitron", ui: "Nunito", caps: true, track: 2, weight: 900,
         texture: "chevrons", glyphs: "stud", cursor: "rocket", signature: "launch", edge: "straight", shadow: "hard", enter: "pop",
         frame: "visor", pip: "planet",
         pieces: ["#7aea5a", "#a86aff", "#ffffff", "#e8402a", "#3a8aff", "#ffd23a"] },

@@ -100,7 +100,8 @@ class SurfaceTilesTest {
             "greathall" to listOf("banner", "banner", "candles"), "littlechef" to listOf("copperpot", "copperpot", "chop"), "cursedrum" to listOf("raft", "raft", "anchorchain"), "breakfast" to listOf("rounddoor", "rounddoor", "smokerings"), "darkside" to listOf("blastdoor", "blastdoor", "corridor"), "forestspirit" to listOf("leafroof", "leafroof", "busroute"), "frontier" to listOf("elbow", "elbow", "segments"), "slimer" to listOf("ooze", "ooze", "stream"),
             "upsidedown" to listOf("tendrils", "tendrils", "fairylights"), "pocket" to listOf("handheld", "handheld", "healthbar"), "wilds" to listOf("tablet", "tablet", "bowdraw"), "teashop" to listOf("lattice", "lattice", "abacus"), "valleyfarm" to listOf("greenhouse", "greenhouse", "eggtray"), "trashplanet" to listOf("scrapcube", "scrapcube", "compactor"), "papercompany" to listOf("clipboard", "clipboard", "printout"), "pride" to listOf("prowrock", "prowrock", "savanna"),
             "frostaxe" to listOf("longhouse", "longhouse", "thaw"), "whiterussian" to listOf("lane", "lane", "rolling"), "hedgemaze" to listOf("hedge", "hedge", "maze"), "seabakery" to listOf("shutters", "shutters", "delivery"), "noodledojo" to listOf("steamer", "steamer", "noodle"),
-            "nordcrest" to listOf("pelt", "pelt", "meadhorn"), "dustbowl" to listOf("shelf", "shelf", "dusttrail"), "truthin" to listOf("cabinet", "cabinet", "threadpins"), "futurecity" to listOf("tube", "tube", "hovertraffic"), "waxon" to listOf("bumper", "bumper", "waxswirl"))
+            "nordcrest" to listOf("pelt", "pelt", "meadhorn"), "dustbowl" to listOf("shelf", "shelf", "dusttrail"), "truthin" to listOf("cabinet", "cabinet", "threadpins"), "futurecity" to listOf("tube", "tube", "hovertraffic"), "waxon" to listOf("bumper", "bumper", "waxswirl"),
+            "reef" to listOf("coral", "coral", "current"), "potions" to listOf("flaskneck", "flaskneck", "condenser"), "bathhouse" to listOf("curvedeaves", "curvedeaves", "bathtag"), "cherrypie" to listOf("redcurtain", "redcurtain", "percolator"), "towelday" to listOf("towelrail", "towelrail", "improbability"), "spaceranger" to listOf("wings", "wings", "jet"), "diner" to listOf("chromeband", "chromeband", "jukebox"), "gold" to listOf("artdeco", "artdeco", "chain"))
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id] ?: listOf("", "", ""), listOf(w.optString("outline"), w.optString("button"), w.optString("slider")))
@@ -124,9 +125,10 @@ class SurfaceTilesTest {
             "greathall" to ("spellbook" to "prop"), "littlechef" to ("shaker" to "prop"), "cursedrum" to ("chart" to "prop"), "breakfast" to ("kettle" to "prop"), "darkside" to ("hilt" to "prop"), "forestspirit" to ("spintop" to "prop"), "frontier" to ("replicator" to "prop"), "slimer" to ("trap" to "prop"),
             "upsidedown" to ("mirrorhouse" to "prop"), "pocket" to ("cartslot" to "prop"), "wilds" to ("claypot" to "heart"), "teashop" to ("flowertile" to "prop"), "valleyfarm" to ("mailbox" to "prop"), "trashplanet" to ("bootsprout" to "prop"), "papercompany" to ("shredder" to "prop"), "pride" to ("lionhead" to "prop"),
             "frostaxe" to ("throwaxe" to "longhall"), "whiterussian" to ("ninepin" to "lanebowl"), "hedgemaze" to ("hotelkey" to "hallbike"), "seabakery" to ("breadoven" to "longloaf"), "noodledojo" to ("lidbowl" to "dumpling"),
-            "nordcrest" to ("stein" to "ironbars"), "dustbowl" to ("wristwatch" to "spacebook"), "truthin" to ("desklamp" to "casefile"), "futurecity" to ("cryotube" to "tubestop"), "waxon" to ("bonsai" to "fencebrush"))
+            "nordcrest" to ("stein" to "ironbars"), "dustbowl" to ("wristwatch" to "spacebook"), "truthin" to ("desklamp" to "casefile"), "futurecity" to ("cryotube" to "tubestop"), "waxon" to ("bonsai" to "fencebrush"),
+            "reef" to ("clam" to "prop"), "potions" to ("cauldron" to "prop"), "bathhouse" to ("bucket" to "prop"), "cherrypie" to ("pie" to "prop"), "towelday" to ("button" to "prop"), "spaceranger" to ("helmet" to "prop"), "diner" to ("milkshake" to "bean"), "gold" to ("foldfan" to "bean"))
         // these older looks keep their picture marks, which Pages.kt paints (LookSheets shows them): no drawn page mark to check below
-        assertEquals(setOf("dreamhouse", "wayfinder", "woe", "balloonhouse", "islandlife", "greathall", "littlechef", "cursedrum", "breakfast", "darkside", "forestspirit", "frontier", "slimer", "upsidedown", "pocket", "teashop", "valleyfarm", "trashplanet", "papercompany", "pride"), want.filterValues { it.second == "prop" }.keys)
+        assertEquals(setOf("dreamhouse", "wayfinder", "woe", "balloonhouse", "islandlife", "greathall", "littlechef", "cursedrum", "breakfast", "darkside", "forestspirit", "frontier", "slimer", "upsidedown", "pocket", "teashop", "valleyfarm", "trashplanet", "papercompany", "pride", "reef", "potions", "bathhouse", "cherrypie", "towelday", "spaceranger"), want.filterValues { it.second == "prop" }.keys)
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id]?.first ?: "", w.optString("switch"))
@@ -138,7 +140,7 @@ class SurfaceTilesTest {
             // the coin seen from its edge, the bare ball, the dull crystal and the palm in thin lines are outlines: their lines stand for the solid part
             assertTrue("$sw draws its solid part", states.withIndex().all { (on, p) -> p.first.isNotEmpty() || sw in setOf("coin", "ball", "crystal", "palm") && on == 0 && p.second.isNotEmpty() })
             assertTrue("$sw: on and off differ", states[0] != states[1] || sw == "lid") // the lid turns instead
-            if (pip == "prop") continue
+            if (pip == "prop" || pip == "bean") continue // painted by Pages.kt
             val marks = listOf(false to false, false to true, true to false).map { (f, o) -> pipPaths(pip, f, o) }
             for (m in marks) for (d in m.toList().filter { it.isNotEmpty() }) assertTrue("$pip: $d", PathParser().parsePathString(d).toNodes().isNotEmpty())
             assertTrue("$pip: empty, windows and here differ", marks.toSet().size == 3 || pip == "fin") // the fin marks here over the wave
