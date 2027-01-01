@@ -24,7 +24,7 @@ Row {
     readonly property var spaces: Hyprland.workspaces.values.filter(w => w.id > base && w.id <= base + 10)
     readonly property int count: Math.max(5, ...spaces.map(w => w.id - base))
     property Item peeking: null // the bean the pointer rests on
-    readonly property bool shaped: ["route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart", "splash", "blossom", "cube", "print", "porthole", "dish", "lump", "berry", "tower", "cobble", "button", "pod", "wagon", "crate", "sundown", "cannon", "moth", "riddle", "maple", "galleon", "pinion", "facetgem", "haunch", "prybar", "raincoat", "knot", "handset", "pickaxe", "cravat", "lash", "heattower", "glowfruit", "ashsword", "skystone", "planttray"].includes(Theme.world.pip)
+    readonly property bool shaped: ["route", "fin", "label", "keys", "window", "leaf", "seeds", "cap", "rooms", "heart", "splash", "blossom", "cube", "print", "porthole", "dish", "lump", "berry", "tower", "cobble", "button", "pod", "wagon", "crate", "sundown", "cannon", "moth", "riddle", "maple", "galleon", "pinion", "facetgem", "haunch", "prybar", "raincoat", "knot", "handset", "pickaxe", "cravat", "lash", "heattower", "glowfruit", "ashsword", "skystone", "planttray", "longhall", "lanebowl", "hallbike", "longloaf", "dumpling"].includes(Theme.world.pip)
     property real finX: 0 // where the fin last swam: the newly focused workspace's fin glides in from there
     onPeekingChanged: Svc.State.peeking = peeking !== null
 

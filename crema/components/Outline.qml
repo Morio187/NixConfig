@@ -39,7 +39,7 @@ import "Older.js" as Older
 // "girder" (a steel beam's two wide flanges, the panel between them), "quoins" (stones of uneven height and depth up both sides, bare wall between some), "turf" (a slab broken at its
 // lower corners, a strip of grass on it) and "habitat" (canvas over hoops, three shallow bulges a side, a zip). The older looks' first five: "vanity" (a mirror
 // with round upper corners, bulbs round it, a shelf at its foot), "outrigger" (a hull, a slender float lashed below it), "collar" (round shoulders, a white collar with two points, cuffs),
-// "clapboard" (boards stepping out down both sides, small balloons on strings over the top) and "awning" (a tent wider at its foot, a striped scalloped awning, pegs). Their second eight are in Older.js. "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
+// "clapboard" (boards stepping out down both sides, small balloons on strings over the top) and "awning" (a tent wider at its foot, a striped scalloped awning, pegs). Their second eight and group ten are in Older.js. "arch" (per-corner radii) and "bamboo" (Nodes.qml) stay Rectangles. With `double` the
 // outline runs again 3 px inside, in a thinner line (trim "double"). A button's face draws its own kind (QuickToggle).
 Shape {
     id: root
@@ -157,7 +157,9 @@ Shape {
     // the older looks' second eight: the colours of what is filled, of what is filled on top, and of the lines
     readonly property var older: ({ banner: [Theme.c.brass, Theme.dark ? Theme.c.liquid : Theme.c.cherry, Theme.c.brass], copperpot: [Theme.c.brass, mid, mid], raft: [Theme.c.brass, Theme.c.foam, mid],
         rounddoor: [Theme.c.brass, Theme.c.sage, mid], blastdoor: [Theme.c.brass, Theme.c.accent, mid], leafroof: [Theme.c.sage, Theme.c.liquid, Theme.c.surface],
-        elbow: [Theme.c.brass, Theme.c.liquid, mid], ooze: [Theme.c.accent, Theme.c.foam, mid] })[kind] ?? null
+        elbow: [Theme.c.brass, Theme.c.liquid, mid], ooze: [Theme.c.accent, Theme.c.foam, mid],
+        longhouse: [Theme.c.brass, Qt.lighter(Theme.c.brass, 1.5), mid], lane: [Theme.c.brass, Theme.dark ? Theme.c.sunken : Theme.c.ink, mid], hedge: [Theme.dark ? Qt.darker(Theme.c.sage, 1.4) : Theme.c.sage, Theme.c.sage, mid],
+        shutters: [Theme.dark ? Qt.darker(Theme.c.liquid, 1.4) : Theme.c.liquid, Theme.c.brass, mid], steamer: [Theme.c.brass, Theme.c.brass, mid] })[kind] ?? null
     function five(n: int): string {
         const w = width, h = height, t = tall, y = rise, m = w / 2;
         if (w <= 0) return "";

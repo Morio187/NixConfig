@@ -105,5 +105,10 @@
  "slugrain": {"seed":"498265","style":"EXPRESSIVE","error":0.053},
  "bonfire": {"seed":"EC8C48","style":"TONAL_SPOT","error":0.048},
  "skygarden": {"seed":"AED2EE","style":"VIBRANT","error":0.041},
- "potatofarm": {"seed":"B66028","style":"VIBRANT","error":0.044}
+ "potatofarm": {"seed":"B66028","style":"VIBRANT","error":0.044},
+ "frostaxe": {"seed":"A9D2E8","style":"TONAL_SPOT","error":0.034},
+ "whiterussian": {"seed":"F2E4DA","style":"RAINBOW","error":0.047},
+ "hedgemaze": {"seed":"B66028","style":"VIBRANT","error":0.052},
+ "seabakery": {"seed":"6C788A","style":"TONAL_SPOT","error":0.044},
+ "noodledojo": {"seed":"A7674D","style":"VIBRANT","error":0.043}
 }

@@ -1,19 +1,21 @@
-// The older looks' second eight (plans/looks-too-close.md): their panels' outlines and their sliders. The same geometry as the phone's Older.kt; change both.
+// The older looks' second eight (plans/looks-too-close.md) and group ten: their panels' outlines and their sliders. The same geometry as the phone's Older.kt; change both.
 // "banner" cloth on a pole, its foot cut to the middle, a fringe; "copperpot" a rolled rim, round foot, two handles; "raft" logs of unequal length, lashed;
 // "rounddoor" a round frame of wedges, grass at its foot; "blastdoor" two halves on a toothed seam, lights in its sides; "leafroof" a big leaf over the top, two drops;
 // "elbow" a thick band down the left and along the top, blocks after it; "ooze" slime over the top, running down inside.
+// Group ten: "longhouse" a thick beam, a post through it at each upper corner; "lane" lane wood at the foot, a gutter at each end; "hedge" clipped hedges, one gap;
+// "shutters" slatted shutters folded open, a sill; "steamer" two rings, the lower wider, a low lid.
 .pragma library
 const { max, min, abs, sin, floor, round } = Math;
 function iff(c, a, b) { return c ? a : b; }
 function each(from, to, step, f) { let o = ""; for (let p = from, n = 0; p <= to; p += step, n++) o += f(p, n); return o; }
 function disc(x, y, r) { return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`; }
 
-const OUTLINES = ["banner", "copperpot", "raft", "rounddoor", "blastdoor", "leafroof", "elbow", "ooze"], SLIDERS = ["candles", "chop", "anchorchain", "smokerings", "corridor", "busroute", "segments", "stream"];
+const OUTLINES = ["banner", "copperpot", "raft", "rounddoor", "blastdoor", "leafroof", "elbow", "ooze", "longhouse", "lane", "hedge", "shutters", "steamer"], SLIDERS = ["candles", "chop", "anchorchain", "smokerings", "corridor", "busroute", "segments", "stream", "thaw", "rolling", "maze", "delivery", "noodle"];
 // how far in from every edge a texture keeps clear
-function inset(k, h) { return ({ banner: 11, copperpot: 11, raft: 13, rounddoor: 15, blastdoor: 10, leafroof: 9, elbow: 11, ooze: 8 }[k] ?? 0) * (h > 130 ? 1 : h >= 60 ? 0.75 : 0.35); }
+function inset(k, h) { return ({ banner: 11, copperpot: 11, raft: 13, rounddoor: 15, blastdoor: 10, leafroof: 9, elbow: 11, ooze: 8, longhouse: 12, lane: 13, hedge: 10, shutters: 10, steamer: 11 }[k] ?? 0) * (h > 130 ? 1 : h >= 60 ? 0.75 : 0.35); }
 // a notice's text lower still, clear of a rim or a frame
-function row(k) { return { copperpot: 4, rounddoor: 4 }[k] ?? 0; }
-function rise(k, h) { const t = h >= 60, g = h > 130; return k === "leafroof" ? iff(g, 8, iff(t, 7, 4)) : k === "ooze" ? iff(t, 3, 1.5) : 0; }
+function row(k) { return { copperpot: 4, rounddoor: 4, hedge: 3, steamer: 2, lane: 5, longhouse: 4 }[k] ?? 0; }
+function rise(k, h) { const t = h >= 60, g = h > 130; return k === "longhouse" ? iff(g, 7, iff(t, 6, 3)) : k === "steamer" ? iff(g, 7, iff(t, 6, 3)) : k === "leafroof" ? iff(g, 8, iff(t, 7, 4)) : k === "ooze" ? iff(t, 3, 1.5) : 0; }
 function outline(k, w, h, i) {
     const t = h >= 60, g = h > 130, y = rise(k, h);
     if (k === "banner") { const a = iff(t, 4, 0); const v = iff(g, 10, iff(t, 7, 2.6)); return `M${i} ${i}H${w - i}V${h - a - i}L${w / 2} ${h - a - v}L${i} ${h - a - i}Z`; }
@@ -25,6 +27,11 @@ function outline(k, w, h, i) {
     if (k === "leafroof") { const r = min(iff(t, 20, (h - y) * 0.42), w / 4); const z = y - 3; const u = iff(t, 14, 6); return `M${i} ${z + u}A${u - i} ${u - i} 0 0 1 ${u} ${z + i}H${w - u}A${u - i} ${u - i} 0 0 1 ${w - i} ${z + u}V${h - r}A${r - i} ${r - i} 0 0 1 ${w - r} ${h - i}H${r}A${r - i} ${r - i} 0 0 1 ${i} ${h - r}Z`; }
     if (k === "elbow") { const r = min(iff(g, 34, iff(t, 24, h * 0.48)), w / 4); const l = iff(g, 9, iff(t, 7, 4)); const k = iff(g, 7, iff(t, 5, 2.6)); const s = r * 0.5; const b = iff(t, 4, 3); return `M${i} ${h - i}V${r}A${r - i} ${r - i} 0 0 1 ${r} ${i}H${w - i - b}Q${w - i} ${i} ${w - i} ${i + b}V${h - i - b}Q${w - i} ${h - i} ${w - i - b} ${h - i}Z`; }
     if (k === "ooze") { const r = min(iff(t, 18, h * 0.4), w / 4); return `M${i} ${y + i}H${w - i}V${h - r}A${r - i} ${r - i} 0 0 1 ${w - r} ${h - i}H${r}A${r - i} ${r - i} 0 0 1 ${i} ${h - r}Z`; }
+    if (k === "longhouse") {  return `M${i} ${y + i}H${w - i}V${h - i}H${i}Z`; }
+    if (k === "lane") { const c = iff(t, 5, 3); const k = iff(g, 13, iff(t, 10, 2)); const b = h - k + 1; return `M${i} ${i + c}Q${i} ${i} ${i + c} ${i}H${w - i - c}Q${w - i} ${i} ${w - i} ${i + c}V${b}H${i}Z`; }
+    if (k === "hedge") {  return `M${i} ${i}H${w - i}V${h - i}H${i}Z`; }
+    if (k === "shutters") { const k = iff(g, 6, iff(t, 5, 2.2)); return `M${i} ${i}H${w - i}V${h - k + 1}H${i}Z`; }
+    if (k === "steamer") { const a = iff(g, 4, iff(t, 3, 1.4)); const c = iff(t, h * 0.5, h * 0.55); const r = iff(t, 6, 3); return `M${a + i} ${y + i}H${w - a - i}V${c}H${w - i}V${h - r - i}Q${w - i} ${h - i} ${w - r - i} ${h - i}H${r + i}Q${i} ${h - i} ${i} ${h - r - i}V${c}H${a + i}Z`; }
     return "";
 }
 function part(k, n, w, h) {
@@ -57,6 +64,22 @@ function part(k, n, w, h) {
         + each(0, n - 1, 1, (j, u) => { const c = n - 1 - j; const x = iff(c < 0.5, -o, c * s); const z = iff(c > n - 1.5, w + o, (c + 1) * s); const b = z - x; const f = v + a * (0.12 + 0.88 * abs(2 * (c + 0.5) / n - 1) * abs(2 * (c + 0.5) / n - 1)) * (0.5 + 0.5 * abs(sin(c * 2.6 + 1.2))) + iff(t, 2.4, 1); return `L${z} ${v}C${z - b * 0.3} ${v} ${z - b * 0.16} ${f} ${x + b / 2} ${f}C${x + b * 0.16} ${f} ${x + b * 0.3} ${v} ${x} ${v}`; }) + "Z"
         + iff(h > 300 && !q, `M2.4 ${v}Q4.6 ${v + 9} 4.4 ${v + 24}Q2.6 ${v + 29} 3.4 ${v + 32}Q6.2 ${v + 36} 9 ${v + 32}Q9.8 ${v + 29} 8 ${v + 24}Q7.8 ${v + 9} 10 ${v}Z`, ""); }
     if (k === "ooze" && n === 3) {  return iff(t, `M${w * 0.07} ${y * 0.3 + 0.6}Q${w * 0.12} ${y * 0.1} ${w * 0.18} ${y * 0.3}Q${w * 0.12} ${y * 0.5 + 1.4} ${w * 0.07} ${y * 0.3 + 0.6}ZM${w * 0.72} ${y * 0.2}Q${w * 0.78} ${-y * 0.1} ${w * 0.83} ${y * 0.3}Q${w * 0.78} ${y * 0.4 + 1.2} ${w * 0.72} ${y * 0.2}Z`, ""); }
+    if (k === "longhouse" && n === 2) { const k = iff(g, 9, iff(t, 8, 3.4)); const o = iff(q, 3, iff(t, 7, 2)); const v = iff(g, 3, iff(t, 2, 0.2)); const p = iff(g, 7, 6); const u = iff(q, v, iff(g, 4, 3)); const l = iff(g, 30, 17); return `M${-o} ${v}H${w + o}V${v + k}H${-o}Z` + iff(t, `M0 ${v - u}H${p}V${v + k + l - p * 0.6}L0 ${v + k + l}ZM${w} ${v - u}H${w - p}V${v + k + l - p * 0.6}L${w} ${v + k + l}Z`, ""); }
+    if (k === "longhouse" && n === 3) { const k = iff(g, 9, iff(t, 8, 3.4)); const o = iff(q, 3, iff(t, 7, 2)); const v = iff(g, 3, iff(t, 2, 0.2)); const p = iff(g, 7, 6); const u = iff(q, v, iff(g, 4, 3)); const l = iff(g, 30, 17); const c = iff(t, 2.6, 1.4); return `M${-o} ${v}H${c - o}V${v + k}H${-o}ZM${w + o} ${v}H${w + o - c}V${v + k}H${w + o}Z` + iff(t && !q, `M0 ${v - u}H${p}V${v - u + 2.4}H0ZM${w} ${v - u}H${w - p}V${v - u + 2.4}H${w}Z`, ""); }
+    if (k === "longhouse" && n === 4) { const k = iff(g, 9, iff(t, 8, 3.4)); const o = iff(q, 3, iff(t, 7, 2)); const v = iff(g, 3, iff(t, 2, 0.2)); const p = iff(g, 7, 6); const u = iff(q, v, iff(g, 4, 3)); const l = iff(g, 30, 17); const n = max(1, floor(w / 90)); const s = (w - p * 2) / n; return iff(t, `M0 ${v}V${v + k}M${p} ${v}V${v + k}M${w} ${v}V${v + k}M${w - p} ${v}V${v + k}` + each(0, n - 1, 1, (c, j) => `M${p + s * (c + 0.12)} ${v + k * 0.36}H${p + s * (c + 0.58)}M${p + s * (c + 0.46)} ${v + k * 0.68}H${p + s * (c + 0.9)}`), ""); }
+    if (k === "lane" && n === 2) { const k = iff(g, 13, iff(t, 10, 2)); const e = iff(g, 18, iff(t, 13, 8)); const o = iff(q, 0, iff(t, 3, 1)); return `M${e + 1} ${h - k}H${w - e - 1}V${h}H${e + 1}ZM${-o} ${h - k}H${1.6 - o}V${h}H${-o}ZM${w + o} ${h - k}H${w + o - 1.6}V${h}H${w + o}Z`; }
+    if (k === "lane" && n === 3) { const k = iff(g, 13, iff(t, 10, 2)); const e = iff(g, 18, iff(t, 13, 8)); const o = iff(q, 0, iff(t, 3, 1)); return `M${1.6 - o} ${h - k + 1}H${e + 1}V${h}Q${e * 0.5} ${h - k * 0.1} ${1.6 - o} ${h}ZM${w + o - 1.6} ${h - k + 1}H${w - e - 1}V${h}Q${w - e * 0.5} ${h - k * 0.1} ${w + o - 1.6} ${h}Z`; }
+    if (k === "lane" && n === 4) { const k = iff(g, 13, iff(t, 10, 2)); const e = iff(g, 18, iff(t, 13, 8)); const a = w / 2; const z = h - k * 0.5; return iff(t, `M${e + 1} ${z}H${a - 44}M${a + 44} ${z}H${w - e - 1}` + each(-2, 2, 1, (c, j) => `M${a + c * 15 - 2.4} ${z + 2.8}L${a + c * 15} ${z - 2.8}L${a + c * 15 + 2.4} ${z + 2.8}`), ""); }
+    if (k === "hedge" && n === 2) { const k = iff(g, 7, iff(t, 5, 2.4)); const o = iff(q, 1, iff(t, 3, 1.2)); const a = iff(g, 13, iff(t, 10, 5)); const p = w * 0.62; const d = iff(g, 17, iff(t, 13, 8)); const z = iff(g, 10, 0); return `M${-o - 1} ${-o - 1}H${a}V${-o}H${w - a}V${-o - 1}H${w + o + 1}V${a}H${w + o}V${h - a}H${w + o + 1}V${h + iff(t, 1, 0)}H${w - a}V${h}H${p + d}V${h - k - z}H${p + d + k}V${h - k}H${w - k}V${k}H${k}V${h - k}H${p - d - k}V${h - k - z}H${p - d}V${h}H${a}V${h + iff(t, 1, 0)}H${-o - 1}V${h - a}H${-o}V${a}H${-o - 1}Z`; }
+    if (k === "hedge" && n === 4) { const k = iff(g, 7, iff(t, 5, 2.4)); const o = iff(q, 1, iff(t, 3, 1.2)); const a = iff(g, 13, iff(t, 10, 5)); const p = w * 0.62; const d = iff(g, 17, iff(t, 13, 8)); const z = iff(g, 10, 0); const n = floor(w / 15); const m = floor(h / 15); const b = k * 0.5 - o * 0.5; return iff(t, each(1, n - 1, 1, (c, j) => `M${c * w / n - 2} ${b + 1}l2 -2.2l2 2.2` + iff(abs(c * w / n - p) > d + 6, `M${c * w / n - 2} ${h - b}l2 -2.2l2 2.2`, "")) + iff(g, each(1, m - 1, 1, (c, j) => `M${b - 2} ${c * h / m}l2 -2.2l2 2.2M${w - b - 2} ${c * h / m}l2 -2.2l2 2.2`), ""), ""); }
+    if (k === "shutters" && n === 2) { const l = iff(g, 8, iff(t, 6, 3)); const o = iff(q, 2, iff(g, 10, iff(t, 8, 2.4))); const k = iff(g, 6, iff(t, 5, 2.2)); const b = h - k; const e = iff(t, 2, 1); return `M${-o} ${e}H${l}V${b - e}H${-o}ZM${w + o} ${e}H${w - l}V${b - e}H${w + o}Z`; }
+    if (k === "shutters" && n === 3) { const l = iff(g, 8, iff(t, 6, 3)); const o = iff(q, 2, iff(g, 10, iff(t, 8, 2.4))); const k = iff(g, 6, iff(t, 5, 2.2)); const b = h - k; const f = iff(t, 2.4, 1); return `M${-o - f} ${b}H${w + o + f}V${h}H${-o - f}Z`; }
+    if (k === "shutters" && n === 4) { const l = iff(g, 8, iff(t, 6, 3)); const o = iff(q, 2, iff(g, 10, iff(t, 8, 2.4))); const k = iff(g, 6, iff(t, 5, 2.2)); const b = h - k; const n = max(3, floor((b - 12) / iff(g, 9, iff(t, 8, 6)))); const s = (b - 12) / n; return each(0, n, 1, (c, j) => iff(g && abs(c - round(n / 2)) < 0.5, `M${-o} ${6 + c * s - 2}H${l}M${-o} ${6 + c * s + 2}H${l}M${w + o} ${6 + c * s - 2}H${w - l}M${w + o} ${6 + c * s + 2}H${w - l}`, `M${2 - o} ${6 + c * s}H${l - 2}M${w + o - 2} ${6 + c * s}H${w - l + 2}`)); }
+    if (k === "steamer" && n === 2) { const a = iff(g, 4, iff(t, 3, 1.4)); const c = iff(t, h * 0.5, h * 0.55); const k = iff(g, 4, iff(t, 3.6, 2.4)); const o = iff(q, 2, iff(g, 5, iff(t, 4, 1))); const s = iff(g, 13, 9); return `M${a - o} ${y}H${a + k}V${c - 1}H${a - o}ZM${w - a + o} ${y}H${w - a - k}V${c - 1}H${w - a + o}ZM${-o} ${c + 1}H${k}V${h - 5}H${-o}ZM${w + o} ${c + 1}H${w - k}V${h - 5}H${w + o}Z`
+        + `M${a - o - 1} ${y + 1}Q${a + 2} ${y * 0.25} ${w * 0.3} ${y * 0.12}H${w * 0.7}Q${w - a - 2} ${y * 0.25} ${w - a + o + 1} ${y + 1}Z`
+        + iff(t && !q, `M${w / 2 - s} ${y * 0.12}Q${w / 2 - s} ${-y} ${w / 2} ${-y}Q${w / 2 + s} ${-y} ${w / 2 + s} ${y * 0.12}H${w / 2 + s - 3}Q${w / 2 + s - 3} ${3 - y} ${w / 2} ${3 - y}Q${w / 2 - s + 3} ${3 - y} ${w / 2 - s + 3} ${y * 0.12}Z`, ""); }
+    if (k === "steamer" && n === 4) { const a = iff(g, 4, iff(t, 3, 1.4)); const c = iff(t, h * 0.5, h * 0.55); const k = iff(g, 4, iff(t, 3.6, 2.4)); const o = iff(q, 2, iff(g, 5, iff(t, 4, 1))); const n = max(1, floor((c - y - 8) / 9)); const m = max(1, floor((h - c - 12) / 9)); const d = k + o - 2; return iff(t, each(0, n - 1, 1, (e, j) => `M${a - o + 1} ${y + 4 + e * 9}l${d} 5M${w - a + o - 1} ${y + 4 + e * 9}l${-d} 5` + iff(g, `M${a + k - 1} ${y + 4 + e * 9}l${-d} 5M${w - a - k + 1} ${y + 4 + e * 9}l${d} 5`, ""))
+        + each(0, m - 1, 1, (e, j) => `M${1 - o} ${c + 4 + e * 9}l${d} 5M${w + o - 1} ${c + 4 + e * 9}l${-d} 5` + iff(g, `M${k - 1} ${c + 4 + e * 9}l${-d} 5M${w - k + 1} ${c + 4 + e * 9}l${d} 5`, "")), ""); }
     return "";
 }
 function done(k, w, h, x) {
@@ -70,6 +93,11 @@ function done(k, w, h, x) {
     if (k === "segments") {  return iff(x > 12, `M7 ${m - 7}H11V${m + 7}H7A7 7 0 0 1 7 ${m - 7}Z`, "") + each(0, 30, 1, (n, u) => { const p = 14 + n * 20 + iff(n % 2 === 1, 7, 0); const e = p + iff(n % 2 === 0, 24, 10); return iff(p + 3 < x, `M${p} ${m - 7}H${min(e, x)}V${m + 7}H${p}Z`, ""); }); }
     if (k === "stream") {  return iff(x < 6, "", `M0 ${m + 1}` + each(0, x, 5, (p, n) => `L${p} ${m - 3.2 + 4.2 * sin(n * 1.9)}`) + `L${x} ${m - 2}V${m + 2}` + each(0, x, 5, (p, n) => { const e = floor(x / 5) - n; return `L${e * 5} ${m + 3.4 + 4.2 * sin(e * 1.9)}`; }) + "Z")
         + each(10, x - 8, 19, (p, n) => { const b = m + iff(n % 2 === 0, -9.6, 9.4); return `M${p - 3} ${b}L${p} ${b - 1.6}L${p + 4} ${b - 0.6}L${p} ${b + 1.6}Z`; }); }
+    if (k === "thaw") {  return iff(x < 3, "", `M0 ${m - 3}H${x}V${m + 3}H0Z`) + each(4, x - 11, 15, (p, n) => `M${p} ${m - 6}L${p + 3} ${m - 11 + 2 * (n % 2)}L${p + 8} ${m - 6}ZM${p + 5} ${m + 6}L${p + 9} ${m + 10 - 2 * (n % 2)}L${p + 12} ${m + 6}Z`); }
+    if (k === "rolling") {  return iff(x < 2, "", `M0 ${m + 7}H${x}V${m + 9.8}H0Z`) + each(-30, x - 1, 52, (p, n) => `M${max(0, p)} ${m + 11}H${max(0, min(x, p + 50.4))}V${m + 13.4}H${max(0, p)}Z`); }
+    if (k === "maze") {  return each(0, x - 2, 12, (p, n) => { const a = iff(n % 2 === 0, 7, -7); return `M${p} ${m + a - 1.8}H${min(x, p + 12) + iff(p + 12 < x, 1.8, 0)}V${m + a + 1.8}H${p}Z` + iff(p + 12 < x, `M${p + 10.2} ${m - 8.8}H${p + 13.8}V${m + 8.8}H${p + 10.2}Z`, ""); }); }
+    if (k === "delivery") {  return each(1, x - 8, 21, (p, n) => { const a = 3 * (n % 2); return `M${p} ${m + 13}V${m + 7 - a}L${p + 8.6} ${m - a}L${p + 12} ${m + 2.8 - a}V${m - 1 - a}H${p + 15}V${m + 5.2 - a}L${p + 17.2} ${m + 7 - a}V${m + 13}H${p + 10.4}V${m + 8.4}H${p + 6.8}V${m + 13}Z`; }); }
+    if (k === "noodle") {  return iff(x < 4, "", `M0 ${m - 6.4}H${x}V${m - 3.4}H0ZM0 ${m - 1.5}H${x}V${m + 1.5}H0ZM0 ${m + 3.4}H${x}V${m + 6.4}H0Z`); }
     return "";
 }
 function ahead(k, w, h, x) {
@@ -82,5 +110,10 @@ function ahead(k, w, h, x) {
     if (k === "busroute") {  return each(x + 3, w - 3, 8, (p, n) => `M${p} ${m + 10.4}h4`) + each(6, w - 8, 26, (p, n) => iff(p - 2 > x, `M${p} ${m - 12.6}V${m + 9}M${p} ${m - 7.6}H${p + 2}A3.6 3.6 0 1 1 ${p + 9.2} ${m - 7.6}A3.6 3.6 0 1 1 ${p + 2} ${m - 7.6}M${p} ${m - 1.4}H${p + 7.6}V${m + 3}H${p}`, "")); }
     if (k === "segments") {  return each(0, 30, 1, (n, u) => { const p = 14 + n * 20 + iff(n % 2 === 1, 7, 0); const e = p + iff(n % 2 === 0, 24, 10); return iff(e - 3 > x && p < w - 2, `M${max(p, x)} ${m - 6}H${min(e, w - 1)}V${m + 6}H${max(p, x)}Z`, ""); }); }
     if (k === "stream") {  return each(x + 4, w - 2, 9, (p, n) => `M${p} ${m}h4`); }
+    if (k === "thaw") {  return iff(w - x > 8, `M${x} ${m - 9}H${w - 1}V${m + 9}H${x}`, "") + each(x + 11, w - 9, 10, (p, n) => iff(n % 2 === 0, `M${p} ${m - 9}L${p + 4} ${m - 1}L${p + 1} ${m + 3}L${p + 5} ${m + 9}`, `M${p} ${m + 9}L${p + 2} ${m + 4}`)); }
+    if (k === "rolling") {  return `M${x} ${m + 7.6}H${w}M${x} ${m + 12.6}H${w}` + each(0, 3, 1, (c, n) => { const p = w - 5 - c * 11; return iff(p - 9 > x, `M${p - 2.4} ${m + 7}Q${p - 5.4} ${m + 1} ${p - 1.6} ${m - 4}Q${p - 3.2} ${m - 8.6} ${p} ${m - 8.8}Q${p + 3.2} ${m - 8.6} ${p + 1.6} ${m - 4}Q${p + 5.4} ${m + 1} ${p + 2.4} ${m + 7}`, ""); }) + each(x + 15, w - 52, 18, (p, n) => `M${p - 3} ${m + 2.6}l4 -2.6l-4 -2.6`); }
+    if (k === "maze") {  return each(0, w - 3, 12, (p, n) => { const a = iff(n % 2 === 0, 7, -7); return iff(p + 12 > x, `M${max(x, p)} ${m + a}H${min(w, p + 12)}` + iff(p + 14 < w, `V${m - a}`, ""), ""); }); }
+    if (k === "delivery") {  return each(1, w - 18, 21, (p, n) => { const a = 3 * (n % 2); return iff(p + 9 > x, `M${p} ${m + 13}V${m + 7 - a}L${p + 8.6} ${m - a}L${p + 17.2} ${m + 7 - a}V${m + 13}`, ""); }) + `M${x} ${m + 13}H${w}`; }
+    if (k === "noodle") {  return each(0, 2, 1, (c, n) => `M${x} ${m - 5 + 5 * c}` + each(x + 9, w, 9, (p, j) => `Q${p - 4.5} ${m - 5 + 5 * c + iff(j % 2 === 0, 5.4, -5.4)} ${p} ${m - 5 + 5 * c}`)); }
     return "";
 }

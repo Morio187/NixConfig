@@ -184,7 +184,12 @@ const shaped = [
     { id: "slugrain", name: "Industrial rain", price: 1700, about: "Wet concrete between steel beams, a sluice, and rain that comes and goes.", aboutDe: "Nasser Beton zwischen Stahlträgern, ein Schieber und Regen, der kommt und geht." },
     { id: "bonfire", name: "Ash and bonfire", price: 1900, about: "Rough stone corners, a wood pile, embers in the ash and a quiet sword.", aboutDe: "Raue Steinecken, ein Holzstoß, Glut in der Asche und ein stilles Schwert." },
     { id: "skygarden", name: "Floating garden ruin", price: 1800, about: "Old stone with grass on top, small clouds, a little plane and a windmill.", aboutDe: "Alter Stein mit Gras obenauf, kleine Wolken, ein kleines Flugzeug und eine Windmühle." },
-    { id: "potatofarm", name: "Potato farm", price: 1700, about: "White canvas over hoops on red ground, a row of plants and a solar panel.", aboutDe: "Weiße Plane über Bögen auf rotem Boden, eine Pflanzenreihe und ein Solarmodul." }
+    { id: "potatofarm", name: "Potato farm", price: 1700, about: "White canvas over hoops on red ground, a row of plants and a solar panel.", aboutDe: "Weiße Plane über Bögen auf rotem Boden, eine Pflanzenreihe und ein Solarmodul." },
+    { id: "frostaxe", name: "Frost axe", price: 1900, about: "A thick beam over snow, a groove in the ice and an axe that comes back.", aboutDe: "Ein dicker Balken im Schnee, eine Rinne im Eis und eine Axt, die zurückkommt." },
+    { id: "whiterussian", name: "White Russian lane", price: 1700, about: "Lane wood, a dark gutter on each side, a slow ball and a glass with ice.", aboutDe: "Bahnholz, links und rechts eine dunkle Rinne, eine ruhige Kugel und ein Glas mit Eis." },
+    { id: "hedgemaze", name: "Hedge maze roast", price: 1800, about: "Clipped hedges with one way in, an orange carpet and a key on its hook.", aboutDe: "Gestutzte Hecken mit einem Eingang, ein oranger Teppich und ein Schlüssel am Haken." },
+    { id: "seabakery", name: "Bakery by the sea", price: 1700, about: "Blue shutters over the harbour, a warm oven and a broom by the door.", aboutDe: "Blaue Fensterläden über dem Hafen, ein warmer Ofen und ein Besen an der Tür." },
+    { id: "noodledojo", name: "Noodle-shop dojo", price: 1800, about: "Stacked bamboo steamers, one very long noodle and a kick before closing time.", aboutDe: "Gestapelte Bambusdämpfer, eine sehr lange Nudel und ein Tritt vor Ladenschluss." }
 ];
 for (const t of shaped)
     list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
@@ -732,7 +737,23 @@ const worlds = {
         outline: "turf", button: "turf", slider: "updraft", switch: "windmill", pip: "skystone" },
     // canvas over hoops, a row of plants, a solar panel, a plant in a tray
     potatofarm: { glyphs: "redfield", round: 0, border: 1, solid: true, display: "Lexend Exa", ui: "Lexend", weight: 600,
-        outline: "habitat", button: "habitat", slider: "furrow", switch: "solarwing", pip: "planttray" }
+        outline: "habitat", button: "habitat", slider: "furrow", switch: "solarwing", pip: "planttray" },
+    // group ten, a game and four films (plans/themes-g10-batch15.md)
+    // one thick beam, a post through it at each upper corner, a groove in the ice, an axe in a log, a round hall
+    frostaxe: { glyphs: "coldhearth", round: 0, border: 1, solid: true, display: "Spectral SC", ui: "Spectral", weight: 700,
+        outline: "longhouse", button: "longhouse", slider: "thaw", switch: "throwaxe", pip: "longhall" },
+    // a strip of lane wood between two gutters, a rolling ball, a pin, a tumbler with ice
+    whiterussian: { glyphs: "lanenight", round: 0, border: 1, solid: true, display: "Shrikhand", ui: "Lexend Deca", weight: 400,
+        outline: "lane", button: "lane", slider: "rolling", switch: "ninepin", pip: "lanebowl" },
+    // clipped hedges with one gap, a path of equal steps, a key on its hook, a lift with its dial
+    hedgemaze: { glyphs: "wintercare", round: 0, border: 1, solid: true, display: "Jost*", ui: "Jost*", weight: 700,
+        outline: "hedge", button: "hedge", slider: "maze", switch: "hotelkey", pip: "hallbike" },
+    // a pair of blue shutters and a sill, roofs under a broom, an oven, a long loaf
+    seabakery: { glyphs: "harbouroven", round: 0, border: 1, solid: true, display: "Fraunces 144pt SuperSoft", ui: "Literata", weight: 600,
+        outline: "shutters", button: "shutters", slider: "delivery", switch: "breadoven", pip: "longloaf" },
+    // two stacked steamer rings and a low lid, a long noodle, a bowl, a dumpling
+    noodledojo: { glyphs: "brothhouse", round: 0, border: 1, solid: true, display: "Sniglet", ui: "Nunito", weight: 400,
+        outline: "steamer", button: "steamer", slider: "noodle", switch: "lidbowl", pip: "dumpling" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -838,7 +859,12 @@ const props = {
     slugrain: { emblem: "prop_lampfruit", tool: "prop_rebarspear", battery: "prop_raincistern", money: ["dull pearl", "dull pearls", "prop_greypearl"], counter: "prop_raingauge", tray: "prop_shelterhatch", rail: "panel" },
     bonfire: { emblem: "prop_restfire", tool: "prop_dungeonkey", battery: "prop_emberflask", money: ["iron ring", "iron rings", "prop_ironring"], counter: "prop_wallbell", tray: "prop_kindling", rail: "arch" },
     skygarden: { emblem: "prop_skyisle", tool: "prop_flygoggles", battery: "prop_liftballoon", money: ["old coin", "old coins", "prop_oldcoin"], counter: "prop_windvane", tray: "prop_airsatchel", rail: "plank" },
-    potatofarm: { emblem: "prop_growtray", tool: "prop_handtrowel", battery: "prop_oxycylinder", money: ["potato", "potatoes", "prop_spud"], counter: "prop_signaldish", tray: "prop_samplecase", rail: "tag" }
+    potatofarm: { emblem: "prop_growtray", tool: "prop_handtrowel", battery: "prop_oxycylinder", money: ["potato", "potatoes", "prop_spud"], counter: "prop_signaldish", tray: "prop_samplecase", rail: "tag" },
+    frostaxe: { emblem: "prop_warmhearth", tool: "prop_frostaxe", battery: "prop_fatlamp", money: ["hack silver", "hack silver", "prop_hacksilver"], counter: "prop_horncup", tray: "prop_furpack", rail: "plank" },
+    whiterussian: { emblem: "prop_lanedeck", tool: "prop_shoebrush", battery: "prop_creamjug", money: ["league chip", "league chips", "prop_leaguechip"], counter: "prop_shoedesk", tray: "prop_ballreturn", rail: "panel" },
+    hedgemaze: { emblem: "prop_snowhotel", tool: "prop_lawnmallet", battery: "prop_oldboiler", money: ["hotel token", "hotel tokens", "prop_hoteltoken"], counter: "prop_keyrack", tray: "prop_topiary", rail: "panel" },
+    seabakery: { emblem: "prop_harbourshop", tool: "prop_doorbroom", battery: "prop_flourjar", money: ["sugar biscuit", "sugar biscuits", "prop_sugarbiscuit"], counter: "prop_shopscale", tray: "prop_stringparcel", rail: "plank" },
+    noodledojo: { emblem: "prop_steamstack", tool: "prop_rollpin", battery: "prop_brothpot", money: ["peach", "peaches", "prop_goldpeach"], counter: "prop_papernlamp", tray: "prop_ricesack", rail: "arch" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -947,7 +973,12 @@ const words = {
     slugrain: vocab("The shelter", "Is shut", "The rain", "is coming", "Dry until", "Rain due from", "Leave the shelter", "Stay out of the rain", "umbrella", ["shut the hatch", "curl up", "crawl out", "wait for the rain", "other crawler", "flood the pipes"]),
     bonfire: vocab("The bonfire", "Has burned down", "Embers", "still glow", "Grey light from", "Embers glow from", "Leave the fire", "Sit by the fire", "local_fire_department", ["bar the gate", "rest at the fire", "travel on", "try once more", "other wanderer", "let it burn out"]),
     skygarden: vocab("The garden", "Lies in cloud", "A light wind", "lifts the kite", "Clear sky from", "First stars from", "Fly home", "Keep turning", "air", ["lock the garden gate", "nap in the grass", "fly home", "catch the next wind", "other flyer", "tie down the kite"]),
-    potatofarm: vocab("The habitat", "Is sealed", "The plants", "want water", "Red dawn from", "Blue dusk from", "Leave the farm", "Lamps stay on", "potted_plant", ["seal the airlock", "sleep in the tent", "drive the rover", "plant again", "other farmer", "power down"])
+    potatofarm: vocab("The habitat", "Is sealed", "The plants", "want water", "Red dawn from", "Blue dusk from", "Leave the farm", "Lamps stay on", "potted_plant", ["seal the airlock", "sleep in the tent", "drive the rover", "plant again", "other farmer", "power down"]),
+    frostaxe: vocab("The hall", "Is barred", "The ravens", "are restless", "Pale light from", "Long night from", "Leave the hall", "Keep the watch", "ac_unit", ["bar the hall door", "sleep by the hearth", "row home", "wake the hall again", "other traveller", "bank the fire"]),
+    whiterussian: vocab("The lanes", "Are closed", "Your lane", "is free", "House lights from", "Lane lights from", "Hang up the shoes", "One more frame", "nightlife", ["lock the shoe desk", "nap on the rug", "leave the league", "set the pins again", "other bowler", "switch off the lanes"]),
+    hedgemaze: vocab("The hotel", "Is shut for winter", "The caretaker", "is typing", "Snow light from", "Hall lamps from", "Leave the hotel", "Stay all winter", "ac_unit", ["lock the front doors", "nap in the lobby", "check out", "fire up the boiler", "other guest", "close for the season"]),
+    seabakery: vocab("The bakery", "Is shut", "A parcel", "is ready to fly", "Sea light from", "Harbour lights from", "Fly home", "Keep baking", "bakery_dining", ["pull the shutters", "nap in the attic", "fly home", "sweep and open again", "other baker", "let the oven cool"]),
+    noodledojo: vocab("The noodle shop", "Has sold out", "The broth", "is ready", "Peach light from", "Paper lamps from", "Hang up the apron", "Keep it simmering", "ramen_dining", ["bar the kitchen", "nap on the sacks", "bow and go home", "train again", "other student", "cover the pots"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -978,6 +1009,8 @@ const soundFamilies = {
     matwood: ["dojo"], fogradio: ["ashfog"], shaftpick: ["mineshaft"], oilkeys: ["noirsepia"], hallorgan: ["whiphall"],
     // group nine: a steam horn and a shovel; drops in a pipe; a low choir and embers; a wooden flute in the wind; an air lock and a soft beep
     steamhorn: ["generator"], wetpipes: ["slugrain"], lowchoir: ["bonfire"], windflute: ["skygarden"], airhiss: ["potatofarm"],
+    // group ten: a low horn over snow; a ball on boards and pins; typewriter keys in a large room; a shop bell and an accordion; a small gong and a wooden spoon
+    icehorn: ["frostaxe"], lanewood: ["whiterussian"], emptyhall: ["hedgemaze"], harbourbell: ["seabakery"], brothgong: ["noodledojo"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
@@ -1010,7 +1043,8 @@ const away = {
     invaders: "BEHIND THE SHELTER", overgrown: "OUT PAST THE WALL", puzzlehat: "OUT FOR A CLUE", pampas: "OUT IN THE GRASS", tavernsea: "OUT ON THE WAVES",
     leapoffaith: "OUT ON THE ROOFS", crystalmenu: "OUT ON A QUEST", huntcamp: "OUT ON THE TRAIL", crowbar: "OUT IN THE VENTS", hungryship: "HIDING UNDER A BUNK",
     dojo: "OUT TRAINING", ashfog: "LOST IN THE FOG", mineshaft: "DOWN THE SHAFT", noirsepia: "OUT ON A CASE", whiphall: "UP IN THE TOWER",
-    generator: "FEEDING THE FIRE", slugrain: "OUT IN THE RAIN", bonfire: "RESTING BY THE FIRE", skygarden: "UP IN THE CLOUDS", potatofarm: "OUT IN THE FIELD"
+    generator: "FEEDING THE FIRE", slugrain: "OUT IN THE RAIN", bonfire: "RESTING BY THE FIRE", skygarden: "UP IN THE CLOUDS", potatofarm: "OUT IN THE FIELD",
+    frostaxe: "OUT IN THE SNOW", whiterussian: "BACK NEXT FRAME", hedgemaze: "LOST IN THE HEDGES", seabakery: "OUT DELIVERING", noodledojo: "TRAINING UPSTAIRS"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {
@@ -1630,7 +1664,22 @@ const own = {
         espresso: { surface: "#10202a", raised: "#1c303c", sunken: "#0a161e", ink: "#e8f0f0", inkSoft: "#bfd0d4", inkFaint: "#94a8ae", accent: "#8cc4f0", accentInk: "#04203a", accentSoft: "#1e4a6c", liquid: "#5ea8e0", foam: "#f4f4e8", brass: "#b0a284", cherry: "#ff9080", sage: "#8cc890" } },
     potatofarm: {
         latte: { surface: "#f0d8c6", raised: "#fbeee2", sunken: "#dcbca6", ink: "#2a1610", inkSoft: "#4c3026", inkFaint: "#624438", accent: "#94340f", accentInk: "#ffffff", accentSoft: "#f4b896", liquid: "#c8562a", foam: "#fffaf2", brass: "#7a5a40", cherry: "#962818", sage: "#46602a" },
-        espresso: { surface: "#20120d", raised: "#32201a", sunken: "#140a07", ink: "#f6e6d8", inkSoft: "#d6beae", inkFaint: "#ae9484", accent: "#f49468", accentInk: "#300e00", accentSoft: "#642c16", liquid: "#e0703e", foam: "#fff2e2", brass: "#b08a68", cherry: "#ff8a74", sage: "#a8c880" } }
+        espresso: { surface: "#20120d", raised: "#32201a", sunken: "#140a07", ink: "#f6e6d8", inkSoft: "#d6beae", inkFaint: "#ae9484", accent: "#f49468", accentInk: "#300e00", accentSoft: "#642c16", liquid: "#e0703e", foam: "#fff2e2", brass: "#b08a68", cherry: "#ff8a74", sage: "#a8c880" } },
+    frostaxe: {
+        latte: { surface: "#d6dfe6", raised: "#edf3f7", sunken: "#bac9d3", ink: "#121a20", inkSoft: "#2f3c46", inkFaint: "#45545f", accent: "#1f5676", accentInk: "#ffffff", accentSoft: "#a9d2e8", liquid: "#4e9cc4", foam: "#f6fafc", brass: "#6b5a48", cherry: "#8e2420", sage: "#3c5a48" },
+        espresso: { surface: "#10171c", raised: "#1c262d", sunken: "#0a0f13", ink: "#e4ecf2", inkSoft: "#bccad3", inkFaint: "#92a2ad", accent: "#8cc4e4", accentInk: "#06202e", accentSoft: "#1f4a60", liquid: "#5aa8d0", foam: "#eef4f8", brass: "#9a8468", cherry: "#ff8a78", sage: "#9cbca4" } },
+    whiterussian: {
+        latte: { surface: "#e6dade", raised: "#f8f0f0", sunken: "#cebcc6", ink: "#24142a", inkSoft: "#44304a", inkFaint: "#5a465f", accent: "#8a3c08", accentInk: "#ffffff", accentSoft: "#f4bc8c", liquid: "#d87828", foam: "#fff6e8", brass: "#85603a", cherry: "#962234", sage: "#4e5a2a" },
+        espresso: { surface: "#1a1020", raised: "#2a1c32", sunken: "#110a16", ink: "#f2e4da", inkSoft: "#d4c2c4", inkFaint: "#a894a4", accent: "#f2a04c", accentInk: "#2c1400", accentSoft: "#643a14", liquid: "#e08a34", foam: "#fff0dc", brass: "#b88c5c", cherry: "#ff8a80", sage: "#b0b870" } },
+    hedgemaze: {
+        latte: { surface: "#ecd6c0", raised: "#faeee0", sunken: "#d6ba9e", ink: "#24120c", inkSoft: "#46302a", inkFaint: "#5c443a", accent: "#8a2c0c", accentInk: "#ffffff", accentSoft: "#f6b48c", liquid: "#d4641e", foam: "#fff4e2", brass: "#6a4a2e", cherry: "#8e1c1c", sage: "#2f5a2c" },
+        espresso: { surface: "#180d0a", raised: "#291814", sunken: "#0f0705", ink: "#f2dfca", inkSoft: "#d2b8a4", inkFaint: "#a88e7c", accent: "#f4864a", accentInk: "#2e0f00", accentSoft: "#66280e", liquid: "#e06a24", foam: "#fbead2", brass: "#a67c58", cherry: "#ff857a", sage: "#7fae6c" } },
+    seabakery: {
+        latte: { surface: "#f4ecdf", raised: "#fffaf1", sunken: "#e0d2bc", ink: "#1c2438", inkSoft: "#38425a", inkFaint: "#515b72", accent: "#1f4f8c", accentInk: "#ffffff", accentSoft: "#b6d0f0", liquid: "#3f7cc0", foam: "#fffdf6", brass: "#8a6434", cherry: "#a82c22", sage: "#42683a" },
+        espresso: { surface: "#131a2a", raised: "#1f283c", sunken: "#0c111d", ink: "#f2ead9", inkSoft: "#cdc6b8", inkFaint: "#9a9a9c", accent: "#94bff2", accentInk: "#061f42", accentSoft: "#1f4474", liquid: "#6aa0e0", foam: "#fbf2de", brass: "#c49a62", cherry: "#ff8c7e", sage: "#98be8c" } },
+    noodledojo: {
+        latte: { surface: "#f8e6d2", raised: "#fff6ea", sunken: "#e6ccb0", ink: "#2c1810", inkSoft: "#4e342a", inkFaint: "#654a3e", accent: "#9c2a1c", accentInk: "#ffffff", accentSoft: "#f6b8a4", liquid: "#d8562c", foam: "#fffaf0", brass: "#86602a", cherry: "#94261a", sage: "#2a6444" },
+        espresso: { surface: "#1c110c", raised: "#2e1e16", sunken: "#120a06", ink: "#f8e8d4", inkSoft: "#d8c0aa", inkFaint: "#b09680", accent: "#f48a6c", accentInk: "#320a00", accentSoft: "#6a2414", liquid: "#e87040", foam: "#fff2de", brass: "#c49a58", cherry: "#ff8a76", sage: "#84c49c" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));
