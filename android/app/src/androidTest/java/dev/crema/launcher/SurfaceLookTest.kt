@@ -281,12 +281,17 @@ class SurfaceLookTest {
         val d = ctx.resources.displayMetrics.density; var wide = 0 to ""
         for (look in Looks.all(ctx)) for (font in listOf(1f, 2f)) {
             at.value = look.id to font; rule.waitForIdle()
-            val b = rule.onNodeWithTag("g").captureToImage().asAndroidBitmap(); val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
+            // the weather and the next event come in on their own and make the card grow: the picture and the lines' places count
+            // only together, so a picture the card grew under is taken again
+            fun lines() = rule.onAllNodes(androidx.compose.ui.test.hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
+            var rows = lines(); var b = rule.onNodeWithTag("g").captureToImage().asAndroidBitmap()
+            while (true) { val now = lines(); if (now == rows) break; rows = now; b = rule.onNodeWithTag("g").captureToImage().asAndroidBitmap() }
+            val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
             val cols = (0 until b.width).filter { x -> (0 until b.height).any { y -> px[y * b.width + x] != green } }
             val left = (cols.first() / d).toInt(); val right = ((b.width - 1 - cols.last()) / d).toInt()
             if (minOf(left, right) < 2) seen += "${look.id} at $font: $left dp left, $right dp right"
             // nor does its edge cut into the card's text: no screen shows inside a line (a slit in a cloth's foot, a broken corner)
-            for (n in rule.onAllNodes(androidx.compose.ui.test.hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes()) { val r = n.boundsInRoot
+            for (r in rows) {
                 val cut = (r.top.toInt() + 1 until (r.bottom - 2 * d).toInt()).sumOf { y -> (r.left.toInt() + 1 until r.right.toInt() - 1).count { x -> px.getOrElse(y * b.width + x) { 0 } == green } }
                 if (cut > 0) seen += "${look.id} at $font: $cut px of the screen show in a line of text" }
             if (20 - minOf(left, right) > wide.first) wide = (20 - minOf(left, right)) to "${look.id} at $font"
