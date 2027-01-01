@@ -154,7 +154,7 @@ ColumnLayout {
                         required property var modelData
                         readonly property bool owned: Svc.Wardrobe.accs.includes(modelData.id)
                         readonly property bool wearing: !!slot.worn && slot.worn.id === modelData.id
-                        readonly property string c: slot.worn ? slot.worn.c : S.gearColours[0]
+                        readonly property string c: tile.wearing || slot.worn && S.accColour(modelData.id) === S.gearColours[0] ? slot.worn.c : S.accColour(modelData.id) // the slot's colour goes on to the next thing, but not onto one with a colour of its own
                         width: Math.floor((shelf.width - 3 * shelf.spacing) / 4)
                         height: 170
                         radius: Theme.radius

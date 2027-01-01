@@ -96,7 +96,7 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
             }
             items(shown, key = { it.second.getString("id") }) { (s, a) ->
                 val id = a.getString("id"); val at = s.getString("id"); val mine = a.getBoolean("mine"); val worn = s.getString("worn") == id; val price = a.getLong("price")
-                val dye = if (worn) s.getString("c") else g.getJSONArray("colours").getString(0)
+                val dye = if (worn) s.getString("c") else a.getString("c")
                 val on = remember(g, id) { JSONObject(wearing.toString()).put(at, JSONObject().put("id", id).put("c", dye)).toString() }
                 Column(Modifier.clip(RoundedCornerShape(r)).background(p.raised).then(if (worn) Modifier.border(2.dp, p.accent, RoundedCornerShape(r)) else Modifier).padding(10.dp).testTag("acc-$id"),
                     horizontalAlignment = Alignment.CenterHorizontally) {
