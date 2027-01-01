@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -1077,8 +1078,9 @@ fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
 // a card of text whose lines may run to its bottom right corner, clear of what sits there: the speaker's slits, the broken corner, the turned sheet
 fun Modifier.cornerRoom(look: Look): Modifier = when (look.world.outline) { "handheld" -> padding(end = 10.dp); "tablet", "clipboard" -> padding(end = 8.dp); "pelt" -> padding(end = 16.dp); else -> this }
 
-// home's clock card stands at the edge its page is cut off at: room for what an older look's outline puts outside it (bulbs, cuffs, pegs, a pole's knob, a handle)
-fun Modifier.edgeRoom(look: Look): Modifier = padding(start = when (look.world.outline) { "longhouse" -> 13.dp; "bumper" -> 9.dp; "pelt" -> 8.dp; "cabinet" -> 4.dp; "lattice" -> 10.dp; "scrapcube", "prowrock" -> 8.dp; "tendrils" -> 5.dp; "greenhouse" -> 2.dp; "banner", "shutters" -> 11.dp; "steamer" -> 6.dp; "hedge", "lane" -> 4.dp; "awning", "copperpot", "leafroof" -> 8.dp; "vanity", "rounddoor" -> 6.dp; "collar", "raft", "ooze" -> 4.dp; "blastdoor" -> 2.dp; else -> 0.dp }, end = when (look.world.outline) { "shelf" -> 13.dp; "bumper" -> 9.dp; "pelt" -> 8.dp; "tube" -> 5.dp; "cabinet" -> 4.dp; else -> 0.dp }) // the end: a card as wide as the page, at a large font
+// home's side margin. Its pages are as wide as the screen and keep the margin inside: what an outline puts outside its card (a pole's knob, pegs, a bookcase) is not cut off there
+internal val homeMargin = 20.dp
+internal fun Modifier.fullBleed(): Modifier = layout { m, c -> val e = homeMargin.roundToPx(); val p = m.measure(c.copy(minWidth = c.maxWidth + 2 * e, maxWidth = c.maxWidth + 2 * e)); layout(c.maxWidth, p.height) { p.place(-e, 0) } }
 
 // how far below its padding the control centre's scrolled content is cut, top and bottom (at most its own 18 dp): a rope, a seam, drips, a collar, strings
 internal fun centreClip(look: Look): Pair<Dp, Dp> = when (look.world.outline) { "raft" -> 5.dp to 5.dp; "blastdoor" -> 11.dp to 7.dp; "ooze" -> 8.dp to 0.dp; "banner" -> 1.dp to 3.dp; "copperpot" -> 3.dp to 0.dp; "longhouse" -> 3.dp to 0.dp; "steamer" -> 2.dp to 0.dp; "tendrils" -> 5.dp to 4.dp; "prowrock", "bumper" -> 0.dp to 4.dp; "pelt" -> 6.dp to 0.dp; "cabinet" -> 2.dp to 3.dp; "tube" -> 4.dp to 0.dp

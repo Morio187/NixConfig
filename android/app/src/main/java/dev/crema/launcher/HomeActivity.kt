@@ -804,7 +804,7 @@ fun Home(apps: LauncherApps) {
                 val s = (1f - 0.06f * drawer.progress) * carry; scaleX = s; scaleY = s
                 if (carry < 1f) transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) }
             .then(if (folderBlur > 0.dp) Modifier.blur(folderBlur) else Modifier)
-            .windowInsetsPadding(homeInsets).padding(horizontal = 20.dp)) {
+            .windowInsetsPadding(homeInsets).padding(horizontal = homeMargin)) {
             // the glance and the home grid sit on the look's glass, as the dock does: the ink is then always on its own
             // surface, never on whatever the wallpaper is behind it (the laptop's bar is a glass island for the same reason)
             // page 1 as it always was (the glance, its row of apps), then the app pages; widgets sit atop page 2
@@ -881,10 +881,10 @@ fun Home(apps: LauncherApps) {
             }
             // every page stays composed: a page made mid-swipe cost a 12-18 ms frame on the Pixel (framestats, animation phase)
             androidx.compose.runtime.CompositionLocalProvider(LocalMoving provides { pager.isScrollInProgress }) {
-            androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).testTag("pager").nestedScroll(todayPull).keyPart(keyParts, 0), beyondViewportPageCount = pageCount) { page ->
-                if (page == 0) Column(Modifier.fillMaxSize()) {
+            androidx.compose.foundation.pager.HorizontalPager(pager, modifier = Modifier.weight(1f).fullBleed().testTag("pager").nestedScroll(todayPull).keyPart(keyParts, 0), beyondViewportPageCount = pageCount) { page ->
+                if (page == 0) Column(Modifier.fillMaxSize().padding(horizontal = homeMargin)) {
                     val still = { !pager.isScrollInProgress && drawer.progress == 0f }
-                    Box(Modifier.edgeRoom(look).panel(0, still)) { Glance(look, pal(0), radius); WeatherGlass(look, pal(0), Modifier.matchParentSize()) }
+                    Box(Modifier.panel(0, still)) { Glance(look, pal(0), radius); WeatherGlass(look, pal(0), Modifier.matchParentSize()) }
                     LiveCup(look, pal(0)) { centre = true }
                     val entries = pins.filter { Folder.of(it) != null || app(it) != null || it in shortcuts }
                     // everything below the glance takes a drop at the end of the row, empty or not
@@ -910,7 +910,7 @@ fun Home(apps: LauncherApps) {
                             // by index: the same app may sit on home twice (the Pixel Launcher allows it), and duplicate keys crash a grid
                             itemsIndexed(entries, key = { i, e -> "$i\t$e" }) { i, e -> Box { Box(Modifier.landing("grid:$i", { hot }, look, pal(1), dot = false)) { cell(e, "grid:$i", "grid:$i", pal(1), Modifier) } } } // place + entry: unique, and fresh when shifted
                         }
-                } else Column(Modifier.fillMaxSize().padding(top = 16.dp)) {
+                } else Column(Modifier.fillMaxSize().padding(start = homeMargin, top = 16.dp, end = homeMargin)) {
                     // a page is columns × 6 cells whatever the font or display size: each widget covers a block of them (Spec
                     // x, y, w, h), the page's entries fill the others in reading order (Grid.free)
                     // a carried widget over this page: the whole block it would take, lit, from the drop's own cell (widgetCell, clampCell)

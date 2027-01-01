@@ -3,6 +3,7 @@ package dev.crema.launcher
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.mutableStateOf
@@ -254,5 +255,26 @@ class SurfaceLookTest {
         val ground = lum(p.sunken.toArgb())
         val row = (0 until 216).map { lum(px(it.toFloat(), 8f)) }
         assertTrue("stripes across it", row.any { it < ground - 10 } && row.any { it > ground - 2 })
+    }
+
+    // home's clock card at its page's full width (font 2.0) and at its own: what the outline puts outside it stays on the
+    // screen, left and right, in every look (the page keeps homeMargin inside itself: fullBleed)
+    @Test fun noLooksClockCardIsCutOffAtTheScreensEdge() {
+        val at = mutableStateOf("" to 1f); val seen = ArrayList<String>()
+        rule.setContent { androidx.compose.runtime.key(at.value) { val look = Looks.byId(ctx, at.value.first)
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(ctx.resources.displayMetrics.density, at.value.second)) {
+                Box(Modifier.size(360.dp, 260.dp).background(Color(0xFF00FF00)).testTag("g")) { Box(Modifier.padding(horizontal = homeMargin)) { Glance(look, look.palette(false), (14 * look.world.round).dp) } }
+            } } }
+        val d = ctx.resources.displayMetrics.density; var wide = 0 to ""
+        for (look in Looks.all(ctx)) for (font in listOf(1f, 2f)) {
+            at.value = look.id to font; rule.waitForIdle()
+            val b = rule.onNodeWithTag("g").captureToImage().asAndroidBitmap(); val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
+            val cols = (0 until b.width).filter { x -> (0 until b.height).any { y -> px[y * b.width + x] != green } }
+            val left = (cols.first() / d).toInt(); val right = ((b.width - 1 - cols.last()) / d).toInt()
+            if (minOf(left, right) < 2) seen += "${look.id} at $font: $left dp left, $right dp right"
+            if (20 - minOf(left, right) > wide.first) wide = (20 - minOf(left, right)) to "${look.id} at $font"
+        }
+        android.util.Log.i("crema", "widest outline outside its card: ${wide.first} dp, ${wide.second}")
+        assertTrue(seen.joinToString("\n"), seen.isEmpty())
     }
 }
