@@ -111,6 +111,23 @@ console.log("body: ok,", marks.size, "marks,", gear, "stiff gear");
     assert(bad.length === 0, "loose straps:\n" + [...new Set(bad)].join("\n"));
     console.log("straps: ok,", n);
 }
+{ // what is slung on the back (layOut's sling) lies on it when the cat sits: some of its lower third is over the body; and nothing else may float there
+    const c = G.trunk(0, 1, 0, 0, 0, 1, 1, 0, 0), ring = [...Array(41)].map((_, i) => G.along(c.t, i / 40)).concat([...Array(41)].map((_, i) => G.along(c.b, 1 - i / 40)));
+    const inside = p => ring.reduce((r, a, i) => { const b = ring[(i + 1) % ring.length]; return (a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0] ? !r : r; }, false);
+    const floats = ["panama-espresso", "clove-latte", "clove-swirl", "clove-cookie", "clove-fudge", "nutmeg-bun", "peony-wreath", "clove-cake"]; // tied balloons, staffs that stand, an umbrella, a plate and a cup carried level, blocks and a saddle that stay upright
+    const worn = S.list.map(s => [s.id, S.look(s.id).marks.body]).concat(Object.keys(S.gear).map(k => [k, S.gear[k]("#c04040").body]));
+    let n = 0;
+    worn.forEach(([id, body]) => {
+        const up = (body ?? []).filter(m => m.low && !m.uv), slung = up.filter(m => G.layOut(m.d, false, true).some(q => q.sling));
+        assert(slung.length === up.length || floats.includes(id), id + ": a thing on the back that does not lie down with the cat (give its marks the sling's three points, Skins.js nutmeg-biscuit)");
+        if (!slung.length) return;
+        n++;
+        const p = slung.flatMap(m => G.pieces(G.markD(m.d, c, 0, false, true))).flatMap(q => q.p), ys = p.map(q => q[1]), cut = Math.max(...ys) - (Math.max(...ys) - Math.min(...ys)) / 3, foot = p.filter(q => q[1] >= cut);
+        assert(foot.some(inside), id + ": sitting, its lower third is off the back");
+    });
+    assert(n >= 10, "slung things: " + n);
+    console.log("slung: ok,", n);
+}
 { // asleep, curled into a ring: the same, with the head turned and dropped as it lies (CafeCat.onHead), and the move that wakes it puts it all back
     const c = G.trunk(0, 0, 0, 0, 0, 1, 1, 1, 0), h = G.headAt(c);
     const low = (d, f) => { let m = -1e9; for (const s of G.pieces(d)) { const p = s.p.map(f); m = Math.max(m, p[0][1]);

@@ -1812,10 +1812,12 @@ function pieces(d) {
     return out;
 }
 const laid = {};
+const slingU = 0.56, slingOff = 0.9, slingLean = 0.28; // sitting: where on the back a slung weapon's middle lies, how far off it, and how much steeper than the back (its grip clear of the head, its lower third on the coat)
 // uv: a mark drawn on the new body itself (Skins.js garments): x is 20 × how far along it (0 the chest at the neck,
 // 20 the rump), y 10 × how deep (0 the back line, 10 the belly), below 0 how high above the back; low: past 10 it goes
 // on down below the belly (rain under a cloud), up to 30. low without uv: it floats (balloons on a string): tied to the back at its
-// first point and never turned with it, so it stands straight up in every pose
+// first point and never turned with it, so it stands straight up in every pose. A weapon on the back (Skins.js SLUNG) has two more bare points
+// after that one, its middle and one further along it: as the cat sits down it comes to lie along the back, its middle on the strap
 function layOut(d, uv, low) {
     const key = (uv ? low ? "uvlow" : "uv" : low ? "low" : "") + d;
     if (laid[key])
@@ -1825,7 +1827,8 @@ function layOut(d, uv, low) {
     const all = pieces(d), px = [], py = [];
     if (low) {
         const [x, y] = all[0].p[0];
-        return laid[key] = all.map(s => ({ z: s.z, c: onHill(x, y), up: true, p: s.p.map(p => [p[0] - x, p[1] - y]) }));
+        const sl = all.length > 2 && all[1].p.length === 1 && all[2].p.length === 1, [a, b] = sl ? [all[1].p[0], all[2].p[0]] : [];
+        return laid[key] = all.slice(sl ? 3 : 0).map(s => ({ z: s.z, c: onHill(x, y), up: true, p: s.p.map(p => [p[0] - x, p[1] - y]), sling: sl ? [a[0] - x, a[1] - y, Math.atan2(b[1] - a[1], b[0] - a[0])] : null }));
     }
     all.forEach(s => s.p.forEach(p => { px.push(p[0]); py.push(p[1]); }));
     // what stands off the back (wings, packs, a shell) is stiff: all of it turns as one, about the same spot; spines grow from the back and follow it
@@ -1857,6 +1860,11 @@ function markD(d, c, w, uv, below) { // w: the width it is stroked, 0 for none; 
             const o = at(s.c), a = along(c.t, s.c.u - 0.05), b = along(c.t, s.c.u + 0.05), x = s.up ? 1 : b[0] - a[0], y = s.up ? 0 : b[1] - a[1], k = (Math.hypot(x, y) || 1) / 0.9;
             const back = s.up ? 0.2 * c.sit : 0; // sitting, what floats leans a little back, clear of the head
             p = s.p.map(q => [o[0] + (q[0] * x - q[1] * y) / k - back * Math.min(0, q[1]), o[1] + (q[0] * y + q[1] * x) / k]);
+            if (s.sling) { // from where it is carried standing to along the back, sitting
+                const [mx, my, a0] = s.sling, e = along(c.t, slingU - 0.14), f = along(c.t, slingU + 0.14), g = Math.atan2(f[1] - e[1], f[0] - e[0]), r = (g + slingLean - a0) * c.sit, cr = Math.cos(r) * 0.9, sr = Math.sin(r) * 0.9;
+                const m = mixP([o[0] + mx * 0.9, o[1] + my * 0.9], [(e[0] + f[0]) / 2 + Math.sin(g) * slingOff, (e[1] + f[1]) / 2 - Math.cos(g) * slingOff], c.sit);
+                p = s.p.map(q => [m[0] + (q[0] - mx) * cr - (q[1] - my) * sr, m[1] + (q[0] - mx) * sr + (q[1] - my) * cr]);
+            }
         } else
             p = s.p.map(at);
         if (below && p.every(q => q[1] >= c.floor)) // what falls below the belly and has no room (lying) is not there

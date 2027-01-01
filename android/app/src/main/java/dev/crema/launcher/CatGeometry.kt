@@ -940,13 +940,17 @@ object CatGeometry {
     fun pieces(d: String): List<Piece> = parsed.keep(d) { piecesOf(d) }
 
     // a mark's piece, laid out: c, the [u, v, h] its points are turned and moved to whole (then p are offsets), or null (then p are [u, v, h])
-    class Laid(val z: Boolean, val c: DoubleArray?, val p: List<DoubleArray>, val up: Boolean = false)
+    class Laid(val z: Boolean, val c: DoubleArray?, val p: List<DoubleArray>, val up: Boolean = false, val sling: DoubleArray? = null)
 
     // low: past 10 a uv mark goes on down below the belly (rain under a cloud), up to 30. low without uv: it floats, tied to the back
-    // at its first point and never turned with it (balloons on a string)
+    // at its first point and never turned with it (balloons on a string). A weapon on the back has two more bare points after that one, its middle
+    // and one further along it: as the cat sits down it comes to lie along the back, its middle on the strap
+    private const val slingU = 0.56; private const val slingOff = 0.9; private const val slingLean = 0.28 // sitting: where on the back its middle lies, how far off it, how much steeper than the back
     fun layOut(d: String, uv: Boolean, low: Boolean = false): List<Laid> = laid.keep((if (uv) if (low) "uvlow" else "uv" else if (low) "low" else "") + d) {
         if (uv) pieces(d).map { s -> Laid(s.z, null, s.p.map { doubleArrayOf(it[0] / 20, max(0.0, min(if (low) 3.0 else 1.05, it[1] / 10)), max(0.0, -it[1])) }) }
-        else if (low) { val all = pieces(d); val (x, y) = all[0].p[0]; all.map { s -> Laid(s.z, onHill(x, y), s.p.map { pt(it[0] - x, it[1] - y) }, up = true) } }
+        else if (low) { val all = pieces(d); val (x, y) = all[0].p[0]; val sl = all.size > 2 && all[1].p.size == 1 && all[2].p.size == 1
+            val sling = if (sl) { val a = all[1].p[0]; val b = all[2].p[0]; doubleArrayOf(a[0] - x, a[1] - y, atan2(b[1] - a[1], b[0] - a[0])) } else null
+            all.drop(if (sl) 3 else 0).map { s -> Laid(s.z, onHill(x, y), s.p.map { pt(it[0] - x, it[1] - y) }, up = true, sling = sling) } }
         else {
             val all = pieces(d)
             val px = all.flatMap { s -> s.p.map { it[0] } }
@@ -1005,7 +1009,14 @@ object CatGeometry {
                 val o = at(cc); val a = along(c.t, cc[0] - 0.05); val b = along(c.t, cc[0] + 0.05)
                 val x = if (s.up) 1.0 else b[0] - a[0]; val y = if (s.up) 0.0 else b[1] - a[1]; val k = len(x, y) / 0.9
                 val back = if (s.up) 0.2 * c.sit else 0.0 // sitting, what floats leans a little back, clear of the head
-                s.p.map { q -> pt(o[0] + (q[0] * x - q[1] * y) / k - back * min(0.0, q[1]), o[1] + (q[0] * y + q[1] * x) / k) }
+                val w3 = s.sling
+                if (w3 == null) s.p.map { q -> pt(o[0] + (q[0] * x - q[1] * y) / k - back * min(0.0, q[1]), o[1] + (q[0] * y + q[1] * x) / k) }
+                else { // from where it is carried standing to along the back, sitting
+                    val (mx, my, a0) = w3; val e = along(c.t, slingU - 0.14); val f = along(c.t, slingU + 0.14); val g = atan2(f[1] - e[1], f[0] - e[0])
+                    val r = (g + slingLean - a0) * c.sit; val cr = cos(r) * 0.9; val sr = sin(r) * 0.9
+                    val m = mixP(pt(o[0] + mx * 0.9, o[1] + my * 0.9), pt((e[0] + f[0]) / 2 + sin(g) * slingOff, (e[1] + f[1]) / 2 - cos(g) * slingOff), c.sit)
+                    s.p.map { q -> pt(m[0] + (q[0] - mx) * cr - (q[1] - my) * sr, m[1] + (q[0] - mx) * sr + (q[1] - my) * cr) }
+                }
             } else s.p.map { at(it) }
             if (below && p.all { it[1] >= c.floor }) continue // what falls below the belly and has no room (lying) is not there
             cubics(out, p.map { pt(it[0], min(it[1], c.floor)) }, s.z) // nothing worn or grown goes under the floor

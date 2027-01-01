@@ -116,6 +116,23 @@ class CatGeometryTest {
             for (k in 0 until list.length()) { val m = list.getJSONObject(k)
                 same(out.getString(k), CatGeometry.markD(m.getString("d"), c, m.getDouble("w"), m.getBoolean("uv"), m.optBoolean("low")), "mark $k ${args(o)}", body) } }
     }
+    // sitting, what is slung on the back lies on it: some of its lower third is over the body (the laptop's moves-test.js checks the same by skin)
+    @Test fun slungThingsLieOnTheBackSitting() {
+        val c = CatGeometry.trunk(0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0)
+        val ring = List(41) { CatGeometry.along(c.t, it / 40.0) } + List(41) { CatGeometry.along(c.b, 1 - it / 40.0) }
+        fun inside(p: DoubleArray): Boolean { var r = false; for (i in ring.indices) { val a = ring[i]; val b = ring[(i + 1) % ring.size]
+            if ((a[1] > p[1]) != (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r }; return r }
+        val list = fx.getJSONArray("bodyMarks")
+        // the marks of one thing share its three points: they are judged together
+        val slung = List(list.length()) { list.getJSONObject(it) }.filter { m -> m.optBoolean("low") && !m.getBoolean("uv") && CatGeometry.layOut(m.getString("d"), false, true).any { it.sling != null } }
+            .groupBy { Regex("^(M[-\\d. ]+){3}").find(it.getString("d"))!!.value }
+        assertTrue("slung things: ${slung.size}", slung.size >= 5)
+        for ((k, ms) in slung) {
+            val p = ms.flatMap { CatGeometry.pieces(CatGeometry.markD(it.getString("d"), c, 0.0, false, true)) }.flatMap { it.p }
+            val top = p.minOf { it[1] }; val foot = p.maxOf { it[1] }
+            assertTrue("$k: its lower third is off the back", p.any { it[1] >= foot - (foot - top) / 3 && inside(it) })
+        }
+    }
     @Test fun yaw() = fx.getJSONArray("yaw").let { a ->
         for (i in 0 until a.length()) { val o = a.getJSONObject(i); val g = args(o)
             same(o.getString("out"), CatGeometry.yawD(g.getString(0), g.getDouble(1)), "yaw $g", body) }
