@@ -243,25 +243,24 @@ const house = { round: 1, border: 1, bevel: false, solid: false, display: "Besle
 // ---- the café looks: not worlds (no props, words or sounds: the bar keeps its coffee), the house's glass in their own
 // colours, each with its own outline, a faint surface and a display face; worldOf lays them over the house as a world ----
 const cafeLooks = {
-    // a tea garden: a bamboo frame (a thick edge with nodes) round every panel, the sliders bamboo stalks, square calm
-    // buttons, a faint fern, a soft-shouldered serif, icons inked with a broad nib
-    matcha: { round: 0.5, border: 2, outline: "bamboo", slider: "bamboo", button: "square", display: "Fraunces 144pt Soft", texture: "fern-cafe", glyphs: "leaf" },
-    // a tea tag: every panel a tag with its corners cut and a brass eyelet, a thin double rule inside the edge, faint
+    // a tea garden: paper panes in the corner of every panel, a dark sill under it, powder sifted along the sliders, a
+    // faint fern, a soft-shouldered serif, icons inked with a broad nib
+    matcha: { pip: "teabrush", sign: "teabowl", outline: "papergrid", button: "papergrid", slider: "powder", switch: "caddy", round: 0.5, border: 2, display: "Fraunces 144pt Soft", texture: "fern-cafe", glyphs: "leaf" },
+    // a tea table: every panel's foot scalloped like a saucer, a thin double rule inside the edge, faint
     // damask, small capitals, nib-inked icons
-    earlgrey: { round: 0.3, outline: "tag", trim: "double", display: "Cormorant SC", caps: true, track: 1, texture: "damask-cafe", glyphs: "lace" },
-    // a milkshake: round corners and a thick edge, faint polka dots, a fat friendly face
-    strawberry: { round: 1.6, border: 2, display: "Sniglet", texture: "polka-cafe", glyphs: "puff" },
-    // a boudoir at dusk: panels and cards arched along the top like a window, soft pill buttons, faint drapes, an
+    earlgrey: { pip: "bergamot", sign: "teapot", outline: "saucer", button: "saucer", slider: "teatag", switch: "sugarbowl", round: 0.3, trim: "double", display: "Cormorant SC", caps: true, track: 1, texture: "damask-cafe", glyphs: "lace" },
+    // a milkshake: a checked cloth over one corner, round corners and a thick edge, faint polka dots, a fat friendly face
+    strawberry: { pip: "berryflower", sign: "wholeberry", outline: "gingham", button: "gingham", slider: "milkcarton", switch: "icelolly", round: 1.6, border: 2, display: "Sniglet", texture: "polka-cafe", glyphs: "puff" },
+    // a boudoir at dusk: a tied bunch of lavender at the side of every panel, faint drapes, an
     // italic old-style face, tickets cut straight
     // lavender's figures in its ui face (figures: "ui"): its italic display figures read faint and small beside a slider
-    lavender: { outline: "arch", button: "pill", display: "Cormorant Infant", slant: true, weight: 600, figures: "ui", texture: "drapes-cafe", edge: "straight", glyphs: "sprinkle" },
+    lavender: { pip: "sprig", sign: "sprigcup", outline: "sprigs", button: "sprigs", slider: "budstem", switch: "lavshutter", display: "Cormorant Infant", slant: true, weight: 600, figures: "ui", texture: "drapes-cafe", edge: "straight", glyphs: "sprinkle" },
     // chrome and tile: square corners, a faint checker floor, a sign-painter's script, tickets cut straight
     diner: { pip: "fries", sign: "roadsign", outline: "chromeband", button: "chromeband", slider: "jukebox", switch: "milkshake", round: 0, display: "Shrikhand", texture: "checker-cafe", edge: "straight", frame: "sign", glyphs: "neon" },
     // art deco: square corners with a lit bevel, a fine pinstripe, Roman capitals spaced wide
     gold: { pip: "onyx", sign: "coupe", outline: "artdeco", button: "artdeco", slider: "chain", switch: "foldfan", round: 0, bevel: true, display: "Cinzel", caps: true, track: 2, weight: 700, texture: "pinstripe-cafe", glyphs: "facet" },
-    // a medal plate: panels cut like a shield (the bar's ends pointed, a popup's foot), heavy bevelled buttons, a thick
-    // bevelled edge, brushed metal, a high-contrast Didone
-    renowned: { round: 0.3, border: 2, bevel: true, outline: "shield", button: "bevel", display: "Bodoni Moda", weight: 700, texture: "brushed-cafe", frame: "shield", glyphs: "stud" }
+    // a prize plate: a pleated rosette at the corner of every panel, a thick bevelled edge, brushed metal, a high-contrast Didone
+    renowned: { pip: "coffeetwig", sign: "leverpress", outline: "rosette", button: "rosette", slider: "pressure", switch: "portafilter", round: 0.3, border: 2, bevel: true, display: "Bodoni Moda", weight: 700, texture: "brushed-cafe", frame: "shield", glyphs: "stud" }
 };
 const worlds = {
     // the well: square blocks with a lit edge, a playfield grid, motion that drops a row at a time
@@ -420,7 +419,7 @@ const worlds = {
         pieces: ["#3f7a2a", "#e0a040", "#8a5a30", "#c8a060", "#5a8a3a", "#b0442a"] },
     // a desert under two suns: a strange mono display, dunes on every panel, grainy sand icons under twin suns;
     // panels slide in on the wind and a ticket sinks into the sand
-    spice: { round: 0.3, border: 1, solid: true, display: "Major Mono Display", ui: "Barlow Semi Condensed", caps: true, track: 2,
+    spice: { outline: "dune", button: "dune", slider: "wormsand", switch: "stilltent", round: 0.3, border: 1, solid: true, display: "Major Mono Display", ui: "Barlow Semi Condensed", caps: true, track: 2,
         texture: "dunes", glyphs: "grain", cursor: "hourglass", signature: "sink", edge: "straight", enter: "slide",
         frame: "suns", pip: "sun",
         pieces: ["#f0a030", "#ffd27a", "#4aa8ff", "#c87a3a", "#e8d0a0", "#1450a8"] },
@@ -494,7 +493,7 @@ const worlds = {
         pieces: ["#ff7ab0", "#ffd83a", "#7ac8ff", "#7ad07a", "#ff8a3a", "#f4f2ea"] },
     // a coffee house with a big couch: warm brick, a clean geometric sans over a bookish serif, coffee-bean
     // icons on mugs, a mug for each table filled to its use; a ticket flops down onto the cushions
-    orangecouch: { round: 1, border: 1, solid: true, display: "Jost*", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 600,
+    orangecouch: { outline: "sofa", button: "sofa", slider: "cuprow", switch: "aptdoor", round: 1, border: 1, solid: true, display: "Jost*", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, weight: 600,
         texture: "brickwall", glyphs: "bean", cursor: "pour", signature: "flop", frame: "mug", pip: "mug",
         pieces: ["#f28a3a", "#6a3a1e", "#7a2a5a", "#3a7a8a", "#e8c070", "#f6ece0"] },
     // an open-plan office: drop-ceiling tiles, letterhead capitals over typed memos, stapled icons in manila
@@ -544,7 +543,7 @@ const worlds = {
     // a restaurant line at service: the bar brushed steel with a rail along its foot, every popup an order ticket
     // with feed holes and a torn-off foot, condensed ticket capitals over a printer's mono, burners for workspaces;
     // panels drop onto the pass and a ticket is cut through like a knife through an onion
-    yeschef: { round: 0.3, border: 1, solid: true, display: "Oswald", ui: "IBM Plex Mono", caps: true, track: 1, weight: 600,
+    yeschef: { outline: "steelpass", button: "steelpass", slider: "chives", switch: "orderticket", round: 0.3, border: 1, solid: true, display: "Oswald", ui: "IBM Plex Mono", caps: true, track: 1, weight: 600,
         trim: "pass", glyphs: "pass", signature: "slash", edge: "tractor", shadow: "hard", press: "drop", enter: "drop",
         pieces: ["#2a4a8a", "#c82a1e", "#e8b830", "#3a7a3a", "#8a5a3a", "#e8e4d8"] },
     // ---- the next four of the chosen ten: each read apart at real size by its outline (Outline.qml, Surface.kt lookShape) ----

@@ -70,8 +70,9 @@ class SurfaceTilesTest {
     // round 2 (themes-test.js the same): four looks read apart by their outline, buttons and sliders, as Surface.kt's
     // lookShape, lookButton and lookTrack draw them; the house and every other look keep the plain box
     @Test fun theFourOutlinesButtonsAndSliders() {
-        val want = mapOf("matcha" to listOf("bamboo", "square", "bamboo"), "earlgrey" to listOf("tag", "", ""),
-            "lavender" to listOf("arch", "pill", ""), "renowned" to listOf("shield", "bevel", ""),
+        val want = mapOf("matcha" to listOf("papergrid", "papergrid", "powder"), "earlgrey" to listOf("saucer", "saucer", "teatag"), "strawberry" to listOf("gingham", "gingham", "milkcarton"),
+            "lavender" to listOf("sprigs", "sprigs", "budstem"), "renowned" to listOf("rosette", "rosette", "pressure"),
+            "yeschef" to listOf("steelpass", "steelpass", "chives"), "orangecouch" to listOf("sofa", "sofa", "cuprow"), "spice" to listOf("dune", "dune", "wormsand"),
             // the next four worlds (themes-test.js the same): inked, pricked, a gable, skewed
             "cupsaucer" to listOf("inked", "inked", "straw"), "dalgona" to listOf("pricked", "pricked", ""),
             "refill" to listOf("gable", "gable", ""), "phantom" to listOf("skew", "skew", ""),
@@ -128,15 +129,16 @@ class SurfaceTilesTest {
             "frostaxe" to ("throwaxe" to "longhall"), "whiterussian" to ("ninepin" to "lanebowl"), "hedgemaze" to ("hotelkey" to "hallbike"), "seabakery" to ("breadoven" to "longloaf"), "noodledojo" to ("lidbowl" to "dumpling"),
             "nordcrest" to ("stein" to "ironbars"), "dustbowl" to ("wristwatch" to "spacebook"), "truthin" to ("desklamp" to "casefile"), "futurecity" to ("cryotube" to "tubestop"), "waxon" to ("bonsai" to "fencebrush"),
             "kombat" to ("gong" to "brimhat"), "heist" to ("slotlever" to "vaultwheel"), "desertblue" to ("scales" to "campervan"), "precinct" to ("handcuffs" to "badge"), "flightdeck" to ("aviators" to "windsock"),
+            "matcha" to ("caddy" to "teabrush"), "earlgrey" to ("sugarbowl" to "bergamot"), "strawberry" to ("icelolly" to "berryflower"), "lavender" to ("lavshutter" to "sprig"), "renowned" to ("portafilter" to "coffeetwig"), "yeschef" to ("orderticket" to "prop"), "orangecouch" to ("aptdoor" to "prop"), "spice" to ("stilltent" to "prop"),
             "reef" to ("clam" to "prop"), "potions" to ("cauldron" to "prop"), "bathhouse" to ("bucket" to "prop"), "cherrypie" to ("pie" to "prop"), "towelday" to ("button" to "prop"), "spaceranger" to ("helmet" to "prop"), "diner" to ("milkshake" to "fries"), "gold" to ("foldfan" to "onyx"))
         // these older looks keep their picture marks, which Pages.kt paints (LookSheets shows them): no drawn page mark to check below
-        assertEquals(setOf("dreamhouse", "wayfinder", "woe", "balloonhouse", "islandlife", "greathall", "littlechef", "cursedrum", "breakfast", "darkside", "forestspirit", "frontier", "slimer", "upsidedown", "pocket", "teashop", "valleyfarm", "trashplanet", "papercompany", "pride", "reef", "potions", "bathhouse", "cherrypie", "towelday", "spaceranger"), want.filterValues { it.second == "prop" }.keys)
+        assertEquals(setOf("dreamhouse", "wayfinder", "woe", "balloonhouse", "islandlife", "greathall", "littlechef", "cursedrum", "breakfast", "darkside", "forestspirit", "frontier", "slimer", "upsidedown", "pocket", "teashop", "valleyfarm", "trashplanet", "papercompany", "pride", "reef", "potions", "bathhouse", "cherrypie", "towelday", "spaceranger", "yeschef", "orangecouch", "spice"), want.filterValues { it.second == "prop" }.keys)
         for (l in looks) {
             val id = l.getString("id"); val w = l.getJSONObject("world")
             assertEquals(id, want[id]?.first ?: "", w.optString("switch"))
             if (id in want) assertEquals(id, want.getValue(id).second, w.optString("pip"))
-            // no house cup in the two café looks with things of their own
-            val sign = mapOf("diner" to "roadsign", "gold" to "coupe")[id] ?: ""
+            // no house cup in the café looks with things of their own
+            val sign = mapOf("diner" to "roadsign", "gold" to "coupe", "matcha" to "teabowl", "earlgrey" to "teapot", "strawberry" to "wholeberry", "lavender" to "sprigcup", "renowned" to "leverpress")[id] ?: ""
             assertEquals(id, sign, w.optString("sign"))
             if (sign.isNotEmpty()) assertTrue(sign, PathParser().parsePathString(pipPaths(sign, true, true).second).toNodes().isNotEmpty())
         }
