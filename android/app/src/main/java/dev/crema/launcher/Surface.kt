@@ -1063,7 +1063,7 @@ fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
     "splat" -> padding(6.dp); "brushed" -> padding(start = 6.dp, top = 8.dp); "block" -> padding(top = 9.dp, end = 9.dp); "picket" -> padding(top = 12.dp); "fan" -> padding(horizontal = 6.dp)
     "ticket" -> padding(start = 5.dp, top = 10.dp, end = 5.dp, bottom = 5.dp); "knobs" -> padding(8.dp); "cabin" -> padding(start = 7.dp, top = 8.dp, end = 7.dp, bottom = 13.dp); "ironwork" -> padding(top = 9.dp)
     "airlock", "carton" -> padding(top = 10.dp); "dome" -> padding(top = 12.dp, bottom = 10.dp); "falsefront" -> padding(start = 5.dp, top = 13.dp, end = 5.dp, bottom = 8.dp)
-    "bunker" -> padding(start = 4.dp, top = 2.dp, end = 4.dp, bottom = 13.dp); "ruin" -> padding(top = 12.dp); "jigsaw" -> padding(top = 9.dp); "noren" -> padding(top = 9.dp); "sailcloth" -> padding(start = 6.dp, top = 9.dp, end = 6.dp, bottom = 9.dp)
+    "bunker" -> padding(start = 4.dp, top = 2.dp, end = 4.dp, bottom = 13.dp); "ruin" -> padding(top = 12.dp); "jigsaw" -> padding(top = 9.dp); "noren" -> padding(top = 9.dp, bottom = 7.dp); "sailcloth" -> padding(start = 6.dp, top = 9.dp, end = 6.dp, bottom = 9.dp)
     "rooftile" -> padding(top = 11.dp); "crooked" -> padding(top = 13.dp, bottom = 5.dp); "command" -> padding(3.dp); "hide" -> padding(start = 6.dp, top = 7.dp, end = 6.dp, bottom = 7.dp); "hatchway" -> padding(top = 9.dp, bottom = 6.dp)
     "mat" -> padding(horizontal = 6.dp); "peeling" -> padding(top = 8.dp, end = 6.dp); "timbered" -> padding(start = 4.dp, top = 12.dp, end = 4.dp); "impasto" -> padding(4.dp); "tracery" -> padding(top = 14.dp, bottom = 5.dp)
     "grate" -> padding(bottom = 10.dp); "girder" -> padding(top = 9.dp, bottom = 7.dp); "quoins" -> padding(horizontal = 7.dp); "turf" -> padding(top = 13.dp, bottom = 3.dp); "habitat" -> padding(horizontal = 6.dp)
@@ -1075,8 +1075,8 @@ fun Modifier.lookPad(look: Look): Modifier = when (look.world.outline) {
     "scrapcube" -> padding(horizontal = 8.dp, vertical = 5.dp); "clipboard" -> padding(start = 7.dp, top = 9.dp, end = 7.dp, bottom = 7.dp); "prowrock" -> padding(bottom = 18.dp)
     "pelt" -> padding(top = 20.dp); "shelf" -> padding(end = 10.dp, bottom = 3.dp); "cabinet" -> padding(top = 9.dp, bottom = 11.dp); "tube" -> padding(top = 14.dp, end = 15.dp); "bumper" -> padding(bottom = 16.dp); else -> this }
 
-// a card of text whose lines may run to its bottom right corner, clear of what sits there: the speaker's slits, the broken corner, the turned sheet
-fun Modifier.cornerRoom(look: Look): Modifier = when (look.world.outline) { "handheld" -> padding(end = 10.dp); "tablet", "clipboard" -> padding(end = 8.dp); "pelt" -> padding(end = 16.dp); else -> this }
+// a card of text whose lines may run to its bottom right corner, clear of what sits there: the speaker's slits, the broken corner, the turned sheet, the folded one, the hollow in a side
+fun Modifier.cornerRoom(look: Look): Modifier = when (look.world.outline) { "handheld" -> padding(end = 10.dp); "tablet", "clipboard" -> padding(end = 8.dp); "pelt" -> padding(end = 16.dp); "dossier", "jigsaw" -> padding(end = 5.dp); else -> this }
 
 // home's side margin. Its pages are as wide as the screen and keep the margin inside: what an outline puts outside its card (a pole's knob, pegs, a bookcase) is not cut off there
 internal val homeMargin = 20.dp

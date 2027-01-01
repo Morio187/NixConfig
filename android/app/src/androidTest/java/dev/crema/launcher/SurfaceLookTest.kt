@@ -272,6 +272,10 @@ class SurfaceLookTest {
             val cols = (0 until b.width).filter { x -> (0 until b.height).any { y -> px[y * b.width + x] != green } }
             val left = (cols.first() / d).toInt(); val right = ((b.width - 1 - cols.last()) / d).toInt()
             if (minOf(left, right) < 2) seen += "${look.id} at $font: $left dp left, $right dp right"
+            // nor does its edge cut into the card's text: no screen shows inside a line (a slit in a cloth's foot, a broken corner)
+            for (n in rule.onAllNodes(androidx.compose.ui.test.hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes()) { val r = n.boundsInRoot
+                val cut = (r.top.toInt() + 1 until (r.bottom - 2 * d).toInt()).sumOf { y -> (r.left.toInt() + 1 until r.right.toInt() - 1).count { x -> px.getOrElse(y * b.width + x) { 0 } == green } }
+                if (cut > 0) seen += "${look.id} at $font: $cut px of the screen show in a line of text" }
             if (20 - minOf(left, right) > wide.first) wide = (20 - minOf(left, right)) to "${look.id} at $font"
         }
         android.util.Log.i("crema", "widest outline outside its card: ${wide.first} dp, ${wide.second}")
