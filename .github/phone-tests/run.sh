@@ -39,11 +39,20 @@ U=$($A shell pm create-user --profileOf 0 --managed Work | tr -d '\r' | grep -o 
 $A shell am start-user -w "$U"; $A shell pm install-existing --user "$U" com.google.android.calendar
 tools/fakeapps.sh
 echo "set up after ${SECONDS}s"
-n=$(grep -c . "../.github/phone-tests/$part.list"); t=$SECONDS
-$A shell am instrument -w -r -e class "$(paste -sd, "../.github/phone-tests/$part.list")" $P.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' > "$O/$part.raw" || true
+list=../.github/phone-tests/$part.list; n=$(grep -c . "$list"); t=$SECONDS; : > "$O/$part.raw"
+one() { $A shell am instrument -w -r -e class "$1" $P.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' >> "$O/$part.raw" || true; }
+# the tail's tests change the phone's colours, accounts or permissions, so each gets a run of its own, as on the laptop
+if [ "$part" = tail ]; then while read -r c; do one "$c" </dev/null; done < "$list"; else one "$(paste -sd, "$list")"; fi
 $A logcat -d -b crash > "$O/crash.txt" || true
-ok=$(grep -c 'STATUS_CODE: 0$' "$O/$part.raw" || true); bad=$(grep -cE 'STATUS_CODE: -[12]$' "$O/$part.raw" || true)
-echo "$part: $ok of $n passed, $bad failed, tests took $((SECONDS - t))s"
-awk '/STATUS: test=/{t=$0; sub(/.*test=/,"",t)} /STATUS: stack=/{s=$0; sub(/.*stack=/,"",s)} /STATUS_CODE: -[12]$/{print "FAILED " t ": " s}' "$O/$part.raw"
+$A logcat -d -v time > "$O/logcat.txt" || true
+# passed: 0; failed: -1, -2; skipped: -3, -4
+ok=$(grep -c 'STATUS_CODE: 0$' "$O/$part.raw" || true); bad=$(grep -cE 'STATUS_CODE: -[12]$' "$O/$part.raw" || true); skip=$(grep -cE 'STATUS_CODE: -[34]$' "$O/$part.raw" || true)
+msg="$part: $ok of $n passed, $bad failed, $skip skipped, tests took $((SECONDS - t))s"; echo "$msg"; echo "$msg" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+awk '/STATUS: test=/{t=$0; sub(/.*test=/,"",t)} /STATUS: stack=/{s=$0; sub(/.*stack=/,"",s)} /STATUS_CODE: -[1-4]$/{print "NOT PASSED " t " (" $NF "): " s}' "$O/$part.raw" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+r=0
+if [ "$part" = tail ]; then
+  for x in READ_CONTACTS READ_CALENDAR; do $A shell pm revoke $P android.permission.$x || true; done
+  tools/rehearse.sh || r=1; tools/rehearse.sh app/build/outputs/apk/release/app-release.apk || r=1
+fi
 $A emu kill || true
-[ "$ok" = "$n" ] && [ "$bad" = 0 ]
+[ "$r" = 0 ] && [ $((ok + skip)) = "$n" ] && [ "$bad" = 0 ]

@@ -1,0 +1,6 @@
+dev.crema.launcher.InteractionTest#pickerWorksAfterAWallpaperRecolour
+dev.crema.launcher.InteractionTest#phoneColoursFollowTheLookAndGoBack
+dev.crema.launcher.InteractionTest#workTabShowsWorkAppsAndPauses
+dev.crema.launcher.InteractionTest#aContactHasCallAndMessage
+dev.crema.launcher.InteractionTest#anEventShowsInTheSearch
+dev.crema.launcher.InteractionTest#theGlanceShowsWhatIsNear
