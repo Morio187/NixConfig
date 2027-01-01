@@ -115,5 +115,10 @@
  "dustbowl": {"seed":"E8C25A","style":"TONAL_SPOT","error":0.034},
  "truthin": {"seed":"B2D6BC","style":"TONAL_SPOT","error":0.03},
  "futurecity": {"seed":"43836D","style":"EXPRESSIVE","error":0.044},
- "waxon": {"seed":"06220E","style":"TONAL_SPOT","error":0.036}
+ "waxon": {"seed":"06220E","style":"TONAL_SPOT","error":0.036},
+ "kombat": {"seed":"A87408","style":"VIBRANT","error":0.049},
+ "heist": {"seed":"7A7B05","style":"TONAL_SPOT","error":0.045},
+ "desertblue": {"seed":"437E97","style":"RAINBOW","error":0.035},
+ "precinct": {"seed":"627B7F","style":"EXPRESSIVE","error":0.064},
+ "flightdeck": {"seed":"637C75","style":"EXPRESSIVE","error":0.039}
 }

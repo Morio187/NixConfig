@@ -17385,6 +17385,10 @@
     "house": false,
     "pen": "templeyard",
     "icons": {}
+   },
+   "system": {
+    "seed": "A87408",
+    "style": "VIBRANT"
    }
   },
   {
@@ -17494,6 +17498,10 @@
     "house": false,
     "pen": "cashcage",
     "icons": {}
+   },
+   "system": {
+    "seed": "7A7B05",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -17603,6 +17611,10 @@
     "house": false,
     "pen": "roadsidelab",
     "icons": {}
+   },
+   "system": {
+    "seed": "437E97",
+    "style": "RAINBOW"
    }
   },
   {
@@ -17712,6 +17724,10 @@
     "house": false,
     "pen": "squadroom",
     "icons": {}
+   },
+   "system": {
+    "seed": "627B7F",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -17821,6 +17837,10 @@
     "house": false,
     "pen": "readyroom",
     "icons": {}
+   },
+   "system": {
+    "seed": "637C75",
+    "style": "EXPRESSIVE"
    }
   }
  ]
