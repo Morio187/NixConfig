@@ -280,7 +280,7 @@ const worlds = {
         pip: "cube",
         pieces: ["#5a9a34", "#8a5a3a", "#8a8a8a", "#3e66d8", "#a07a48", "#3fc8c0", "#c8281e"] },
     // a handheld's white dialog boxes with a double rounded border, halftone icons, party slots with a bar
-    pocket: { round: 1.6, border: 2, solid: true, display: "Ark Pixel 16px M latin", ui: "Ark Pixel 12px M latin",
+    pocket: { outline: "handheld", button: "handheld", slider: "healthbar", switch: "cartslot", round: 1.6, border: 2, solid: true, display: "Ark Pixel 16px M latin", ui: "Ark Pixel 12px M latin",
         sizes: { small: 12, body: 12, label: 12, title: 16, large: 32, huge: 48, clock: 128 },
         texture: "lcd", glyphs: "handheld", cursor: "handheld", signature: "capture", edge: "straight",
         enter: "unfurl", frame: "party", trim: "double",
@@ -325,9 +325,9 @@ const worlds = {
         pieces: ["#ff8a1e", "#ff3b2a", "#4aff6a", "#ffb000", "#c8ccd2", "#3a8aff"] },
     // a junk world: corrugated rust, stencil heavy headings over typed manifests, engraved icons on crates,
     // hazard stripes; a ticket is compacted into a cube and dropped, and a table with windows grows a sprout
-    trashplanet: { round: 0.3, border: 2, solid: true, display: "The Neue", ui: "Courier Prime", caps: true, track: 1,
+    trashplanet: { outline: "scrapcube", button: "scrapcube", slider: "compactor", switch: "bootsprout", round: 0.3, border: 2, solid: true, display: "The Neue", ui: "Courier Prime", caps: true, track: 1,
         texture: "corrugated", glyphs: "scrap", cursor: "scrap", signature: "compact", edge: "straight", shadow: "hard",
-        press: "drop", enter: "drop", frame: "crate", trim: "hazard", pip: "sprout",
+        press: "drop", enter: "drop", frame: "crate", pip: "sprout",
         pieces: ["#c8642a", "#e0b030", "#8ad06a", "#7a6a50", "#a8a090", "#5a8aa8"] },
     // ---- space ----
     // a star field: tall wide-set capitals, twinkling icons in portholes; panels jump out of hyperspace and a
@@ -363,8 +363,8 @@ const worlds = {
     // ---- spooky ----
     // the other side: an eighties paperback's red serif over typed case notes, motes adrift on every panel,
     // a string of coloured lights under each popup and bulbs for icons; panels flip over, a ticket is pulled under
-    upsidedown: { round: 0.4, border: 1, solid: true, display: "Bodoni Moda", ui: "TT2020Base", caps: true, track: 3, weight: 700,
-        texture: "spores", glyphs: "bulbs", cursor: "bulbs", signature: "flip", enter: "flip", frame: "bulbs", trim: "lights",
+    upsidedown: { outline: "tendrils", button: "tendrils", slider: "fairylights", switch: "mirrorhouse", round: 0.4, border: 1, solid: true, display: "Bodoni Moda", ui: "TT2020Base", caps: true, track: 3, weight: 700,
+        texture: "spores", glyphs: "bulbs", cursor: "bulbs", signature: "flip", enter: "flip", frame: "bulbs",
         pip: "bulb",
         pieces: ["#ff4a3a", "#ffd23a", "#3ad0ff", "#5aff8a", "#ff8ad8", "#ffffff"] },
     // black dress, white collar: square corners, pinstripes, a fine old face, lace icons, a candle for each table;
@@ -416,7 +416,7 @@ const worlds = {
         pieces: ["#f0a030", "#ffd27a", "#4aa8ff", "#c87a3a", "#e8d0a0", "#1450a8"] },
     // an adventurer's map: contour lines, small caps, icons drawn in leaves, apps on shields, hearts for tables;
     // panels drop in and a ticket is cut down with a flash
-    wilds: { round: 0.8, border: 2, solid: true, display: "Cormorant SC", ui: "Fraunces 9pt", track: 2, weight: 700,
+    wilds: { outline: "tablet", button: "tablet", slider: "bowdraw", switch: "claypot", round: 0.8, border: 2, solid: true, display: "Cormorant SC", ui: "Fraunces 9pt", track: 2, weight: 700,
         texture: "map", glyphs: "leaf", cursor: "compass", signature: "slash", edge: "straight", shadow: "hard", enter: "drop",
         frame: "shield", pip: "heart",
         pieces: ["#2f8a3a", "#e8c040", "#e04a4a", "#4a8ad8", "#8a6a3a", "#f2ecd8"] },
@@ -441,7 +441,7 @@ const worlds = {
         pieces: ["#6ac08a", "#f2c860", "#7ab8e8", "#f0a0a0", "#c8a070", "#f0f0e0"] },
     // a valley farm: wooden planks with a bevel, a handwritten sign, icons in tilled rows on a plank board;
     // a table's crop grows with its use, and a ticket is pulled up like a harvest and tossed in the basket
-    valleyfarm: { round: 0.3, border: 2, bevel: true, solid: true, display: "Dancing Script", ui: "Fraunces 9pt Soft", weight: 700,
+    valleyfarm: { outline: "greenhouse", button: "greenhouse", slider: "eggtray", switch: "mailbox", round: 0.3, border: 2, bevel: true, solid: true, display: "Dancing Script", ui: "Fraunces 9pt Soft", weight: 700,
         texture: "planks", glyphs: "patch", cursor: "can", signature: "harvest", edge: "straight", shadow: "hard",
         press: "drop", enter: "drop", frame: "plank", pip: "crop",
         pieces: ["#6aa83a", "#e8c060", "#a8743a", "#d86a3a", "#7ab8e0", "#f0e8d0"] },
@@ -489,7 +489,7 @@ const worlds = {
         pieces: ["#f28a3a", "#6a3a1e", "#7a2a5a", "#3a7a8a", "#e8c070", "#f6ece0"] },
     // an open-plan office: drop-ceiling tiles, letterhead capitals over typed memos, stapled icons in manila
     // folders, a stack of paper per table; a ticket is filed away in a drawer
-    papercompany: { round: 0.2, border: 1, solid: true, display: "Lexend Exa", ui: "Courier Prime", weight: 600,
+    papercompany: { outline: "clipboard", button: "clipboard", slider: "printout", switch: "shredder", round: 0.2, border: 1, solid: true, display: "Lexend Exa", ui: "Courier Prime", weight: 600,
         texture: "ceiling", glyphs: "staple", cursor: "stapler", signature: "file", edge: "straight", enter: "slide",
         frame: "folder", pip: "paper",
         pieces: ["#e8c060", "#3a5a8a", "#d8d2c2", "#a8261e", "#5a8a3a", "#ffe080"] },
@@ -502,7 +502,7 @@ const worlds = {
     // ---- animated features ----
     // a savanna at sunset: tall grass on every panel, regal capitals, grass-tuft icons under a low sun, a paw
     // print for each table; panels rise like the sun and a ticket sinks with it
-    pride: { round: 0.6, border: 1, solid: true, display: "Cinzel", ui: "Lexend", caps: true, track: 3, weight: 700,
+    pride: { outline: "prowrock", button: "prowrock", slider: "savanna", switch: "waterhole", round: 0.6, border: 1, solid: true, display: "Cinzel", ui: "Lexend", caps: true, track: 3, weight: 700,
         texture: "grass", glyphs: "tuft", cursor: "sunrise", signature: "sunset", edge: "straight", enter: "rez", frame: "sunset",
         pip: "paw",
         pieces: ["#ff9a3a", "#e8402a", "#f8d050", "#3a2a1a", "#a8c06a", "#7a4a26"] },
@@ -528,8 +528,8 @@ const worlds = {
     // a tea house over the city walls: rice paper in a square window frame whose corners step in, a calm old-style
     // serif over a plain humanist face, lotus icons in the house's hand; panels unroll like a hanging scroll and a
     // ticket drifts down like a tea leaf
-    teashop: { round: 0, border: 1, solid: true, display: "Cormorant Garamond", ui: "Lexend", weight: 600,
-        texture: "ricepaper", trim: "fret", glyphs: "jasmine", signature: "leaffall", edge: "straight", enter: "unfurl",
+    teashop: { outline: "lattice", button: "lattice", slider: "abacus", switch: "flowertile", round: 0, border: 1, solid: true, display: "Cormorant Garamond", ui: "Lexend", weight: 600,
+        texture: "ricepaper", glyphs: "jasmine", signature: "leaffall", edge: "straight", enter: "unfurl",
         pieces: ["#3a6a4a", "#c83a1e", "#2a6ab8", "#d8c27a", "#b07a2a", "#f6f2e4"] },
     // a restaurant line at service: the bar brushed steel with a rail along its foot, every popup an order ticket
     // with feed holes and a torn-off foot, condensed ticket capitals over a printer's mono, burners for workspaces;

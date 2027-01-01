@@ -61,6 +61,7 @@ const four={cupsaucer:"inked/inked/straw",dalgona:"pricked/pricked/",refill:"gab
     // the older looks, five at a time (plans/looks-too-close.md)
     dreamhouse:"vanity/vanity/lipstick",wayfinder:"outrigger/outrigger/starpath",woe:"collar/collar/plait",balloonhouse:"clapboard/clapboard/bunch",islandlife:"awning/awning/bobber",
     greathall:"banner/banner/candles",littlechef:"copperpot/copperpot/chop",cursedrum:"raft/raft/anchorchain",breakfast:"rounddoor/rounddoor/smokerings",darkside:"blastdoor/blastdoor/corridor",forestspirit:"leafroof/leafroof/busroute",frontier:"elbow/elbow/segments",slimer:"ooze/ooze/stream",
+    upsidedown:"tendrils/tendrils/fairylights",pocket:"handheld/handheld/healthbar",wilds:"tablet/tablet/bowdraw",teashop:"lattice/lattice/abacus",valleyfarm:"greenhouse/greenhouse/eggtray",trashplanet:"scrapcube/scrapcube/compactor",papercompany:"clipboard/clipboard/printout",pride:"prowrock/prowrock/savanna",
     frostaxe:"longhouse/longhouse/thaw",whiterussian:"lane/lane/rolling",hedgemaze:"hedge/hedge/maze",seabakery:"shutters/shutters/delivery",noodledojo:"steamer/steamer/noodle"};
 for (const t of T.list) if (!T.cafeLooks[t.id]) a.strictEqual([T.worldOf(t.id).outline,T.worldOf(t.id).button,T.worldOf(t.id).slider].join("/"),four[t.id]??"//",t.id);
 // the shaped looks' switch and pip are theirs alone (SwitchMark.qml, ShapePip.qml; Centre.kt, Pages.kt), with props,
@@ -78,6 +79,7 @@ const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/la
     generator:"furnace/heattower",slugrain:"sluice/glowfruit",bonfire:"woodpile/ashsword",skygarden:"windmill/skystone",potatofarm:"solarwing/planttray",
     dreamhouse:"compact/bow",wayfinder:"clawsail/wave",woe:"umbrella/candle",balloonhouse:"balloon/balloon",islandlife:"fossil/bell",
     greathall:"spellbook/banner",littlechef:"shaker/toque",cursedrum:"chart/medallion",breakfast:"kettle/door",darkside:"hilt/blade",forestspirit:"spintop/acorn",frontier:"replicator/pill",slimer:"trap/drop",
+    upsidedown:"mirrorhouse/bulb",pocket:"cartslot/hp",wilds:"claypot/heart",teashop:"flowertile/",valleyfarm:"mailbox/crop",trashplanet:"bootsprout/sprout",papercompany:"shredder/paper",pride:"waterhole/paw",
     frostaxe:"throwaxe/longhall",whiterussian:"ninepin/lanebowl",hedgemaze:"hotelkey/hallbike",seabakery:"breadoven/longloaf",noodledojo:"lidbowl/dumpling"};
 for (const t of T.list) {
     const w=T.worldOf(t.id);

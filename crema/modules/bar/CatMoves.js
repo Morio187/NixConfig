@@ -1817,7 +1817,8 @@ const slingU = 0.56, slingOff = 0.9, slingLean = 0.28; // sitting: where on the 
 // 20 the rump), y 10 × how deep (0 the back line, 10 the belly), below 0 how high above the back; low: past 10 it goes
 // on down below the belly (rain under a cloud), up to 30. low without uv: it floats (balloons on a string): tied to the back at its
 // first point and never turned with it, so it stands straight up in every pose. A weapon on the back (Skins.js SLUNG) has two more bare points
-// after that one, its middle and one further along it: as the cat sits down it comes to lie along the back, its middle on the strap
+// after that one, its middle and one further along it: as the cat sits down it comes to lie along the back, its middle on the strap.
+// Tied at y 30, a thing lies on the floor: 30 is the floor in every pose (a knife dragged behind)
 function layOut(d, uv, low) {
     const key = (uv ? low ? "uvlow" : "uv" : low ? "low" : "") + d;
     if (laid[key])
@@ -1828,7 +1829,7 @@ function layOut(d, uv, low) {
     if (low) {
         const [x, y] = all[0].p[0];
         const sl = all.length > 2 && all[1].p.length === 1 && all[2].p.length === 1, [a, b] = sl ? [all[1].p[0], all[2].p[0]] : [];
-        return laid[key] = all.slice(sl ? 3 : 0).map(s => ({ z: s.z, c: onHill(x, y), up: true, p: s.p.map(p => [p[0] - x, p[1] - y]), sling: sl ? [a[0] - x, a[1] - y, Math.atan2(b[1] - a[1], b[0] - a[0])] : null }));
+        return laid[key] = all.slice(sl ? 3 : 0).map(s => ({ z: s.z, c: onHill(x, y === 30 ? 6 : y), up: true, floor: y === 30, p: s.p.map(p => [p[0] - x, p[1] - y]), sling: sl ? [a[0] - x, a[1] - y, Math.atan2(b[1] - a[1], b[0] - a[0])] : null }));
     }
     all.forEach(s => s.p.forEach(p => { px.push(p[0]); py.push(p[1]); }));
     // what stands off the back (wings, packs, a shell) is stiff: all of it turns as one, about the same spot; spines grow from the back and follow it
@@ -1857,8 +1858,8 @@ function markD(d, c, w, uv, below) { // w: the width it is stroked, 0 for none; 
     for (const s of layOut(d, uv, below)) {
         let p;
         if (s.c) {
-            const o = at(s.c), a = along(c.t, s.c.u - 0.05), b = along(c.t, s.c.u + 0.05), x = s.up ? 1 : b[0] - a[0], y = s.up ? 0 : b[1] - a[1], k = (Math.hypot(x, y) || 1) / 0.9;
-            const back = s.up ? 0.2 * c.sit : 0; // sitting, what floats leans a little back, clear of the head
+            const o = s.floor ? [at(s.c)[0], c.floor] : at(s.c), a = along(c.t, s.c.u - 0.05), b = along(c.t, s.c.u + 0.05), x = s.up ? 1 : b[0] - a[0], y = s.up ? 0 : b[1] - a[1], k = (Math.hypot(x, y) || 1) / 0.9;
+            const back = s.up && !s.floor ? 0.2 * c.sit : 0; // sitting, what floats leans a little back, clear of the head
             p = s.p.map(q => [o[0] + (q[0] * x - q[1] * y) / k - back * Math.min(0, q[1]), o[1] + (q[0] * y + q[1] * x) / k]);
             if (s.sling) { // from where it is carried standing to along the back, sitting
                 const [mx, my, a0] = s.sling, e = along(c.t, slingU - 0.14), f = along(c.t, slingU + 0.14), g = Math.atan2(f[1] - e[1], f[0] - e[0]), r = (g + slingLean - a0) * c.sit, cr = Math.cos(r) * 0.9, sr = Math.sin(r) * 0.9;

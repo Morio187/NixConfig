@@ -940,17 +940,17 @@ object CatGeometry {
     fun pieces(d: String): List<Piece> = parsed.keep(d) { piecesOf(d) }
 
     // a mark's piece, laid out: c, the [u, v, h] its points are turned and moved to whole (then p are offsets), or null (then p are [u, v, h])
-    class Laid(val z: Boolean, val c: DoubleArray?, val p: List<DoubleArray>, val up: Boolean = false, val sling: DoubleArray? = null)
+    class Laid(val z: Boolean, val c: DoubleArray?, val p: List<DoubleArray>, val up: Boolean = false, val sling: DoubleArray? = null, val floor: Boolean = false)
 
     // low: past 10 a uv mark goes on down below the belly (rain under a cloud), up to 30. low without uv: it floats, tied to the back
     // at its first point and never turned with it (balloons on a string). A weapon on the back has two more bare points after that one, its middle
-    // and one further along it: as the cat sits down it comes to lie along the back, its middle on the strap
+    // and one further along it: as the cat sits down it comes to lie along the back, its middle on the strap. Tied at y 30, a thing lies on the floor: 30 is the floor in every pose
     private const val slingU = 0.56; private const val slingOff = 0.9; private const val slingLean = 0.28 // sitting: where on the back its middle lies, how far off it, how much steeper than the back
     fun layOut(d: String, uv: Boolean, low: Boolean = false): List<Laid> = laid.keep((if (uv) if (low) "uvlow" else "uv" else if (low) "low" else "") + d) {
         if (uv) pieces(d).map { s -> Laid(s.z, null, s.p.map { doubleArrayOf(it[0] / 20, max(0.0, min(if (low) 3.0 else 1.05, it[1] / 10)), max(0.0, -it[1])) }) }
         else if (low) { val all = pieces(d); val (x, y) = all[0].p[0]; val sl = all.size > 2 && all[1].p.size == 1 && all[2].p.size == 1
             val sling = if (sl) { val a = all[1].p[0]; val b = all[2].p[0]; doubleArrayOf(a[0] - x, a[1] - y, atan2(b[1] - a[1], b[0] - a[0])) } else null
-            all.drop(if (sl) 3 else 0).map { s -> Laid(s.z, onHill(x, y), s.p.map { pt(it[0] - x, it[1] - y) }, up = true, sling = sling) } }
+            all.drop(if (sl) 3 else 0).map { s -> Laid(s.z, onHill(x, if (y == 30.0) 6.0 else y), s.p.map { pt(it[0] - x, it[1] - y) }, up = true, sling = sling, floor = y == 30.0) } }
         else {
             val all = pieces(d)
             val px = all.flatMap { s -> s.p.map { it[0] } }
@@ -1006,9 +1006,9 @@ object CatGeometry {
         for (s in layOut(d, uv, below)) {
             val cc = s.c
             val p = if (cc != null) {
-                val o = at(cc); val a = along(c.t, cc[0] - 0.05); val b = along(c.t, cc[0] + 0.05)
+                val o = if (s.floor) pt(at(cc)[0], c.floor) else at(cc); val a = along(c.t, cc[0] - 0.05); val b = along(c.t, cc[0] + 0.05)
                 val x = if (s.up) 1.0 else b[0] - a[0]; val y = if (s.up) 0.0 else b[1] - a[1]; val k = len(x, y) / 0.9
-                val back = if (s.up) 0.2 * c.sit else 0.0 // sitting, what floats leans a little back, clear of the head
+                val back = if (s.up && !s.floor) 0.2 * c.sit else 0.0 // sitting, what floats leans a little back, clear of the head
                 val w3 = s.sling
                 if (w3 == null) s.p.map { q -> pt(o[0] + (q[0] * x - q[1] * y) / k - back * min(0.0, q[1]), o[1] + (q[0] * y + q[1] * x) / k) }
                 else { // from where it is carried standing to along the back, sitting
