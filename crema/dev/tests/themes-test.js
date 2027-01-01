@@ -79,7 +79,7 @@ const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/la
     generator:"furnace/heattower",slugrain:"sluice/glowfruit",bonfire:"woodpile/ashsword",skygarden:"windmill/skystone",potatofarm:"solarwing/planttray",
     dreamhouse:"compact/bow",wayfinder:"clawsail/wave",woe:"umbrella/candle",balloonhouse:"balloon/balloon",islandlife:"fossil/bell",
     greathall:"spellbook/banner",littlechef:"shaker/toque",cursedrum:"chart/medallion",breakfast:"kettle/door",darkside:"hilt/blade",forestspirit:"spintop/acorn",frontier:"replicator/pill",slimer:"trap/drop",
-    upsidedown:"mirrorhouse/bulb",pocket:"cartslot/hp",wilds:"claypot/heart",teashop:"flowertile/",valleyfarm:"mailbox/crop",trashplanet:"bootsprout/sprout",papercompany:"shredder/paper",pride:"waterhole/paw",
+    upsidedown:"mirrorhouse/bulb",pocket:"cartslot/hp",wilds:"claypot/heart",teashop:"flowertile/",valleyfarm:"mailbox/crop",trashplanet:"bootsprout/sprout",papercompany:"shredder/paper",pride:"lionhead/paw",
     frostaxe:"throwaxe/longhall",whiterussian:"ninepin/lanebowl",hedgemaze:"hotelkey/hallbike",seabakery:"breadoven/longloaf",noodledojo:"lidbowl/dumpling"};
 for (const t of T.list) {
     const w=T.worldOf(t.id);

@@ -502,7 +502,7 @@ const worlds = {
     // ---- animated features ----
     // a savanna at sunset: tall grass on every panel, regal capitals, grass-tuft icons under a low sun, a paw
     // print for each table; panels rise like the sun and a ticket sinks with it
-    pride: { outline: "prowrock", button: "prowrock", slider: "savanna", switch: "waterhole", round: 0.6, border: 1, solid: true, display: "Cinzel", ui: "Lexend", caps: true, track: 3, weight: 700,
+    pride: { outline: "prowrock", button: "prowrock", slider: "savanna", switch: "lionhead", round: 0.6, border: 1, solid: true, display: "Cinzel", ui: "Lexend", caps: true, track: 3, weight: 700,
         texture: "grass", glyphs: "tuft", cursor: "sunrise", signature: "sunset", edge: "straight", enter: "rez", frame: "sunset",
         pip: "paw",
         pieces: ["#ff9a3a", "#e8402a", "#f8d050", "#3a2a1a", "#a8c06a", "#7a4a26"] },
