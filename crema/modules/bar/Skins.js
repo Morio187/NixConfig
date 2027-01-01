@@ -2318,12 +2318,12 @@ Object.assign(gear, {
     portalgun: () => ({ top: [{ f: "#e8e8ec", s: "#8a8a90", w: 0.2, d: "M5 12.8L1.4 10.4L2.2 9.2L5.6 11.6Z" }, { f: "#5ad05a", d: ell(1.4, 9.6, 0.9, 0.9) }, { f: "#c8ffc0", d: ell(1.4, 9.6, 0.4, 0.4) }] }),
     // a gold gauntlet on the paw: a flared cuff up the leg, the plated paw shadowed underneath, jointed toes, a stone on each knuckle, the cuff and the back
 // fingers apart, five stones along the knuckles and one on the back of the hand
-    gauntlet: () => ({ top: [{ f: "#d09a2c", s: "#5a3c0c", w: 0.3, d: "M3.2 10.9Q1.7 11.3 1.5 12.6Q1.5 13.35 2.3 13.35H5.3Q6.1 13.2 5.9 12.1L5.7 10.9Z" }, { s: "#5a3c0c", w: 0.28, d: "M2.3 12.6V13.3M3.2 12.6V13.3M4.1 12.6V13.3" }, { f: "#a87818", s: "#5a3c0c", w: 0.3, d: "M3 11.1L2.7 9.2H6.4L6 11.1Z" }, { s: "#f6d878", w: 0.3, d: "M2.9 9.9H6.2" },
-        { f: "#e0483c", d: ell(1.95, 12.35, 0.3, 0.3) }, { f: "#9a5ad0", d: ell(2.75, 12.15, 0.3, 0.3) }, { f: "#4a90e0", d: ell(3.65, 12.15, 0.3, 0.3) }, { f: "#4ac070", d: ell(4.6, 12.3, 0.3, 0.3) }, { f: "#f08a30", d: ell(5.3, 12.7, 0.3, 0.3) }, { f: "#f4e060", s: "#5a3c0c", w: 0.2, d: ell(4.3, 11.35, 0.5, 0.42) }] }),
+    gauntlet: () => ({ top: [{ f: "#d09a2c", s: "#5a3c0c", w: 0.3, d: "M2.85 12.41L2.77 11.04Q2.09 10.82 2.16 10.13Q2.62 9.83 3.15 10.28V8.92Q3.53 8.46 3.83 8.92L3.91 9.9L4.06 8.54Q4.44 8.08 4.75 8.54V9.9L5.05 8.76Q5.43 8.46 5.66 8.92L5.51 11.04L5.35 12.41Z" }, { f: "#a87818", s: "#5a3c0c", w: 0.3, d: "M2.54 12.26H5.66L5.89 13.4H2.31Z" }, { s: "#f6d878", w: 0.3, d: "M2.62 12.72H5.66" },
+        { f: "#e0483c", d: ell(2.77, 10.51, 0.25, 0.25) }, { f: "#9a5ad0", d: ell(3.53, 10.28, 0.25, 0.25) }, { f: "#4a90e0", d: ell(4.29, 10.13, 0.25, 0.25) }, { f: "#f08a30", d: ell(5.05, 10.28, 0.25, 0.25) }, { f: "#4ac070", d: ell(5.05, 11.42, 0.25, 0.25) }, { f: "#f4e060", s: "#5a3c0c", w: 0.2, d: ell(3.99, 11.35, 0.42, 0.38) }] }),
     // a white evening glove on the paw: rolled cuff up the leg, stitched back, the toes shaped in it, shade underneath, a rhinestone glint
 // one flat glove with a cuff, a few points of light on it
-    glove: () => ({ top: [{ f: "#fbf8f2", s: "#7a7268", w: 0.28, d: "M3.2 10.9Q1.7 11.3 1.5 12.6Q1.5 13.35 2.3 13.35H5.3Q6.1 13.2 5.9 12.1L5.7 10.9Z" }, { s: "#a89e90", w: 0.3, d: "M2.4 12.3V13.2M3.3 12.1V13.2M4.2 12.3V13.2" }, { f: "#e4dccf", s: "#7a7268", w: 0.28, d: "M2.9 9.7H6.1V11H2.9Z" },
-        { f: "#8ab4ec", d: ell(3.3, 11.6, 0.24, 0.24) + ell(4.4, 11.5, 0.24, 0.24) + ell(5.2, 12.2, 0.24, 0.24) }] }),
+    glove: () => ({ top: [{ f: "#fbf8f2", s: "#7a7268", w: 0.28, d: "M2.95 12.64L2.87 11.33Q2.21 11 2.38 10.43Q2.79 10.18 3.28 10.68L3.36 9.36Q3.69 8.95 3.94 9.36L4.02 10.35L4.18 9.04Q4.51 8.63 4.76 9.04V10.35L5.08 9.28Q5.41 8.95 5.66 9.36L5.41 11.33L5.25 12.64Z" }, { f: "#e4dccf", s: "#7a7268", w: 0.28, d: "M2.71 12.48H5.49V13.3H2.71Z" },
+        { f: "#a8c8f0", d: ell(3.61, 11.58, 0.18, 0.18) + ell(4.67, 11.25, 0.18, 0.18) + ell(4.18, 12.07, 0.18, 0.18) + ell(4.51, 9.77, 0.15, 0.15) }] }),
     whip: () => ({ top: [{ s: "#6a4428", w: 0.4, d: "M3 11.4Q0.2 10.6 0 8.4Q0 6.4 2 6.6Q3.6 7 2.6 8.6Q1.6 9.6 -1.4 9" }, { s: "#3a2418", w: 0.7, d: "M4.6 12.8L3 11.4" }] }),
     pickaxe: () => ({ top: [{ s: "#8a6a40", w: 0.5, d: "M4.4 12.6L1.8 7.4" }, { f: "#5ad0c8", d: "M-0.8 9V8H0.2V7.2H1.2V6.6H2.6V7.4H3.6V8.2H2.2V7.8H1.4V8.4H0.4V9Z" }] }),
     // a plain gold ring the paw rests on, glowing a little, its band dark-edged to read on the floor, a glint
@@ -4246,8 +4246,6 @@ const kit = {
     scarf: c => ({ body: [{ f: c, s: darker(c, 0.45), w: 0.3, uv: true, d: "M-0.6 4.24L0.71 2.9L2.02 1.82L3.34 0.99L4.65 0.41L5.96 0.08L7.28 0L8.59 0L9.9 0L11.21 0L12.53 0L13.84 0L15.15 0L16.46 0L17.77 0L19.09 0L20.4 0L20.65 1.75L19.34 1.75L18.02 1.75L16.71 1.75L15.4 1.75L14.09 1.75L12.78 1.75L11.46 1.75L10.15 1.75L8.84 1.75L7.53 1.75L6.21 1.83L4.9 2.16L3.59 2.74L2.27 3.57L0.96 4.65L-0.35 5.99Z" }, { f: "#e8c060", uv: true, d: "M2.6 1.6L3.55 1.05L4.5 0.64L4.75 2.03L3.8 2.44L2.85 2.99ZM8.6 0.18L9.55 0.18L10.5 0.18L10.75 1.57L9.8 1.57L8.85 1.57ZM14.6 0.18L15.55 0.18L16.5 0.18L16.75 1.57L15.8 1.57L14.85 1.57Z" }, { f: darker(c, 0.35), uv: true, d: "M5.6 0.32L6.55 0.19L7.5 0.18L7.75 1.57L6.8 1.58L5.85 1.71ZM11.6 0.18L12.55 0.18L13.5 0.18L13.75 1.57L12.8 1.57L11.85 1.57ZM17.6 0.18L18.55 0.18L19.5 0.18L19.75 1.57L18.8 1.57L17.85 1.57Z" }, { s: c, w: 0.4, uv: true, d: "M20.5 0.4H21.9M20.6 1H22M20.7 1.6H22" }],
         top: [{ f: c, s: darker(c, 0.45), w: 0.3, d: "M1.9 9.8Q6.5 12.4 11.1 9.8Q12 11.6 11.5 13Q6.5 15.6 1.4 13Q1 11.4 1.9 9.8Z" }, { f: "#e8c060", d: "M3.6 10.6L5 11L4.8 14.4L3.2 13.9ZM9 10.8L9.7 10.5L10.2 13.8L9.3 14.1Z" }, { f: darker(c, 0.35), d: "M6.4 11.2H8L8.1 14.4H6.5Z" },
             { s: darker(c, 0.45), w: 0.35, d: "M1.5 11.5Q6.5 14.1 11.6 11.5" }] }),
-    // the talking one: a loud pattern, the knot pulled loose, hung crooked; short enough to clear the floor when it lies
-    tie: c => ({ top: [{ f: c, s: darker(c, 0.5), w: 0.28, d: "M6 12.4H7.1L7.75 13.8L6.55 14.35L5.35 13.8Z" }, { f: "#f0c84a", d: "M5.75 13L7.35 12.9L7.5 13.3L5.6 13.45Z" }, { f: "#4ab0a8", d: "M5.6 13.9L7.5 13.9L6.55 14.25Z" }, { f: c, s: darker(c, 0.5), w: 0.28, d: "M5.6 11.5H7.5L7.15 12.5H5.95Z" }] }),
     // the pocket robot's: a big round bell with its ridge and slit on a thin collar
     bell: c => ({ top: [{ s: darker(c, 0.3), w: 1, d: "M2.2 10.3Q6.4 12.2 10.6 10.3" }, { s: c, w: 0.65, d: "M2.2 10.3Q6.4 12.2 10.6 10.3" }, { f: "#f0c23c", s: "#7a5410", w: 0.35, d: ell(6.4, 12.65, 1.7, 1.6) },
         { s: "#7a5410", w: 0.35, d: "M4.75 12.3Q6.4 12.9 8.05 12.3" }, { f: "#4a3410", d: ell(6.4, 13.35, 0.38, 0.33) }, { s: "#4a3410", w: 0.3, d: "M6.4 13.5V14.2" }, { s: "#fff2c0", w: 0.4, d: "M5.3 11.8Q5.7 11.4 6.3 11.4" }] }),
@@ -4314,6 +4312,7 @@ accessories.forEach(x => accById[x.id] = x);
 const slots = [{ id: "head", name: "Head" }, { id: "face", name: "Face" }, { id: "neck", name: "Neck" }, { id: "back", name: "Back" }, { id: "paw", name: "Paw" }];
 // the paw things held up in front of the chest (drawn standing up from the grip); lying, CafeCat lays them along the floor
 const RAISED = { lasersword: 1.3, mic: 1.3, wand: 1.3, sonic: 1.3, staff: 1 }; // and drawn this much bigger
+const LEAN = { brush: 34 }; // lying, laid flat ahead of the paw: how far (degrees) it leans forward of upright when held
 const LAID = { staff: 7, lasersword: 4 }; // lying, slid back this far along itself through the paw, so a long one does not reach far out ahead
 // the colour a thing is first worn in: gold for the halo, green for the hero's cap, red for the rest
 const accColour = id => ({ halo: gearColours[2], herocap: gearColours[1] })[id] ?? gearColours[0];
@@ -4329,7 +4328,7 @@ function dress(lk, wearing) {
     const g = on.map(w => {
         const p = (kit[w.id] ?? gear[w.id])(w.c || accColour(w.id));
         if (accById[w.id].slot === "paw") // drawn round the grip (4.4, 12.6) and held at the front paw (CafeCat), not on the head;
-            p.top = p.top.map(m => Object.assign({ paw: true }, RAISED[w.id] ? { lift: RAISED[w.id] } : {}, LAID[w.id] ? { laid: LAID[w.id] } : {}, m)); // lift: held up (its size), laid down lying
+            p.top = p.top.map(m => Object.assign({ paw: true }, RAISED[w.id] ? { lift: RAISED[w.id] } : {}, LAID[w.id] ? { laid: LAID[w.id] } : {}, LEAN[w.id] ? { lean: LEAN[w.id] } : {}, m)); // lift: held up (its size), laid down lying
 
         return merge(p, { moves: accById[w.id].move ? [accById[w.id].move] : [] });
     }).reduce(merge, {});
