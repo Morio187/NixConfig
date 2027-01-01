@@ -662,7 +662,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                 if (tailKind(tail) == "cat" && curl > 0.01f)
                     drawTail(fr, CatGeometry.tailP(c, "cat", r["tailUp"].toDouble(), r["tail"].toDouble(), r["flick"].toDouble()), tail, ga * curl, front = true, whole = true)
                 drawLeg(fr, 2, lower = true, o = (1 - r["pawO"]) * max(r["feetO"], max(c.sf, sit).toFloat()))
-                bodyMarks(fr, body, under = false, front = true)
+                bodyMarks(fr, fr.marks.optJSONArray("body"), under = false, front = true)
                 drawHead(fr, yaw, turn)
                 // scratching, the near hind foot comes up behind the ear; and the raised front paw, which swipes, licks, washes
                 drawLeg(fr, 2, raised = true, o = r["pawO"])
