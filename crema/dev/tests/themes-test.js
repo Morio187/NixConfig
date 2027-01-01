@@ -85,11 +85,11 @@ const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/la
     frostaxe:"throwaxe/longhall",whiterussian:"ninepin/lanebowl",hedgemaze:"hotelkey/hallbike",seabakery:"breadoven/longloaf",noodledojo:"lidbowl/dumpling",
     nordcrest:"stein/ironbars",dustbowl:"wristwatch/spacebook",truthin:"desklamp/casefile",futurecity:"cryotube/tubestop",waxon:"bonsai/fencebrush",
     reef:"clam/fish",potions:"cauldron/flask",bathhouse:"bucket/lantern",cherrypie:"pie/cherry",towelday:"button/towel",spaceranger:"helmet/planet"};
-// two café looks have a switch of their own, no world
-const cafe={diner:"milkshake",gold:"foldfan"};
+// two café looks have a switch and a page mark of their own, no world
+const cafe={diner:"milkshake/fries",gold:"foldfan/onyx"};
 for (const t of T.list) {
     const w=T.worldOf(t.id);
-    a.strictEqual([w.switch,shaped[t.id]?w.pip:""].join("/"),shaped[t.id]??(cafe[t.id]??"")+"/",t.id);
+    a.strictEqual([w.switch,shaped[t.id]||cafe[t.id]?w.pip:""].join("/"),shaped[t.id]??cafe[t.id]??"/",t.id);
     if (!shaped[t.id]) continue;
     a.ok(w.props && w.words && w.sound && w.glyphs, `${t.id}: props, words, sound and glyphs of its own`);
     for (const m of ["latte","espresso"]) {

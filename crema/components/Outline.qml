@@ -163,8 +163,8 @@ Shape {
         tendrils: [Qt.darker(Theme.c.cherry, 1.35), Theme.c.cherry, mid], handheld: [Theme.c.brass, mid, mid], tablet: [Theme.c.brass, Theme.c.brass, mid], lattice: [Theme.c.brass, Theme.c.brass, mid],
         greenhouse: [Theme.c.foam, Theme.c.brass, mid], scrapcube: [Theme.c.brass, Theme.c.liquid, mid], clipboard: [Theme.c.brass, mid, mid], prowrock: [Theme.c.brass, Qt.darker(Theme.c.brass, 1.35), mid],
         pelt: [Theme.c.brass, Qt.lighter(Theme.c.brass, Theme.dark ? 1.35 : 1.8), mid], shelf: [Qt.darker(Theme.c.brass, Theme.dark ? 2.2 : 2.4), Qt.lighter(Theme.c.brass, 1.35), mid], cabinet: [Theme.c.brass, Theme.c.foam, mid], tube: [Theme.c.brass, Theme.c.liquid, mid], bumper: [Theme.c.brass, Qt.lighter(Theme.c.brass, 1.3), mid],
-        coral: [Theme.c.accent, Theme.c.liquid, mid], flaskneck: [Theme.c.brass, Qt.lighter(Theme.c.brass, 1.4), mid], curvedeaves: [Theme.c.brass, Theme.c.accent, mid], redcurtain: [Theme.c.cherry, Theme.c.brass, Qt.darker(Theme.c.cherry, 1.5)],
-        towelrail: [Theme.c.brass, Theme.c.foam, Theme.c.accent], wings: [Theme.c.brass, Theme.c.accent, mid], chromeband: [Theme.c.brass, Theme.c.foam, mid], artdeco: [Theme.c.brass, mid, Theme.c.brass] })[kind] ?? null
+        coral: [Theme.c.accent, Theme.c.liquid, mid], flaskneck: [Theme.c.brass, Qt.lighter(Theme.c.brass, 1.4), mid], curvedeaves: [Theme.c.brass, Theme.c.accent, mid], redcurtain: [Theme.dark ? "#a3242c" : Theme.c.cherry, Theme.c.brass, Theme.dark ? Theme.c.cherry : Qt.darker(Theme.c.cherry, 1.5)],
+        towelrail: [Theme.c.brass, Theme.dark ? Qt.darker(Theme.c.foam, 2.2) : Theme.c.foam, Theme.c.accent], wings: [Theme.c.brass, Theme.c.accent, mid], chromeband: [Theme.c.brass, Theme.c.foam, mid], artdeco: [Theme.c.brass, mid, Theme.c.brass] })[kind] ?? null
     function five(n: int): string {
         const w = width, h = height, t = tall, y = rise, m = w / 2;
         if (w <= 0) return "";

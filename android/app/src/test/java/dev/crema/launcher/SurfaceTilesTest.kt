@@ -126,7 +126,7 @@ class SurfaceTilesTest {
             "upsidedown" to ("mirrorhouse" to "prop"), "pocket" to ("cartslot" to "prop"), "wilds" to ("claypot" to "heart"), "teashop" to ("flowertile" to "prop"), "valleyfarm" to ("mailbox" to "prop"), "trashplanet" to ("bootsprout" to "prop"), "papercompany" to ("shredder" to "prop"), "pride" to ("lionhead" to "prop"),
             "frostaxe" to ("throwaxe" to "longhall"), "whiterussian" to ("ninepin" to "lanebowl"), "hedgemaze" to ("hotelkey" to "hallbike"), "seabakery" to ("breadoven" to "longloaf"), "noodledojo" to ("lidbowl" to "dumpling"),
             "nordcrest" to ("stein" to "ironbars"), "dustbowl" to ("wristwatch" to "spacebook"), "truthin" to ("desklamp" to "casefile"), "futurecity" to ("cryotube" to "tubestop"), "waxon" to ("bonsai" to "fencebrush"),
-            "reef" to ("clam" to "prop"), "potions" to ("cauldron" to "prop"), "bathhouse" to ("bucket" to "prop"), "cherrypie" to ("pie" to "prop"), "towelday" to ("button" to "prop"), "spaceranger" to ("helmet" to "prop"), "diner" to ("milkshake" to "bean"), "gold" to ("foldfan" to "bean"))
+            "reef" to ("clam" to "prop"), "potions" to ("cauldron" to "prop"), "bathhouse" to ("bucket" to "prop"), "cherrypie" to ("pie" to "prop"), "towelday" to ("button" to "prop"), "spaceranger" to ("helmet" to "prop"), "diner" to ("milkshake" to "fries"), "gold" to ("foldfan" to "onyx"))
         // these older looks keep their picture marks, which Pages.kt paints (LookSheets shows them): no drawn page mark to check below
         assertEquals(setOf("dreamhouse", "wayfinder", "woe", "balloonhouse", "islandlife", "greathall", "littlechef", "cursedrum", "breakfast", "darkside", "forestspirit", "frontier", "slimer", "upsidedown", "pocket", "teashop", "valleyfarm", "trashplanet", "papercompany", "pride", "reef", "potions", "bathhouse", "cherrypie", "towelday", "spaceranger"), want.filterValues { it.second == "prop" }.keys)
         for (l in looks) {
@@ -140,7 +140,7 @@ class SurfaceTilesTest {
             // the coin seen from its edge, the bare ball, the dull crystal and the palm in thin lines are outlines: their lines stand for the solid part
             assertTrue("$sw draws its solid part", states.withIndex().all { (on, p) -> p.first.isNotEmpty() || sw in setOf("coin", "ball", "crystal", "palm") && on == 0 && p.second.isNotEmpty() })
             assertTrue("$sw: on and off differ", states[0] != states[1] || sw == "lid") // the lid turns instead
-            if (pip == "prop" || pip == "bean") continue // painted by Pages.kt
+            if (pip == "prop") continue
             val marks = listOf(false to false, false to true, true to false).map { (f, o) -> pipPaths(pip, f, o) }
             for (m in marks) for (d in m.toList().filter { it.isNotEmpty() }) assertTrue("$pip: $d", PathParser().parsePathString(d).toNodes().isNotEmpty())
             assertTrue("$pip: empty, windows and here differ", marks.toSet().size == 3 || pip == "fin") // the fin marks here over the wave
