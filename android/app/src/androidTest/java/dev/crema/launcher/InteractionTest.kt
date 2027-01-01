@@ -105,7 +105,8 @@ class InteractionTest {
         // what the system sends home on the home gesture when crema is home (the suite runs with the stock one as home)
         ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME)
             .setClass(ctx, HomeActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-        rule.waitForIdle()
+        // the intent comes through the system, later than an idle screen on a slow machine
+        runCatching { rule.waitUntil(5000) { rule.onAllNodesWithTag("looks", useUnmergedTree = true).fetchSemanticsNodes().isEmpty() } }
         node("looks").assertDoesNotExist()
     }
 
