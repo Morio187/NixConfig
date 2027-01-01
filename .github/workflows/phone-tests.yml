@@ -26,7 +26,7 @@ jobs:
           nix-shell .github/phone-tests/export.nix --run "node android/tools/export.js"
       - name: Build
         working-directory: android
-        run: nix develop path:. -c gradle --no-daemon -q testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease
+        run: nix develop path:. -c gradle --no-daemon -q "-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8" -Pkotlin.daemon.jvmargs=-Xmx5g testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apks
