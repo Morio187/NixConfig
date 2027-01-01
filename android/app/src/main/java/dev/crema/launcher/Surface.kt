@@ -931,7 +931,8 @@ private fun partsOlder(kind: String, size: Size, p: Palette, d: Density): Pair<D
                 "blastdoor" -> Triple(brass, p.accent, edge); else -> Triple(brass, p["liquid"], edge) }
             val one = Older.part(o, 2, w, h, quiet); if (one.isNotEmpty()) { fill(one, a); line(one, edge) }
             val two = Older.part(o, 3, w, h, quiet); if (two.isNotEmpty()) fill(two, b)
-            val three = Older.part(o, 4, w, h, quiet); if (three.isNotEmpty()) line(three, c) }
+            val three = Older.part(o, 4, w, h, quiet); if (three.isNotEmpty()) line(three, c)
+            if (o == "saucer" && night) line(olderOne(o, w, h, false)!!, androidx.compose.ui.graphics.lerp(brass, Color.White, 0.3f), 1.2f) } // its own border is lost on a dark home screen
         "vanity" -> { val e = if (t) 6f else 2f; val k = if (t) 6f else 2.4f; val r = vanityCorner(w, h, t); val b = if (t) 4.4f else 2.4f; val c = r * 0.293f
             if (!t) line(olderOne(o, w, h, false)!!, brass)
             val shelf = "M${-e} ${h - k}H${w + e}V${h}H${-e}Z"; fill(shelf, brass); line(shelf, edge)

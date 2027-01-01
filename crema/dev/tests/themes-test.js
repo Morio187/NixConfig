@@ -86,7 +86,7 @@ const shaped={templecrumb:"plate/route",biggerboat:"float/fin",marmalade:"lid/la
     frostaxe:"throwaxe/longhall",whiterussian:"ninepin/lanebowl",hedgemaze:"hotelkey/hallbike",seabakery:"breadoven/longloaf",noodledojo:"lidbowl/dumpling",
     nordcrest:"stein/ironbars",dustbowl:"wristwatch/spacebook",truthin:"desklamp/casefile",futurecity:"cryotube/tubestop",waxon:"bonsai/fencebrush",
     kombat:"gong/brimhat",heist:"slotlever/vaultwheel",desertblue:"scales/campervan",precinct:"handcuffs/badge",flightdeck:"aviators/windsock",
-    yeschef:"orderticket/",orangecouch:"aptdoor/mug",spice:"stilltent/sun",reef:"clam/fish",potions:"cauldron/flask",bathhouse:"bucket/lantern",cherrypie:"pie/cherry",towelday:"button/towel",spaceranger:"helmet/planet"};
+    yeschef:"orderticket/",orangecouch:"aptdoor/mug",spice:"waterflask/sun",reef:"clam/fish",potions:"cauldron/flask",bathhouse:"bucket/lantern",cherrypie:"pie/cherry",towelday:"button/towel",spaceranger:"helmet/planet"};
 // the café looks but the house have a switch and a page mark of their own, no world
 const cafe={matcha:"caddy/teabrush",earlgrey:"sugarbowl/bergamot",strawberry:"icelolly/berryflower",lavender:"lavshutter/sprig",renowned:"portafilter/coffeetwig",diner:"milkshake/fries",gold:"foldfan/onyx"};
 for (const t of T.list) {

@@ -138,18 +138,16 @@ class SurfaceLookTest {
             val look = Looks.byId(ctx, id); val p = look.palette(false)
             return drawn(160, 48) { Box(Modifier.size(160.dp, 48.dp).lookButton(look, p, p.raised, (12 * look.world.round).dp)) }
         }
-        // from the middle of the face: what stands on it, and where
-        val lav = button("lavender"); val face = lum(lav(80f, 12f))
+        // a small tile has no room for the bundle or the rosette: they would lie on its icon and its switch
         fun marks(px: (Float, Float) -> Int, x: IntRange, y: IntRange, f: Double) = x.sumOf { a -> y.count { abs(lum(px(a.toFloat(), it.toFloat())) - f) > 25 } }
-        assertTrue("lavender's: the bundle at the left end", marks(lav, 1..9, 22..44, face) > 15)
-        assertEquals("none at the right", 0, marks(lav, 148..156, 22..44, face))
+        val lav = button("lavender"); val face = lum(lav(80f, 12f))
+        assertEquals("lavender's: no bundle at the left end", 0, marks(lav, 3..30, 6..42, face))
         val sill = button("matcha"); val leaf = lum(sill(80f, 24f))
         assertTrue("matcha's: a dark sill along the foot", listOf(10f, 80f, 150f).all { lum(sill(it, -1.3f)) < leaf - 25 })
         assertTrue("none along the top", (30..100).none { lum(sill(it.toFloat(), 4f)) < leaf - 25 })
-        val prize = button("renowned")
-        assertEquals("renowned's face starts below the rosette's top", green, prize(80f, 1.5f))
-        assertTrue("the rosette over its right corner", prize(-6f, 2f) != green)
-        assertEquals("nothing over the left one", green, prize(6f, 1.5f))
+        val prize = button("renowned"); val plain = lum(prize(80f, 24f))
+        assertEquals("renowned's: no rosette over the switch", 0, marks(prize, 130..156, 6..42, plain))
+        assertTrue("its face fills the tile to the top", prize(80f, 1.5f) != green)
     }
 
     @Test fun matchaSliderIsSiftedPowder() {

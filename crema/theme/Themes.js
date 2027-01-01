@@ -419,7 +419,7 @@ const worlds = {
         pieces: ["#3f7a2a", "#e0a040", "#8a5a30", "#c8a060", "#5a8a3a", "#b0442a"] },
     // a desert under two suns: a strange mono display, dunes on every panel, grainy sand icons under twin suns;
     // panels slide in on the wind and a ticket sinks into the sand
-    spice: { outline: "dune", button: "dune", slider: "wormsand", switch: "stilltent", round: 0.3, border: 1, solid: true, display: "Major Mono Display", ui: "Barlow Semi Condensed", caps: true, track: 2,
+    spice: { outline: "dune", button: "dune", slider: "wormsand", switch: "waterflask", round: 0.3, border: 1, solid: true, display: "Major Mono Display", ui: "Barlow Semi Condensed", caps: true, track: 2,
         texture: "dunes", glyphs: "grain", cursor: "hourglass", signature: "sink", edge: "straight", enter: "slide",
         frame: "suns", pip: "sun",
         pieces: ["#f0a030", "#ffd27a", "#4aa8ff", "#c87a3a", "#e8d0a0", "#1450a8"] },
