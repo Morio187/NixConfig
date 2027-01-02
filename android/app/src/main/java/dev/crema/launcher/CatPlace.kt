@@ -256,7 +256,10 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             val steps = JSONArray("""[{"d":120,"face":${-dir}}]""").also { s -> JSONArray(after(dir)).let { a -> for (i in 0 until a.length()) s.put(a.get(i)) } }
             rig.play(steps) { null }
             if (hitAt >= 0) scope.launch { delay(hitAt + 120); hit() }
-            idle(); rehome(); rig.stay = false
+            idle(); rehome()
+            val back = (catX.coerceIn(m / 2, w - 31 * k) - catX) / k // a move that took it out of the room (the portal): it walks back in
+            if (abs(back) > 1) { rig.play(JSONArray(j.call("catGo", 0.0, back.toDouble(), "trot"))) { null }; idle(); rehome() }
+            rig.stay = false
         }
         fun go(block: suspend () -> Unit) { reaching?.cancel(); reaching = scope.launch { block() } }
         // curled asleep on its rug as its look lets it, as on home (CafeCat.settle; the laptop's place curls too)

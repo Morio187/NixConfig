@@ -4466,7 +4466,7 @@ const kit = {
         { s: "#1e242a", w: 1.9, d: "M17.2 7.6L16.2 5.4L17.8 3.8" }, { s: "#6e7882", w: 1.25, d: "M17.2 7.6L16.2 5.4L17.8 3.8" }, { f: "#d8452f", s: "#1e242a", w: 0.3, d: ell(17.9, 3.9, 1.25, 1.25) }, { f: "#7ae4ff", s: "#1e5a70", w: 0.2, d: ell(17.9, 3.9, 0.6, 0.6) + ell(16.2, 5.4, 0.45, 0.45) }] }),
     // feathers at the root, fire at the tips
     phoenixwings: () => {
-        const row = (from, to, l0, l1, w, k) => range0(k).map(i => { const t = i / (k - 1); return vane(17.3 + 1.5 * t, 4.6 - 6.4 * t, from + (to - from) * t, l0 + (l1 - l0) * t, w); });
+        const row = (from, to, l0, l1, w, k) => Array.from({ length: k }, (_, i) => { const t = i / (k - 1); return vane(17.3 + 1.5 * t, 4.6 - 6.4 * t, from + (to - from) * t, l0 + (l1 - l0) * t, w); });
         const fan = (ds, f, s) => ds.map(d => ({ f, s, w: 0.28, d })), gold = row(98, 22, 7, 11, 1.35, 7), mid = row(96, 24, 5, 7.6, 1.35, 6), red = row(94, 26, 3, 4.6, 1.3, 5);
         return { back: fan(gold, "#ffc63c", "#a2460e").concat({ s: "#fff0a8", w: 0.22, d: row(98, 22, 6.2, 10, 0, 7).join("") }, fan(mid, "#f07a22", "#8a2c0c"), fan(red, "#cc3420", "#5e120c"), { f: "#8e1a1c", s: "#4a0a0e", w: 0.3, d: "M16.6 6.2Q16 1.6 18 -2.6Q18.9 -3.4 19.6 -2.4Q18.6 1.4 18.8 5.8Z" }, { s: "#e0583a", w: 0.3, d: "M17.4 4.8Q17 1.4 18.5 -1.9" }) };
     },
@@ -4510,7 +4510,6 @@ function vane(x, y, a, l, w) {
     const r = a * Math.PI / 180, at = (u, v) => +(x + u * l * Math.sin(r) + v * w * Math.cos(r)).toFixed(2) + " " + +(y - u * l * Math.cos(r) + v * w * Math.sin(r)).toFixed(2);
     return "M" + at(0, -0.4) + "C" + at(0.3, -1.1) + " " + at(0.72, -1.2) + " " + at(1, 0.35) + "C" + at(0.78, 0.8) + " " + at(0.4, 1) + " " + at(0, 0.4) + "Z";
 }
-const range0 = k => Array.from({ length: k }, (_, i) => i);
 // a flower's five petals, apart
 function posy(x, y, r) {
     let d = "";
@@ -4519,7 +4518,9 @@ function posy(x, y, r) {
     return d;
 }
 // a stiff thing's parts: not bent when the head turns, all moved as x, y is (CatMoves.js yawD)
-const stiff = (x, y, parts) => parts.map(m => Object.assign({}, m, { d: `M${x} ${y}${m.d}` }));
+function stiff(x, y, parts) {
+    return parts.map(m => Object.assign({}, m, { d: `M${x} ${y}${m.d}` }));
+}
 // [id, name, slot, price, the move it teaches]; the id is its drawing in gear
 const accessories = [
     ["beanie", "Deep sea crew beanie", "head", 300], ["beret", "Beret", "head", 300], ["partyhat", "Party hat", "head", 250], ["flowers", "May queen's crown", "head", 400],

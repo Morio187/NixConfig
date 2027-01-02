@@ -744,7 +744,7 @@ class TinsTest {
         node("post-gifts").performClick(); until("gift-luck", 15000)
         rule.waitUntil(15000) { ToyArts["gift:ring:#f0a985"] != null }
         tick(400); shot("gifts-full")
-        rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToNode(androidx.compose.ui.test.hasTestTag("gift-weather"))
+        node("club-post").performScrollToNode(androidx.compose.ui.test.hasTestTag("gift-weather"))
         rule.waitUntil(15000) { ToyArts["gift:paper boat:#f0a985"] != null }
         tick(400); node("gift-weather").assertIsDisplayed(); shot("gifts-full-end")
     }

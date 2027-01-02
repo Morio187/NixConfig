@@ -443,7 +443,7 @@ const WXTIN = {
                 + P(d, null, "#3f5b6c", 2.8) + P("M31 74C33 60 42 51 52 46M58 14V30", null, "#ffffff", 3.2, 'opacity="0.9"') + P("M54 33Q60 36 66 33", null, "#ffffff", 2.4); }
     }
 };
-const raindrop = c => P("M0 -6.500C3 -2 4.600 1 4.600 3.200A4.600 4.600 0 0 1 -4.600 3.200C-4.600 1 -3 -2 0 -6.500Z", c, line(c), 1.3);
+function raindrop(c) { return P("M0 -6.500C3 -2 4.600 1 4.600 3.200A4.600 4.600 0 0 1 -4.600 3.200C-4.600 1 -3 -2 0 -6.500Z", c, line(c), 1.3); }
 for (const k in WXTIN)
     tins["wx-" + k] = WXTIN[k];
 const of = id => tins[id] ?? tins.main;
