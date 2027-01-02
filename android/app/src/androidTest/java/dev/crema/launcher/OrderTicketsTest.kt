@@ -149,6 +149,7 @@ class OrderTicketsTest {
             // whole inside the centre's scroll (its bounds in the root are clipped to the fold) and over the keys
             val above = { send()?.let { n -> n.boundsInRoot.height >= n.size.height && n.positionOnScreen.y + n.size.height <= keys()!!.top && n.positionOnScreen.y >= 0 } == true }
             try { rule.waitUntil(5000) { above() } } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+                ui.takeScreenshot()?.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, java.io.File(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().filesDir, "shots").apply { mkdirs() }.resolve("send-under-keys.png").outputStream())
                 throw AssertionError("Send is not above the keyboard: its bottom ${send()?.let { it.positionOnScreen.y + it.size.height }}, the keys' top ${keys()?.top}, shown ${send()?.boundsInRoot?.height} of ${send()?.size?.height}", e)
             }
             rule.onNodeWithTag("ticket-reply", true).performTextInput("On my way")

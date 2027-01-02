@@ -1,5 +1,6 @@
 package dev.crema.launcher
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -129,14 +130,16 @@ internal fun Said(look: Look, p: Palette, c: TinCounter, fn: String) {
 internal fun TradeTier(look: Look, p: Palette, c: TinCounter, x: JSONObject, need: Int, r: Dp, done: suspend () -> Unit) {
     val feel = LocalHapticFeedback.current
     val id = x.getString("id"); val spare = x.getLong("spare"); val left = x.getInt("left")
+    val count = "${minOf(spare, need.toLong())}/$need"; val stack = LocalDensity.current.fontScale >= 1.5f // under the names, which need the width
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(r)).background(p.raised).padding(16.dp).testTag("trade-$id"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(10.dp).clip(CircleShape).background(hex(x.getString("c"))))
             Text("  ${x.getString("name")} → ", color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 15.sp)
             Box(Modifier.size(10.dp).clip(CircleShape).background(hex(x.getString("upC"))))
             Text("  ${x.getString("up")}", color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 15.sp, modifier = Modifier.weight(1f))
-            Text("${minOf(spare, need.toLong())}/$need", color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+            if (!stack) Text(count, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
         }
+        if (stack) Text(count, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
         Bar(p, spare.toFloat() / need, hex(x.getString("c")))
         Text(if (left > 0) Words.of("%1\$s spare · %2\$d of %3\$d still to find").format(grouped(spare), left, x.getInt("total")) else Words.of("%1\$s spare · every one found").format(grouped(spare)), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp)
         Press(Words.of("Trade %1\$d").format(need), look, p, Modifier.fillMaxWidth().testTag("trade-go-$id"), fill = false, on = spare >= need) {
