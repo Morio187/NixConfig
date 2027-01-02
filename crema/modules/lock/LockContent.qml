@@ -210,8 +210,8 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 36
             strong: true
-            implicitWidth: beans.implicitWidth + 2 * ({ fireladder: 44, frostcurl: 52, coolingtowers: 62, cablefence: 48, quarterpipe: 54, clothboard: 52, spikeplate: 36 }[Theme.world.outline] ?? 28) // what stands inside a side edge
-            readonly property real under: ({ clockgable: 13, hexcoast: 19, sawtooth: 8 })[Theme.world.outline] ?? 0 // the gable, the coast's middle tile and the roof's wall hang into the card
+            implicitWidth: beans.implicitWidth + 2 * ({ fireladder: 44, frostcurl: 52, coolingtowers: 62, cablefence: 48, quarterpipe: 54, clothboard: 52, spikeplate: 36, noticeboard: 72 }[Theme.world.outline] ?? 28) // what stands inside a side edge
+            readonly property real under: ({ clockgable: 13, hexcoast: 19, sawtooth: 8, adobe: 6 })[Theme.world.outline] ?? 0 // the gable, the coast's middle tile and the roof's wall hang into the card
             implicitHeight: col.implicitHeight + 2 * Theme.pad + under
 
             ColumnLayout {

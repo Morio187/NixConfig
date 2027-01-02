@@ -209,7 +209,12 @@ const shaped = [
     { id: "settlers", name: "Wood for wheat", price: 1700, about: "Six-sided fields by the sea, a road of painted sticks and a house that wants to be a town.", aboutDe: "Sechseckige Felder am Meer, eine Straße aus bunten Stäbchen und ein Haus, das Stadt werden will." },
     { id: "furyroast", name: "Chrome and coffee", price: 1900, about: "Spikes on the plate, tracks in the sand and a little chrome for the big day.", aboutDe: "Stacheln auf dem Blech, Spuren im Sand und etwas Chrom für den großen Tag." },
     { id: "byorder", name: "By order of the barista", price: 1800, about: "Factory roofs over the canal, a white rail and a horse you should not bet on.", aboutDe: "Fabrikdächer über dem Kanal, eine weiße Bande und ein Pferd, auf das du nicht setzen solltest." },
-    { id: "yellowsuit", name: "Yellow and black", price: 1900, about: "One clean cut, swept stones in the snow and the knock of bamboo.", aboutDe: "Ein sauberer Schnitt, freigefegte Steine im Schnee und das Klacken von Bambus." }
+    { id: "yellowsuit", name: "Yellow and black", price: 1900, about: "One clean cut, swept stones in the snow and the knock of bamboo.", aboutDe: "Ein sauberer Schnitt, freigefegte Steine im Schnee und das Klacken von Bambus." },
+    { id: "fullhouse", name: "Full house roast", price: 1800, about: "Two cards up the sleeve of every panel, chips in a tray and a hole card worth turning.", aboutDe: "Zwei Karten hinter jeder Kante, Jetons in der Schale und eine verdeckte Karte, die sich lohnt." },
+    { id: "tossacoin", name: "Toss a coin", price: 1900, about: "A notice board with work on it, a lute for the road and a purse that is rarely full.", aboutDe: "Ein Aushang mit Arbeit, eine Laute für den Weg und ein Beutel, der selten voll ist." },
+    { id: "podbay", name: "Pod bay brew", price: 1900, about: "White corridors, a pod at the dock and one red lens that listens.", aboutDe: "Weiße Gänge, eine Kapsel am Dock und eine rote Linse, die zuhört." },
+    { id: "standoff", name: "Three-way standoff", price: 1800, about: "Sun on the wall, a full belt and a very long look before anything happens.", aboutDe: "Sonne auf der Mauer, ein voller Gurt und ein sehr langer Blick, bevor etwas geschieht." },
+    { id: "labspark", name: "Lab spark", price: 1700, about: "Copper coils in a storm, a switch for brave hands and one spark that stays.", aboutDe: "Kupferspulen im Sturm, ein Schalter für Mutige und ein Funke, der bleibt." }
 ];
 for (const t of shaped)
     list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
@@ -848,7 +853,23 @@ const worlds = {
         outline: "sawtooth", button: "sawtooth", slider: "racerail", switch: "tumbler", pip: "flatcap" },
     // one clean cut through the card; stones swept of snow, a wooden sandal; a bamboo spout that tips; a lantern in snow, a flask, a sword at rest
     yellowsuit: { glyphs: "snowgarden", round: 0, border: 1, solid: true, display: "Barlow Condensed", ui: "IBM Plex Sans Condensed", weight: 700,
-        outline: "cleancut", button: "cleancut", slider: "steppingstones", switch: "bamboospout", pip: "standsword" }
+        outline: "cleancut", button: "cleancut", slider: "steppingstones", switch: "bamboospout", pip: "standsword" },
+    // group fifteen, a card room, a fantasy road, a ship, a western and a laboratory (plans/themes-g15.md)
+    // two cards tucked behind the edge, backs out; chips on edge in a tray, a card with a spade; a card that turns; the suits
+    fullhouse: { glyphs: "cardroom", round: 0, border: 1, solid: true, display: "Bodoni Moda", ui: "Literata", weight: 700,
+        outline: "tuckedcards", button: "tuckedcards", slider: "chiptray", switch: "holecard", pip: "cardsuits" },
+    // a notice board under a narrow shingled ridge; the neck of a lute, a lute; a purse that opens; herbs, a broken tower, two swords
+    tossacoin: { glyphs: "bogvillage", round: 0, border: 1, solid: true, display: "Spectral SC", ui: "Literata", weight: 700,
+        outline: "noticeboard", button: "noticeboard", slider: "lutestrings", switch: "coinpurse", pip: "twinswords" },
+    // padded corridor ribs on the edge, one lit slit; a ship's long spine, its round head; a lens that wakes; a food tray, a lounge chair, a helmet
+    podbay: { glyphs: "pearlship", round: 0, border: 1, solid: true, display: "Jost*", ui: "Lexend Deca", weight: 600,
+        outline: "paddedribs", button: "paddedribs", slider: "spineship", switch: "redlens", pip: "loungechair" },
+    // a sun-baked wall with its beam ends; a belt of cartridges, its buckle; a field gun raised; a spur, a coffee pot, a poncho on a line
+    standoff: { glyphs: "dustfort", round: 0, border: 1, solid: true, display: "Besley", ui: "Goudy Bookletter 1911", weight: 700,
+        outline: "adobe", button: "adobe", slider: "gunbelt", switch: "fieldgun", pip: "bandedponcho" },
+    // a copper coil on the edge, a thin arc; a spark along a rod, a brass ball; an open blade switch; a retort, rubber gloves, a lightning rod
+    labspark: { glyphs: "stormtower", round: 0, border: 1, solid: true, display: "Oswald", ui: "Courier Prime", weight: 600,
+        outline: "coilmast", button: "coilmast", slider: "arcrod", switch: "knifeswitch", pip: "stormrod" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -979,7 +1000,12 @@ const props = {
     settlers: { emblem: "prop_palisadegate", tool: "prop_claytrowel", battery: "prop_grainsilo", money: ["sheaf", "sheaves", "prop_sheaftoken"], counter: "prop_harbourstall", tray: "prop_cargocrane", rail: "tag" },
     furyroast: { emblem: "prop_scrapgate", tool: "prop_boltcutter", battery: "prop_fueldrum", money: ["bullet cap", "bullet caps", "prop_bulletcap"], counter: "prop_drumrig", tray: "prop_toolroll", rail: "panel" },
     byorder: { emblem: "prop_yardarch", tool: "prop_smithhammer", battery: "prop_gasmantle", money: ["betting slip", "betting slips", "prop_racingslip"], counter: "prop_snugbar", tray: "prop_coalscoop", rail: "card" },
-    yellowsuit: { emblem: "prop_gardengate", tool: "prop_whetstone", battery: "prop_snowbarrel", money: ["pierced coin", "pierced coins", "prop_piercedcoin"], counter: "prop_lowtable", tray: "prop_scrolltray", rail: "scroll" }
+    yellowsuit: { emblem: "prop_gardengate", tool: "prop_whetstone", battery: "prop_snowbarrel", money: ["pierced coin", "pierced coins", "prop_piercedcoin"], counter: "prop_lowtable", tray: "prop_scrolltray", rail: "scroll" },
+    fullhouse: { emblem: "prop_paddeddoor", tool: "prop_dealingshoe", battery: "prop_tablelight", money: ["table plaque", "table plaques", "prop_tableplaque"], counter: "prop_ovaltable", tray: "prop_chipcase", rail: "card" },
+    tossacoin: { emblem: "prop_stilthut", tool: "prop_silverdagger", battery: "prop_herbphial", money: ["silver mark", "silver marks", "prop_silvermark"], counter: "prop_herbrack", tray: "prop_pannierpair", rail: "tag" },
+    podbay: { emblem: "prop_sixhatch", tool: "prop_panelkey", battery: "prop_sleeppod", money: ["punched card", "punched cards", "prop_punchedcard"], counter: "prop_ringconsole", tray: "prop_strawtray", rail: "panel" },
+    standoff: { emblem: "prop_missionarch", tool: "prop_diggingspade", battery: "prop_powderkeg", money: ["gold sack", "gold sacks", "prop_goldsack"], counter: "prop_bivouacfire", tray: "prop_bedroll", rail: "plank" },
+    labspark: { emblem: "prop_towerdoor", tool: "prop_crucibletongs", battery: "prop_leydenjar", money: ["wire spool", "wire spools", "prop_wirespool"], counter: "prop_apparatusbench", tray: "prop_tuberack", rail: "cartridge" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -1113,7 +1139,12 @@ const words = {
     settlers: vocab("The harbour", "Is closed", "The road", "is open", "Harvest sun from", "Hearth light from", "Pack up the board", "One more trade", "agriculture", ["close the harbour", "let the fields rest", "leave the island", "deal again", "other settler", "put the hearth out"]),
     furyroast: vocab("The gates", "Are chained", "The engine", "is warm", "Dust and sun from", "Headlights from", "Cut the engine", "Drive all night", "local_fire_department", ["chain the gates", "rest by the rig", "walk home", "start her up again", "other driver", "headlights off"]),
     byorder: vocab("The yard", "Is shut", "The boss", "is expecting you", "Race day from", "Gaslight from", "Close the works", "Keep the fires in", "factory", ["shut the yard", "bank the fires", "leave by the canal", "open up again", "other brother", "turn the gas down"]),
-    yellowsuit: vocab("The garden", "Is silent", "The list", "is waiting", "Snow light from", "Lanterns from", "Sheathe the sword", "Stay until dawn", "sports_martial_arts", ["slide the door shut", "kneel a while", "cross off a name", "walk in again", "other student", "blow out lanterns"])
+    yellowsuit: vocab("The garden", "Is silent", "The list", "is waiting", "Snow light from", "Lanterns from", "Sheathe the sword", "Stay until dawn", "sports_martial_arts", ["slide the door shut", "kneel a while", "cross off a name", "walk in again", "other student", "blow out lanterns"]),
+    fullhouse: vocab("The table", "Is closed", "The deal", "is yours", "Window light from", "Table lamps from", "Cash in and go", "One more hand", "casino", ["lock the card room", "sit this one out", "leave the table", "shuffle again", "other player", "lamps off"]),
+    tossacoin: vocab("The road", "Is too dark", "The notice", "is still up", "Marsh light from", "Campfire from", "Make camp", "Ride on tonight", "music_note", ["bar the door", "rest by the fire", "leave the village", "saddle up again", "other traveller", "bury the fire"]),
+    podbay: vocab("The bay", "Is sealed", "The crew", "is awake", "Full panels from", "Dimmed panels from", "Begin the long sleep", "Stand the watch", "rocket_launch", ["seal the bay", "drift a while", "leave the ship", "start the ring again", "other pilot", "panels dark"]),
+    standoff: vocab("The fort", "Is quiet", "The sun", "is high", "High sun from", "Firelight from", "Ride into the dusk", "Hold the stare", "wb_sunny", ["bar the gate", "rest in the shade", "ride out", "ride in again", "other stranger", "smother the fire"]),
+    labspark: vocab("The tower", "Is locked", "The storm", "is close", "Grey daylight from", "Gaslight from", "Pull the switch up", "Wait for the bolt", "bolt", ["lock the tower", "let it cool", "go down the stairs", "charge it again", "other professor", "pull the switch"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -1154,6 +1185,8 @@ const soundFamilies = {
     tavernroll: ["nat20"], liftbell: ["towereve"], draindrip: ["weallfloat"], sandhorn: ["arena"], matchday: ["biscuits"],
     // group fourteen: a piece on felt; a pipe and the surf; big drums; a hammer on an anvil; bamboo on stone
     chessclock: ["checkmate"], islandtrade: ["settlers"], wardrum: ["furyroast"], forgeyard: ["byorder"], bambooknock: ["yellowsuit"],
+    // group fifteen: a card on felt; gut strings; a still ship; a whistle and wind; a humming arc
+    cardtable: ["fullhouse"], luteroad: ["tossacoin"], stillship: ["podbay"], whistlewind: ["standoff"], copperarc: ["labspark"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
@@ -1191,7 +1224,8 @@ const away = {
     nordcrest: "OVER THE PASS", dustbowl: "OUT IN THE FIELDS", truthin: "FOLLOWING A LEAD", futurecity: "ON A DELIVERY", waxon: "PAINTING THE FENCE",
     kombat: "AT THE TOURNAMENT", heist: "CASING THE PLACE", desertblue: "OUT IN THE DESERT", precinct: "OUT ON A CALL", flightdeck: "IN THE AIR",
     nat20: "DEEP IN THE DUNGEON", towereve: "UP IN THE TOWER", weallfloat: "OUT IN THE RAIN", arena: "OUT ON THE SAND", biscuits: "OUT ON THE PITCH",
-    checkmate: "BETWEEN TWO MOVES", settlers: "OUT ON THE ISLAND", furyroast: "OUT ON THE ROAD", byorder: "DOWN BY THE CANAL", yellowsuit: "OUT IN THE SNOW"
+    checkmate: "BETWEEN TWO MOVES", settlers: "OUT ON THE ISLAND", furyroast: "OUT ON THE ROAD", byorder: "DOWN BY THE CANAL", yellowsuit: "OUT IN THE SNOW",
+    fullhouse: "AWAY FROM THE TABLE", tossacoin: "OUT ON THE PATH", podbay: "OUTSIDE THE SHIP", standoff: "OUT IN THE SUN", labspark: "UP ON THE ROOF"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {
@@ -1886,7 +1920,22 @@ const own = {
         espresso: { surface: "#121110", raised: "#1d1b19", sunken: "#0a0908", ink: "#ece4da", inkSoft: "#c0b6aa", inkFaint: "#928a80", accent: "#dca458", accentInk: "#241600", accentSoft: "#54390f", liquid: "#c47a2c", foam: "#fbeed8", brass: "#b08c50", cherry: "#ff8a78", sage: "#a0b47c" } },
     yellowsuit: {
         latte: { surface: "#ffe68c", raised: "#fff6cc", sunken: "#f2d468", ink: "#1a1712", inkSoft: "#3e3726", inkFaint: "#544b34", accent: "#1c1a16", accentInk: "#ffe68c", accentSoft: "#e2c04a", liquid: "#b4301e", foam: "#fffdf0", brass: "#6c5610", cherry: "#a4281a", sage: "#3e5c2c" },
-        espresso: { surface: "#14130f", raised: "#211f18", sunken: "#0b0a08", ink: "#f6efd8", inkSoft: "#c8c0a4", inkFaint: "#989078", accent: "#ffd438", accentInk: "#1e1800", accentSoft: "#564610", liquid: "#d84830", foam: "#fdf8e8", brass: "#bca23c", cherry: "#ff8a72", sage: "#a4c088" } }
+        espresso: { surface: "#14130f", raised: "#211f18", sunken: "#0b0a08", ink: "#f6efd8", inkSoft: "#c8c0a4", inkFaint: "#989078", accent: "#ffd438", accentInk: "#1e1800", accentSoft: "#564610", liquid: "#d84830", foam: "#fdf8e8", brass: "#bca23c", cherry: "#ff8a72", sage: "#a4c088" } },
+    fullhouse: {
+        latte: { surface: "#d9e4d6", raised: "#f0f5ec", sunken: "#bccdb8", ink: "#10241a", inkSoft: "#2c4436", inkFaint: "#3d5647", accent: "#8a1420", accentInk: "#ffffff", accentSoft: "#ecb8b4", liquid: "#a8141e", foam: "#fffaf0", brass: "#755416", cherry: "#a01822", sage: "#2a5f3c" },
+        espresso: { surface: "#0a1f15", raised: "#112a1d", sunken: "#06150e", ink: "#f2ece0", inkSoft: "#c6c8b4", inkFaint: "#98a28e", accent: "#e0b860", accentInk: "#241800", accentSoft: "#5a430e", liquid: "#c43a3a", foam: "#fbf6ea", brass: "#c8a24a", cherry: "#ff8c80", sage: "#8cc498" } },
+    tossacoin: {
+        latte: { surface: "#ddd6c6", raised: "#f1ece0", sunken: "#c6bda8", ink: "#1c1710", inkSoft: "#40382a", inkFaint: "#51483a", accent: "#8c1e22", accentInk: "#ffffff", accentSoft: "#e6b4ac", liquid: "#7a5a24", foam: "#fbf6ea", brass: "#6b5418", cherry: "#941f22", sage: "#46592e" },
+        espresso: { surface: "#14120e", raised: "#201c16", sunken: "#0c0a07", ink: "#ece5d4", inkSoft: "#beb5a0", inkFaint: "#948b76", accent: "#d8dade", accentInk: "#1a1c20", accentSoft: "#4a4e56", liquid: "#a8792e", foam: "#f6f0e0", brass: "#c8a860", cherry: "#ff8878", sage: "#a0b47a" } },
+    podbay: {
+        latte: { surface: "#f0f0ed", raised: "#ffffff", sunken: "#dadad6", ink: "#141414", inkSoft: "#3a3a3a", inkFaint: "#505050", accent: "#b3151f", accentInk: "#ffffff", accentSoft: "#f4b8b6", liquid: "#d8661a", foam: "#ffffff", brass: "#6a6a66", cherry: "#b3151f", sage: "#3a6048" },
+        espresso: { surface: "#0e0f11", raised: "#191b1e", sunken: "#08090a", ink: "#f2f2f0", inkSoft: "#bcbdbd", inkFaint: "#8c8e90", accent: "#ff7a6c", accentInk: "#300400", accentSoft: "#6a1814", liquid: "#f08a30", foam: "#ffffff", brass: "#b8bcc0", cherry: "#ff8a80", sage: "#90c0a4" } },
+    standoff: {
+        latte: { surface: "#f2dcb0", raised: "#fcf0d4", sunken: "#dfc48e", ink: "#2c1c10", inkSoft: "#4c3624", inkFaint: "#5e4730", accent: "#97400e", accentInk: "#ffffff", accentSoft: "#f2bc8c", liquid: "#b4561a", foam: "#fff8e6", brass: "#705214", cherry: "#9c2c1a", sage: "#4c5c2a" },
+        espresso: { surface: "#1a120b", raised: "#271c12", sunken: "#100a05", ink: "#f6e6c8", inkSoft: "#cdb896", inkFaint: "#a08c6c", accent: "#f09a50", accentInk: "#2c1200", accentSoft: "#64340e", liquid: "#d8702c", foam: "#fdf2dc", brass: "#c8a050", cherry: "#ff8a70", sage: "#a8b878" } },
+    labspark: {
+        latte: { surface: "#d8e0d0", raised: "#eef3e8", sunken: "#bfcab4", ink: "#121a12", inkSoft: "#303c2e", inkFaint: "#44513f", accent: "#33600e", accentInk: "#ffffff", accentSoft: "#c2e09a", liquid: "#9a5a20", foam: "#fbfdf2", brass: "#6e5424", cherry: "#96281e", sage: "#33600e" },
+        espresso: { surface: "#0c110d", raised: "#161d17", sunken: "#070a08", ink: "#e8ecd8", inkSoft: "#b6beaa", inkFaint: "#8a947e", accent: "#a4e04c", accentInk: "#142400", accentSoft: "#3a5610", liquid: "#c8783a", foam: "#f6fae8", brass: "#c8a468", cherry: "#ff8c78", sage: "#94c078" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));
