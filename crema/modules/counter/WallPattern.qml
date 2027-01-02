@@ -67,12 +67,17 @@ Canvas {
         } else if (kind === "damask") { // dark paper, a tall pale ornament in offset rows
             g.fillStyle = "#35292b";
             g.fillRect(0, 0, W, H);
-            const leaf = (x, y, s, ax, ay, bx, by, cx, cy, dx, dy) => { // from (x, y) out by a, back by c
+            const lobe = (x, y, a, l, r) => { // a petal l long from (x, y), leaning by a, its end a half circle of r
+                g.save();
+                g.translate(x, y);
+                g.rotate(a);
                 g.beginPath();
-                g.moveTo(x, y);
-                g.bezierCurveTo(x + s * ax, y + ay, x + s * bx, y + by, x + s * dx, y + dy);
-                g.quadraticCurveTo(x + s * cx, y + cy, x, y);
+                g.moveTo(0, 0);
+                g.bezierCurveTo(-r * 0.3, -l * 0.4, -r, -l * 0.5, -r, r - l);
+                g.bezierCurveTo(-r, -l - r * 0.33, r, -l - r * 0.33, r, r - l);
+                g.bezierCurveTo(r, -l * 0.5, r * 0.3, -l * 0.4, 0, 0);
                 g.fill();
+                g.restore();
             };
             for (let c = 0, x = 44; x < W + 60; x += 84, c++)
                 for (let y = c % 2 ? -18 : 52; y < H + 80; y += 140) {
@@ -80,26 +85,45 @@ Canvas {
                     g.strokeStyle = "#a8988a";
                     g.lineWidth = 2.4;
                     for (const s of [-1, 1]) {
-                        leaf(x, y + 2, s, 2, -24, 12, -34, 15, -14, 16, -46); // the plumes, three a side, each lower and wider
-                        leaf(x, y + 10, s, 12, -16, 26, -18, 20, 0, 29, -32);
-                        leaf(x, y + 18, s, 14, -4, 30, 0, 22, 12, 36, -12);
+                        lobe(x, y + 16, s * 0.5, 62, 9); // round petals, two a side, and a curl under them
+                        lobe(x, y + 20, s * 1.12, 46, 8.5);
+                        g.beginPath();
+                        g.moveTo(x + s * 4, y + 30);
+                        g.bezierCurveTo(x + s * 26, y + 34, x + s * 36, y + 16, x + s * 25, y + 13);
+                        g.stroke();
                         g.beginPath(); // the stems: out from the foot and up round the next one's tip
                         g.moveTo(x, y + 74);
                         g.bezierCurveTo(x + s * 6, y + 46, x + s * 42, y + 56, x + s * 41, y + 24);
                         g.stroke();
-                        leaf(x + s * 30, y + 48, s, -4, -8, -12, -10, -6, 2, -17, -4);
+                        g.beginPath(); // a berry on each
+                        g.arc(x + s * 21, y + 47, 4.5, 0, Math.PI * 2);
+                        g.fill();
                     }
-                    g.beginPath(); // the middle plume and the cup that holds them all
-                    g.moveTo(x, y - 62);
-                    g.bezierCurveTo(x + 12, y - 40, x + 8, y - 14, x, y + 6);
-                    g.bezierCurveTo(x - 8, y - 14, x - 12, y - 40, x, y - 62);
-                    g.moveTo(x - 15, y + 20);
-                    g.quadraticCurveTo(x, y + 12, x + 15, y + 20);
-                    g.quadraticCurveTo(x + 10, y + 36, x, y + 40);
-                    g.quadraticCurveTo(x - 10, y + 36, x - 15, y + 20);
+                    g.beginPath(); // the fruit in the middle, its small crown, the cut that shows the seeds
+                    g.arc(x, y - 14, 17, 0, Math.PI * 2);
                     g.fill();
-                    g.fillStyle = "#35292b"; // its rib
-                    g.fillRect(x - 0.8, y - 48, 1.6, 40);
+                    g.fillRect(x - 6, y - 40, 12, 12);
+                    for (const d of [-6, 0, 6]) {
+                        g.beginPath();
+                        g.arc(x + d, y - 41, 3.4, 0, Math.PI * 2);
+                        g.fill();
+                    }
+                    g.beginPath();
+                    g.moveTo(x, y);
+                    g.lineTo(x, y + 40);
+                    g.stroke();
+                    g.fillStyle = "#35292b";
+                    g.beginPath();
+                    g.moveTo(x, y - 27);
+                    g.quadraticCurveTo(x + 13, y - 14, x, y - 1);
+                    g.quadraticCurveTo(x - 13, y - 14, x, y - 27);
+                    g.fill();
+                    g.fillStyle = "#a8988a";
+                    for (const d of [-20, -14, -8]) {
+                        g.beginPath();
+                        g.arc(x, y + d, 1.9, 0, Math.PI * 2);
+                        g.fill();
+                    }
                 }
             const r = Math.min(26, sh * 0.36), cx = sx + sw * 0.55, cy = sy + sh * 0.46; // a ring from a spray can, shots round it
             g.strokeStyle = "rgba(238,206,58,0.22)";

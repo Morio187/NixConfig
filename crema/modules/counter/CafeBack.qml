@@ -453,6 +453,24 @@ Item {
         }
     }
 
+    // ---- the lamps: more as the café levels up, the style bought on the board; all over the window, clear of
+    // the plaque, and behind the festival banner ----
+    Repeater {
+        model: Math.min(5, 2 + Math.floor(Svc.Counter.cafeLevel / 2))
+        CafeLamp {
+            required property int index
+            readonly property int n: Math.min(5, 2 + Math.floor(Svc.Counter.cafeLevel / 2))
+            x: root.winX + (index + 0.5) * root.winW / n - 30
+            width: 60
+            height: root.height * 0.3
+            kind: root.lampDecor
+            on: root.night
+            shade: root.d(Theme.c.accent)
+            cord: root.d("#2a2523")
+            phase: index
+        }
+    }
+
     HolidayDecor {
         anchors.fill: parent
         holidays: root.holidays
@@ -463,22 +481,5 @@ Item {
         sillY: root.sillY
         floorY: root.floorY
         year: Svc.Club.today.getFullYear()
-    }
-
-    // ---- the lamps: more as the café levels up, the style bought on the board ----
-    Repeater {
-        model: Math.min(5, 2 + Math.floor(Svc.Counter.cafeLevel / 2))
-        CafeLamp {
-            required property int index
-            readonly property int n: Math.min(5, 2 + Math.floor(Svc.Counter.cafeLevel / 2))
-            x: root.winX + (index + 0.5) * (root.winW + 160) / n - 30
-            width: 60
-            height: root.height * 0.3
-            kind: root.lampDecor
-            on: root.night
-            shade: root.d(Theme.c.accent)
-            cord: root.d("#2a2523")
-            phase: index
-        }
     }
 }

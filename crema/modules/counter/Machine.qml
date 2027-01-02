@@ -20,6 +20,7 @@ Prop {
     property var sweet: K.SWEET // the green on the gauge, wider with the upgrade
     property bool geiger: false // the dial's yellow case
     property bool arm: false // the helper arm
+    property real headroom: 99 // the free height over the machine, for the castle
     property bool steaming: false // the knob open, the wand in the pitcher's milk
     signal pulled(real g)
 
@@ -66,6 +67,8 @@ Prop {
         name: "machine"
         x: 170
         y: -99
+        transformOrigin: Item.Bottom
+        scale: Math.min(1, root.headroom / 99)
     }
 
     // the body: brushed steel, with the cup warmer on top

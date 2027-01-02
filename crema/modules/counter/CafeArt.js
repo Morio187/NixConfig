@@ -27,7 +27,7 @@ function plank(y) {
 const mugs = [
     { c: "#7d5334", d: "#4e301a", p: P("M3 9h3v3h-3zM9 12h3v3h-3zM15 9h3v3h-3zM6 15h3v3h-3zM15 15h3v3h-3z", "#98683f") + P("M0.5 2Q11 0.5 21.5 2V6H18V9H15V6H12V8H9V6H6V10H3V7H0.5Z", "#6aa23c") + P("M3 3h3v2h-3zM12 3h3v2h-3z", "#86bd52") }, // a block of grass
     { c: "#f2efe8", d: "#3a3230", p: P("M0.5 2Q11 0.5 21.5 2V9.5H0.5Z", "#d23a32") + P("M2 10H20", null, "#2a2425", 2.6) + E(11, 10, 3.4, 3.4, "#f2efe8", "#2a2425", 1.4) }, // the ball with the belt
-    { c: "#7f8489", d: "#43484d", p: P("M4 19.5C3 9 7 6 11 6S19 9 18 19.5Z", "#e4ddcb") + P("M7.5 11.5Q9 9.3 10.5 11.5M12 11.5Q13.5 9.3 15 11.5M6 15.7Q7.5 13.5 9 15.7M9.7 15.7Q11.2 13.5 12.7 15.7M13.4 15.7Q14.9 13.5 16.4 15.7", null, "#6d7278", 1.3) }, // the wood spirit's belly
+    { c: "#2b2d3a", d: "#12131b", p: R(4, 15.4, 4, 4, 0, "#f0c030") + R(8, 15.4, 4, 4, 0, "#f0c030") + R(4, 11.4, 4, 4, 0, "#f0c030") + R(8, 11.4, 4, 4, 0, "#f0c030") + R(12, 15.4, 4, 4, 0, "#38b6d8") + P("M4 11.4H12V19.4M8 11.4V19.4M4 15.4H12", null, "#a87c14", 0.6) + R(9.5, 4, 4, 4, 0, "#c05ad0") + R(13.5, 4, 4, 4, 0, "#c05ad0") + R(5.5, 4, 4, 4, 0, "#c05ad0") + R(9.5, 7.2, 4, 3.2, 0, "#c05ad0") }, // blocks that fall
     { c: "#3c6390", d: "#1c2f48", p: P("M5 12Q8 9.5 10 13Q8 16 5 12Z", "#2c4b70") + P("M5.4 12.3Q7.5 15 9.7 13.4", null, "#7fa0c4", 0.9) + P("M14 16L17 15L18 18L15.5 19.3Z", "#22262c") + P("M17 4L20 3.5L19.5 7L18 6.4Z", "#22262c") }, // enamel, dented and chipped
     { c: "#a86f3c", d: "#54331a", p: P("M6 2V19M11 2V19.5M16 2V19", null, "#6e4422", 1) + P("M2.2 5.6Q11 7 19.8 5.6M2.8 15.2Q11 16.6 19.2 15.2", null, "#565b61", 2.8) + P("M1.5 5Q11 6.3 20.5 5", null, "#a2a8ae", 0.8) }, // a small cask
     { c: "#c9ccd0", d: "#5c6168", p: P("M1 2.5H6V6L4.5 7.5H1ZM16 2.5H21V7.5H17.5L16 6ZM1.5 14H4.5L6 15.5V19H2ZM16 15.5L17.5 14H20.5L20 19H16Z", "#8c9198") + E(11, 10.8, 4.2, 4.2, "#eef0f2", "#8c9198", 1) + E(11, 10.8, 2.3, 2.3, "#f08ab4") }, // the cube that keeps company
@@ -99,7 +99,7 @@ const art = {
         + E(14, 15, 13, 13, "#f0ebdd", "#4a2a1c", 1.4) + P("M1.8 18.5A13 13 0 0 0 26.2 18.5Z", "#c8402f") + P("M8 11.5H20M10.5 14.7H17.5", null, "#3c5a7c", 1.5) + E(14, 15, 13, 13, "none", "#4a2a1c", 1.4) + P("M6 24.5L8 22M22 7L20 9", null, "#7a3a22", 1.6)
         + R(4, 34, 21, 12 + lvl * 3.6, 1, "#8d8a7c", "#3a382f", 1) + R(6, 36, 17, 8 + lvl * 3.6, 0.5, "#efe9d6") + range(lvl).map(i => P(`M8 ${39 + i * 3.6}H11M13 ${39 + i * 3.6}H${[20.5, 18, 21][i % 3]}`, null, "#4c4a42", 1.1)).join("") + "</g>"
         + `<g transform="translate(-7 1) rotate(5 30 90)">` + P("M33.5 34C33.5 29.5 39 29.5 39 34", null, "#5a3418", 2.4) + P("M33.5 34V42M33.5 84V93", null, "#3a2a22", 1.8) + P("M33.5 42C30 50 27.5 62 28.5 76L31 74L33.5 85L36 74L38.5 76C39.5 62 37 50 33.5 42Z", "#c9302c", "#651412", 1) + P("M33.5 44V80M31.5 50Q30 62 31 72", null, "#8e1c1a", 0.9) + P("M35.3 50Q37 60 36.6 70", null, "#f08a7c", 1.1) + P("M29 66Q33.5 69 38.2 66", null, "#651412", 1.8) + "</g>") }),
-    // bike: a low bike with high bars, a milk crate before them, somebody small under the white blanket
+    // bike: a low bike with high bars, a milk crate before them, somebody small deep in the hood of a blanket
     bike: () => {
         const wheel = x => E(x, 46, 13.5, 13.5, "none", "#1c1a1c", 3.6) + E(x, 46, 11.4, 11.4, "none", "#b9bec4", 1.3) + range(10).map(i => { const a = i * Math.PI / 5; return P(`M${x} 46L${n(x + 11 * Math.cos(a))} ${n(46 + 11 * Math.sin(a))}`, null, "#8e949b", 0.6); }).join("") + E(x, 46, 2, 2, "#8e949b", "#2c2c30", 0.7);
         return { w: 98, h: 62, s: wheel(17) + wheel(73) + P("M17 46H40L31 29Z M40 46L63 28L31 29", null, "#5e1410", 4.4) + P("M17 46H40L31 29Z M40 46L63 28L31 29", null, "#cf3a2c", 2.6)
@@ -107,8 +107,8 @@ const art = {
             + P("M63 25L60 12L55 9", null, "#3c4046", 3.4) + P("M63 25L60 12L55 9", null, "#c3c8ce", 1.7) + P("M56.5 9.6L51 7.6", null, "#1c1a1c", 3.4)
             + E(40, 46, 5, 5, "#8e949b", "#2c2c30", 1) + P("M40 46L44.5 54M42 54.5H48", null, "#2c2c30", 1.9)
             + P("M64 19H92L91 35H65Z", "#26303e") + P("M64 19H92L91 35H65ZM64.5 27H91.5M71 19.5V35M78 19V35M85 19.5V35", null, "#33445c", 3.2) + P("M64 19H92L91 35H65ZM64.5 27H91.5M71 19.5V35M78 19V35M85 19.5V35", null, "#8aa4c4", 1.7)
-            + P("M65 24C62 20 65 15 69 13C69 6 74 1.5 80 2C87 2.5 90 8 88.5 14C93 16 95 21 92.5 25Q90 22.5 87.5 24.5Q83 21 79 24.5Q74.5 21 71 24.5Q68 22 65 24Z", "#f2f0ea", "#7d7c78", 1.1)
-            + P("M78.5 6.5C84 5 87.5 8 87 12C86.5 16 81 17.5 78.5 14.5C76.5 12 76.5 7.5 78.5 6.5Z", "#3a3032", "#7d7c78", 0.9) + P("M73 7.5Q71 12 73.5 16.5M69.5 15.5Q69 19 70.5 22M88 16Q90.5 18.5 90 22M78 18.5V22.5", null, "#bdbbb4", 1.1) };
+            + P("M66 25C65.5 15 68 2 79.5 2C90 2 91.5 15 91 25Z", "#e9e4d8", "#6f6a60", 1.1) + P("M73.5 20C72 12 74.5 6.5 80 6.5C85.5 6.5 87.5 12 86 20Q80 23 73.5 20Z", "#2a2226", "#8f897c", 1)
+            + P("M70.5 9Q67.8 16 68.6 24M73 4.8Q69.5 11 71.3 24M88.4 10Q90 17 88.8 24", null, "#aaa496", 1.1) + E(77.4, 13, 1.2, 1.4, "#cfe3ea") + E(82.4, 13, 1.2, 1.4, "#cfe3ea") };
     },
     // awning: a stretch of dark red canvas with a gold hem, deeper with each level
     awning: lvl => { const d = 14 + 3 * lvl; return { w: 52, h: d + 13, s: L("a", ["#6a1216", "#a32226", "#8c1a1e"], 1) + `<rect width="52" height="${d}" fill="url(#a)"/>` + P(`M26 0V${d}M0.4 0V${d}`, null, "#5a0e12", 1) + P(`M8 ${n(d * 0.3)}V${d - 2}M34 ${n(d * 0.2)}V${d - 3}`, null, "#c8484a", 1, 0.5)
@@ -126,7 +126,7 @@ const art = {
 
     // ---- inside ----
     // music: an old gramophone, a flower for its horn, somebody's paws in the dust on its box; a sleeve for each level
-    music: lvl => ({ w: 108 + 8 * lvl, h: 66, s: range(lvl).map(i => `<g transform="rotate(8 ${74 + i * 8} 65)">` + R(74 + i * 8, 33, 30, 31, 1, ["#3e6a78", "#b5573a", "#d0a548", "#5d4a78", "#54764a"][i % 5], "#241814", 0.9) + E(89 + i * 8, 48.5, 7, 7, "#00000038") + "</g>").join("")
+    music: lvl => ({ w: 108 + 8 * lvl, h: 66, s: range(lvl).map(i => `<g transform="rotate(8 ${74 + i * 8} 65)">` + R(74 + i * 8, 33, 30, 31, 1, ["#3e6a78", "#b5573a", "#d0a548", "#5d4a78", "#54764a"][i % 5], "#241814", 0.9) + E(89 + i * 8, 48.5, 7, 7, "#2a2024", "#e6d6b4", 1) + E(89 + i * 8, 48.5, 2, 2, "#e6d6b4") + "</g>").join("")
         + P("M74 52L82 50V43", null, "#33261c", 3) + P("M74 52L82 50V43", null, "#c9b48a", 1.4) + R(79.5, 37, 5, 7, 2, "#6a3a1e", "#2e1608", 0.8)
         + P("M4 62H76L73 58H7Z", "#6e3c1e", "#2e1608", 1) + R(8, 44, 64, 15, 1.5, "#9a5a2e", "#2e1608", 1) + P("M10 46H70", null, "#d09a62", 1.2) + R(13, 48, 54, 8, 1, "#87491f", "#5a2e12", 0.8)
         + [[20, 53], [27, 51], [35, 53.4], [42, 51.2]].map(q => E(q[0], q[1], 1.6, 1.3, "#dcb98a") + [-1.7, 0, 1.7].map(d => E(q[0] + d, q[1] - 1.9, 0.6, 0.7, "#dcb98a")).join("")).join("")
@@ -206,10 +206,11 @@ const art = {
     card: lvl => ({ w: 44, h: 28, s: `<g transform="rotate(-6 22 14)">` + `<linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset="0.35" stop-color="#e8b838"/><stop offset="0.6" stop-color="#fbe088"/><stop offset="1" stop-color="#b8801c"/></linearGradient>`
         + `<path d="M3 5H34L41 12V24H3V21.5Q5.5 20.5 5.5 18.5T3 15.5V13.5Q5.5 12.5 5.5 10.5T3 7.5Z" fill="url(#o)" stroke="#6e4c0c" stroke-width="1"/>` + P("M34 5V12H41Z", "#fdf2c0", "#6e4c0c", 0.8) + P("M8 8H31V11M8 8V21H38V15", null, "#a8741c", 0.8) + P("M12 22L20 6M25 22L29 13", null, "#fffbe0", 1.3, 0.6)
         + range(Math.floor(lvl / 2)).map(i => E(11.5 + (i % 5) * 5.5, 12.5 + Math.floor(i / 5) * 5, 1.4, 1.4, "#2a1c0c")).join("") + "</g>" }),
-    // queue: two brass posts with a red cord between them, a pair of soles painted on the floor for each level
+    // queue: two brass posts with a red cord between them, a dark runner before them with a pair of soles for each level
     queue: lvl => ({ w: 128, h: 80, s: P("M12 18Q64 46 116 18", null, "#4c0c10", 6) + P("M12 18Q64 46 116 18", null, "#b0262c", 3.8) + P("M14 18Q64 44 114 18", null, "#e4686a", 1)
         + [12, 116].map(x => E(x, 58, 9, 2.6, "#8a6420", "#3e2c0a", 1) + P(`M${x} 57V14`, null, "#3e2c0a", 5) + P(`M${x} 57V14`, null, "#d8b054", 3.2) + P(`M${x - 0.8} 54V17`, null, "#fff0c0", 1) + E(x, 12, 4, 4, "#d8b054", "#3e2c0a", 1) + E(x - 1.2, 10.8, 1.2, 1.2, "#fff0c0")).join("")
-        + range(lvl).map(i => at(22 + i * 21, 72, [-3.6, 3.6].map(d => E(d, -2.2, 2.5, 3.2, "#f4e7b0", "#4a3a1c", 0.8) + E(d, 3.6, 1.9, 1.8, "#f4e7b0", "#4a3a1c", 0.8)).join(""))).join("") }),
+        + P("M8 64H120L124 79H4Z", "#33242a", "#170f12", 1) + P("M10.5 66H117.5M7 77H121", null, "#a8823c", 1)
+        + range(lvl).map(i => at(22 + i * 21, 71.4, [-3.4, 3.4].map(d => E(d, -2, 2.4, 2.9, "#f6ecd0") + E(d, 3.4, 1.8, 1.6, "#f6ecd0")).join(""))).join("") }),
 
     // ---- on the bar ----
     // doser: a white kitchen grinder that runs on scraps: a clear lid, a lever that locks it, a banana peel sticking out
