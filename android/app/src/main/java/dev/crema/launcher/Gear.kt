@@ -1,5 +1,8 @@
 package dev.crema.launcher
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -81,7 +84,7 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
                     if (slot?.getBoolean("coloured") == true) Row(verticalAlignment = Alignment.CenterVertically) {
                         val worn = slot.getString("worn"); val colours = g.getJSONArray("colours")
                         Text(slot.getJSONArray("items").objects().first { it.getString("id") == worn }.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         for (i in 0 until colours.length()) {
                             val dye = colours.getString(i); val on = dye == slot.getString("c")
                             Box(Modifier.size(48.dp).clip(CircleShape).selectable(on, role = Role.RadioButton) { if (!on) order("accWear", "$only|$worn|$dye") }
@@ -102,9 +105,11 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     // the room over its ears is for the hats
                     SkinPreview(v.equipped, v.wornShiny, p["shadow"], Modifier.fillMaxWidth().padding(top = 22.dp).aspectRatio(30f / 16f), on)
-                    Text(a.getString("name"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-                    Text(a.getString("move").let { if (it.isEmpty()) " " else Words.of("Teaches: %1\$s").format(it) }, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(bottom = 8.dp))
+                    // a long name takes a second line, a third at a large font; every card keeps the room for it, so a row's buttons stay level
+                    Column(Modifier.padding(top = 6.dp, bottom = 8.dp).heightIn(min = with(LocalDensity.current) { 52.sp.toDp() }), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(a.getString("name"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                        Text(a.getString("move").let { if (it.isEmpty()) "" else Words.of("Teaches: %1\$s").format(it) }, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     val wide = Modifier.fillMaxWidth().testTag("acc-go-$id")
                     if (mine) Press(Words.of(if (worn) "Take off" else "Wear"), look, p, wide, fill = !worn) { order("accWear", if (worn) "$at||" else "$at|$id|$dye") }
                     else Twice(Words.of("Buy · %1\$s").format(grouped(price)), Words.of("Press again"), id, look, p, wide, on = beans >= price) { order("accBuy", id) }
