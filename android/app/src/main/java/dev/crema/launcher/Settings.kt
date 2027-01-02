@@ -673,7 +673,7 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         item { header("Backup") }
         item { LayoutBackupRows(look, p) { label, sub, tag, i, onClick -> row(label, sub, tag = tag, i = i, n = 3, nav = true, onClick = onClick) } }
         item { header("Look") }
-        val lookRows = if (SystemColors.can(ctx)) 5 else 4 // the last is the wallpapers' import
+        val lookRows = if (SystemColors.can(ctx)) 6 else 5 // the last is the wallpapers' import
         item {
             val calm = Calm.on(ctx)
             // home starts again: how fast it moves is set when it is built
@@ -690,10 +690,14 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
             var byDay by remember { mutableStateOf(DayLook.on(ctx)) }
             row("Another look at night", "Pick one while the phone is dark, one while it is light", i = 2, n = lookRows, checked = byDay, switchTag = "look-by-day", onCheck = { byDay = it; Haptics.toggle(feel, it); DayLook.switch(ctx, it, dark) })
         }
-        if (lookRows == 5) {
+        item {
+            var cat by remember { mutableStateOf(LiveCat.on(ctx)) }
+            row("Cat on the wallpaper", "Asleep on the lock screen. Needs crema's moving wallpaper, a picture doesn't show it", i = 3, n = lookRows, checked = cat, switchTag = "live-cat", onCheck = { cat = it; Haptics.toggle(feel, it); LiveCat.set(ctx, it) })
+        }
+        if (lookRows == 6) {
             item {
                 var system by remember { mutableStateOf(SystemColors.on(ctx)) }
-                row("Phone colours follow the look", "The shade, Settings and other apps", i = 3, n = lookRows, checked = system, switchTag = "system-colours", onCheck = { system = it; Haptics.toggle(feel, it); SystemColors.switch(ctx, it, look) })
+                row("Phone colours follow the look", "The shade, Settings and other apps", i = 4, n = lookRows, checked = system, switchTag = "system-colours", onCheck = { system = it; Haptics.toggle(feel, it); SystemColors.switch(ctx, it, look) })
             }
         }
         item { WallImportRow { label, sub, tag, onClick -> row(label, sub, tag = tag, i = lookRows - 1, n = lookRows, nav = true, onClick = onClick) } }

@@ -26,6 +26,8 @@ object Walls {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
     fun on(ctx: Context) = prefs(ctx).getBoolean("wallFollows", true)
     val imported = androidx.compose.runtime.mutableIntStateOf(0) // WallImport: new stills came in, the worn look's is set again
+    // the look's still is set once more, if it is followed at all
+    fun again(ctx: Context) { prefs(ctx).edit().putString("wallSet", "").apply(); imported.intValue++ }
     // the user's own photo is behind home or the lock screen: no look replaces it until they turn following back on
     fun own(ctx: Context) = prefs(ctx).getBoolean("wallOwn", false)
     // turning following on is the user choosing to give their photo up to the look's wallpaper
@@ -78,7 +80,9 @@ object Walls {
                 val wm = WallpaperManager.getInstance(ctx)
                 // with crema's moving wallpaper on, home is LiveWall's: only the lock screen takes the still
                 val live = wm.wallpaperInfo?.packageName == ctx.packageName
-                wm.setStream(it, null, true, if (live) WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
+                // the cat on it is for the lock screen: that shows the moving one too then
+                if (live && LiveCat.on(ctx)) wm.clear(WallpaperManager.FLAG_LOCK)
+                else wm.setStream(it, null, true, if (live) WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
             }
             prefs.edit().putString("wallSet", stamp(file)).apply()
         } catch (_: java.io.IOException) {} // none on the phone for this look yet: the current one stays

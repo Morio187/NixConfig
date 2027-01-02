@@ -162,7 +162,7 @@ class HomeActivity : ComponentActivity() {
     // the cat's sandbox is a process of its own: hidden 10 minutes, or the system short of memory, home lets it go
     private val idle = android.os.Handler(android.os.Looper.getMainLooper())
     private val letCatGo = Runnable { CatJs.release() }
-    override fun onStart() { super.onStart(); Widgets.host.startListening(); idle.removeCallbacks(letCatGo) }
+    override fun onStart() { super.onStart(); LiveCat.home.value++; Widgets.host.startListening(); idle.removeCallbacks(letCatGo) }
     // home counts as a foreground process even under another app, so it gets the running levels, not the background ones
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
@@ -170,7 +170,7 @@ class HomeActivity : ComponentActivity() {
     }
     // a new wallpaper's system colours arrive as an assets change (the manifest takes it): home stays, the accent is read again
     override fun onConfigurationChanged(c: android.content.res.Configuration) { super.onConfigurationChanged(c); You.systemColoursChanged() }
-    override fun onStop() { super.onStop(); Widgets.host.stopListening(); idle.postDelayed(letCatGo, 10 * 60_000L) }
+    override fun onStop() { super.onStop(); LiveCat.home.value--; Widgets.host.stopListening(); idle.postDelayed(letCatGo, 10 * 60_000L) }
     // home started with a look ("am start … --es look greathall": scripts, the proof shots) wears it, as a pick would
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)

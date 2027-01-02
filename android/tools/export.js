@@ -61,9 +61,12 @@ for (const fam of new Set(looks.flatMap(l => [l.world.display, l.world.ui]))) {
 const bundle = require("./bundle.js");
 fs.writeFileSync(path.join(__dirname, "../app/src/main/assets/cat.js"), bundle);
 // the house cat as the bridge draws it, for a first start with no sandbox and nothing kept yet: still a cat, asleep
-const bridge = new Function(bundle + "; return { catLook, catRest };")();
+const bridge = new Function(bundle + "; return { catLook, catRest, catAsleep, catWake, M };")();
 fs.writeFileSync(path.join(__dirname, "../app/src/main/assets/cat-default.json"),
-    JSON.stringify({ look: JSON.parse(bridge.catLook("house", false)), rest: JSON.parse(bridge.catRest()) }));
+    JSON.stringify({ look: JSON.parse(bridge.catLook("house", false)), rest: JSON.parse(bridge.catRest()),
+        // the cat on the moving wallpaper runs without the sandbox: how the house cat sleeps, and the moves it has there (none brings a prop)
+        asleep: JSON.parse(bridge.catAsleep(bridge.catLook("house", false))), wake: JSON.parse(bridge.catWake()),
+        live: ["deep sigh", "big yawn", "washes behind an ear", "stretch", "licks a paw"].map(n => { const m = bridge.M.moves.find(m => m.n === n); return { n, lies: !!m.lies, s: m.s }; }) }));
 // fixtures for the Kotlin copy of the per-frame geometry (CatGeometry.kt), checked by its unit test
 const fx = require("./geometry.js")(bundle);
 fs.mkdirSync(path.join(__dirname, "../app/src/test/resources"), { recursive: true });

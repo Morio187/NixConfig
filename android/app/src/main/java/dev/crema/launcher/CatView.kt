@@ -196,7 +196,7 @@ fun Cat(width: Dp, skinId: String, shadow: Color, still: Boolean, room: Int, mod
         val lk = look ?: return@LaunchedEffect
         if (rig.wake == null) rig.wake = JSONObject(j.call("catWake"))
         val first = rig.asleep == null
-        rig.asleep = JSONObject(j.call("catAsleep", lk.toString()))
+        rig.asleep = JSONObject(j.call("catAsleep", lk.toString())).also { kept.edit().putString("asleep:$skinId", it.toString()).apply() } // LiveCat's
         if (!rig.busy && !petting && (first || rig["ring"] > 0.5f)) rig.curl()
     }
     // the bar furniture out beside it (Bar.qml's props row): drawn left of it, their tricks in its idle draw
