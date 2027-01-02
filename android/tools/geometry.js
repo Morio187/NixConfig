@@ -55,7 +55,7 @@ module.exports = bundle => {
     const eye = Mx.eyeLayers("open", 0.3, 0);
     const heads = [...new Set(looks2.flatMap(l => l.marks.head.concat(l.marks.top)).map(m => m.d))];
     for (const d of [Mx.cheek, Mx.brow, Mx.muzzle, "M4.2 8.3Q5 8 5.8 8.3Q5.5 9 5 9.2Q4.5 9 4.2 8.3Z", "M5 9.2V9.7M5 9.7Q4.5 10.4 3.7 10.1M5 9.7Q5.5 10.4 6.4 10.1",
-        eye.iris, eye.pupil, eye.shine, Mx.tongueD(0.6, 0), Mx.ell(5, 10.6, 0.7, 0.9)].concat(heads.filter((d, i) => i % Math.max(1, Math.floor(heads.length / 8)) === 0).slice(0, 8)))
+        eye.iris, eye.pupil, eye.shine, "M6.4 12M5 10.5H7.8V13.5H5Z", Mx.tongueD(0.6, 0), Mx.ell(5, 10.6, 0.7, 0.9)].concat(heads.filter((d, i) => i % Math.max(1, Math.floor(heads.length / 8)) === 0).slice(0, 8)))
         for (const yaw of [-12, -0.4, 7.6, 20, 30]) fx.yaw.push({ args: [d, yaw], out: Mx.yawD(d, yaw) });
     for (const d of new Set(looks2.flatMap(l => [l.ear.L, l.ear.Li, l.ear.R, l.ear.Ri]))) fx.ears.push({ args: [d], out: Mx.earD(d) });
     // the body plans (Skins.js plans, CatMoves.js planOf): one creature for every plan any skin has, over every pose, walking
