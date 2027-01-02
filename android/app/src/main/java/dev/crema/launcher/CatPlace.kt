@@ -305,7 +305,7 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         fun takeGift() = go {
             reach(giftRect.center.x, 5 * k, "trot", { """[{"d":200,"by":2,"hy":3,"eyes":"happy","h":300},{"d":200,"by":0,"hy":0}]""" }, 300, (giftDepth - 1.5f * k).coerceAtLeast(0f)) {
                 if (gift != null && lid.value == 0f) scope.launch {
-                    lid.animateTo(1f, tween(420))
+                    if (Calm.on(ctx)) { lid.snapTo(1f); shown.snapTo(0.2f) } else lid.animateTo(1f, tween(420))
                     shown.animateTo(1f, tween(1000, easing = LinearEasing))
                     Sync.edit(ctx) { j, doc, device -> j.call("placeGiftTake", doc, device, System.currentTimeMillis(), java.time.LocalDate.now().toString()) }
                     gift = null; lid.snapTo(0f); shown.snapTo(0f)
