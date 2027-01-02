@@ -44,8 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [p4, p5, p8, p9]
-        gpu: [swiftshader, swangle, lavapipe]
+        part: [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, tail]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -60,12 +59,12 @@ jobs:
         run: |
           mkdir -p ~/.android
           nix develop path:. -c keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Android Debug"
-      - name: Run ${{ matrix.part }} ${{ matrix.gpu }}
+      - name: Run ${{ matrix.part }}
         working-directory: android
-        run: nix develop path:. -c bash ../.github/phone-tests/run.sh ${{ matrix.part }} ${{ matrix.gpu }}
+        run: nix develop path:. -c bash ../.github/phone-tests/run.sh ${{ matrix.part }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: results-${{ matrix.part }}-${{ matrix.gpu }}
+          name: results-${{ matrix.part }}
           path: out
           retention-days: 3

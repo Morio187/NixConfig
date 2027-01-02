@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# run.sh <part> [graphics mode]: one part of the phone tests on a fresh emulator; run inside `nix develop path:android`, from android/.
+# run.sh <part>: one part of the phone tests on a fresh emulator; run inside `nix develop path:android`, from android/.
 # The steps are the laptop's own (setup, then one instrument call); only the machine differs.
 set -eo pipefail
-part=$1; G=${2:-swiftshader}; A="adb -s emulator-5580"; P=dev.crema.launcher; O=$PWD/../out; mkdir -p "$O"
-D=~/.android/avd/crema36.avd; mkdir -p "$D"
+part=$1; A="adb -s emulator-5580"; P=dev.crema.launcher; O=$PWD/../out; mkdir -p "$O"
+# up <graphics mode>: a fresh emulator, set up
+up() {
+D=~/.android/avd/crema36.avd; rm -rf "$D"; mkdir -p "$D"
 printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-36\n' "$D" > ~/.android/avd/crema36.ini
 cat > "$D/config.ini" <<C
 abi.type=x86_64
@@ -22,7 +24,8 @@ image.sysdir.1=system-images/android-36/google_apis/x86_64/
 tag.id=google_apis
 vm.heapSize=256M
 C
-emulator -avd crema36 -port 5580 -gpu "$G" -memory 4096 -no-snapshot -no-window -no-audio -no-boot-anim > "$O/emulator.log" 2>&1 & E=$!
+# dusk and dawn follow the clock of the place the app is made for
+emulator -avd crema36 -port 5580 -timezone Europe/Berlin -gpu "$1" -memory 4096 -no-snapshot -no-window -no-audio -no-boot-anim >> "$O/emulator.log" 2>&1 & E=$!
 for _ in $(seq 150); do [ "$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 4; done
 [ "$($A shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { echo "the emulator did not boot"; tail -30 "$O/emulator.log"; exit 3; }
 echo "booted after ${SECONDS}s"; sleep 20
@@ -38,7 +41,8 @@ $A shell cmd package set-home-activity com.google.android.apps.nexuslauncher/.Ne
 U=$($A shell pm create-user --profileOf 0 --managed Work | tr -d '\r' | grep -o '[0-9]*$')
 $A shell am start-user -w "$U"; $A shell pm install-existing --user "$U" com.google.android.calendar
 tools/fakeapps.sh
-echo "set up after ${SECONDS}s"
+echo "set up after ${SECONDS}s ($1)"
+}
 list=../.github/phone-tests/$part.list; n=$(grep -c . "$list"); t=$SECONDS; : > "$O/$part.raw"
 # a run that stands still is stopped and leaves where every thread of the app was
 one() {
@@ -51,15 +55,37 @@ one() {
   fi
   return 0
 }
-# the tail's tests change the phone's colours, accounts or permissions, so each gets a run of its own, as on the laptop
-if [ "$part" = tail ]; then while read -r c; do one "$c" </dev/null; done < "$list"; else one "$(paste -sd, "$list")"; fi
-# adb waits for ever for an emulator that is gone
-{ kill -0 $E 2>/dev/null && [ "$(cat "$O/rc" 2>/dev/null)" != 255 ]; } || { msg="$part: THE EMULATOR CRASHED after $((SECONDS - t))s, last: $(tail -2 "$O/$part.times" | paste -sd' ')"; echo "$msg"; echo "$msg" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 4; }
+gone() { ! kill -0 $E 2>/dev/null || [ "$(cat "$O/rc" 2>/dev/null)" = 255 ]; }
+# class#test of every test that came to an end (or, with "last", of the one that was running)
+ran() { awk -v w="$1" '/STATUS: class=/{c=$0; sub(/.*class=/,"",c)} /STATUS: test=/{t=$0; sub(/.*test=/,"",t)} /STATUS_CODE: 1$/{l=c"#"t} /STATUS_CODE: (0|-[1-4])$/{if (w!="last") print c"#"t; l=""} END{if (w=="last" && l) print l}' "$O/$part.raw"; }
+up swiftshader
+if [ "$part" = tail ]; then
+  # the tail's tests change the phone's colours, accounts or permissions, so each gets a run of its own, as on the laptop
+  while read -r c; do one "$c" </dev/null; done < "$list"
+  ! gone || { echo "tail: THE EMULATOR CRASHED"; exit 4; }
+else
+  # The emulator's fast software graphics crash on a few drawings. Such a test is done again in the slow mode, the rest goes on
+  # in the fast one. Nothing counts as passed that has not passed once; a crash in the slow mode is a failure.
+  cp "$list" "$O/todo"; : > "$O/slow"
+  while [ -s "$O/todo" ]; do
+    one "$(paste -sd, "$O/todo")"; gone || break
+    c=$(ran last); [ -n "$c" ] || { echo "$part: THE EMULATOR CRASHED between tests"; exit 4; }
+    echo "$part: the emulator crashed in $c"; echo "$c" >> "$O/slow"
+    { ran; cat "$O/slow"; } | sort -u > "$O/done"; grep -vxFf "$O/done" "$list" > "$O/todo" || true
+    kill -9 $E 2>/dev/null || true; adb kill-server || true; sleep 5
+    [ ! -s "$O/todo" ] || up swiftshader
+  done
+  if [ -s "$O/slow" ]; then
+    $A emu kill 2>/dev/null || true; kill -9 $E 2>/dev/null || true; adb kill-server || true; sleep 5
+    up lavapipe; one "$(paste -sd, "$O/slow")"
+    ! gone || { echo "$part: THE EMULATOR CRASHED in the slow mode too, in $(ran last)"; exit 4; }
+  fi
+fi
 $A logcat -d -b crash > "$O/crash.txt" || true
 $A logcat -d -v time > "$O/logcat.txt" || true
 # passed: 0; failed: -1, -2; skipped: -3, -4
 ok=$(grep -c 'STATUS_CODE: 0$' "$O/$part.raw" || true); bad=$(grep -cE 'STATUS_CODE: -[12]$' "$O/$part.raw" || true); skip=$(grep -cE 'STATUS_CODE: -[34]$' "$O/$part.raw" || true)
-msg="$part: $ok of $n passed, $bad failed, $skip skipped, tests took $((SECONDS - t))s"; echo "$msg"; echo "$msg" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+msg="$part: $ok of $n passed ($(cat "$O/slow" 2>/dev/null | wc -l) in the slow mode), $bad failed, $skip skipped, took $((SECONDS - t))s"; echo "$msg"; echo "$msg" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 awk '/STATUS: test=/{t=$0; sub(/.*test=/,"",t)} /STATUS: stack=/{s=$0; sub(/.*stack=/,"",s)} /STATUS_CODE: -[1-4]$/{print "NOT PASSED " t " (" $NF "): " s}' "$O/$part.raw" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 r=0
 if [ "$part" = tail ]; then
