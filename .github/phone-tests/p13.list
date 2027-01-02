@@ -5,3 +5,4 @@ dev.crema.launcher.CatToysTest#dropsRunDownTheGlassWhileItRains
 dev.crema.launcher.CatToysTest#theSandboxLostMidWalkLeavesTheRoomOpen
 dev.crema.launcher.TinsTest#theBackRoomFishesAndFurnishes
 dev.crema.launcher.InteractionTest#aStuckSandboxCallLetsTheCatWakeAgain
+dev.crema.launcher.InteractionTest#homeOutlivesTheCatsSandbox

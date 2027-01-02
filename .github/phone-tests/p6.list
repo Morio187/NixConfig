@@ -12,7 +12,6 @@ dev.crema.launcher.InteractionTest#backLeavesTheWidgetFrame
 dev.crema.launcher.InteractionTest#backClosesDrawer
 dev.crema.launcher.InteractionTest#drawerSearchIsEmptyAfterAClose
 dev.crema.launcher.InteractionTest#theClubComesBackAfterTheSandboxWasGone
-dev.crema.launcher.InteractionTest#homeOutlivesTheCatsSandbox
 dev.crema.launcher.InteractionTest#aCategoryWordFindsItsApps
 dev.crema.launcher.InteractionTest#drawerClosesFromItsSearchField
 dev.crema.launcher.InteractionTest#theGlanceOpensWhatItShows
