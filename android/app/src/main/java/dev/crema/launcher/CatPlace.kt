@@ -222,6 +222,8 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         var reaching by remember { mutableStateOf<Job?>(null) }
         // the cat's gift (CatPlace.qml's Gift, Parcel.qml): on the rug before the cat, 10 units square as on the laptop
         val lid = remember { Animatable(0f) } // 0..1, coming off as it is unwrapped
+        val shown = remember { Animatable(0f) } // then 0..1: the box folds and what was in it stands there a moment
+        LaunchedEffect(gift, CatJs.lost.intValue) { gift?.let { g -> CatJs.open(ctx)?.let { ToyArts.load(it, listOf(g.getString("art"))) } } }
         val giftDepth = (h - ground) * 0.16f
         val giftRect = Rect(w * 0.38f - 5 * k, ground + giftDepth - 10 * k, w * 0.38f + 5 * k, ground + giftDepth)
         val giftArt = remember(gift) { gift?.let { g -> runCatching { listOf("box", "lid").map { TinArt.image(ctx, "gift-${g.getString("c").drop(1)}-$it") } }.getOrNull() } }
@@ -254,7 +256,10 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             val steps = JSONArray("""[{"d":120,"face":${-dir}}]""").also { s -> JSONArray(after(dir)).let { a -> for (i in 0 until a.length()) s.put(a.get(i)) } }
             rig.play(steps) { null }
             if (hitAt >= 0) scope.launch { delay(hitAt + 120); hit() }
-            idle(); rehome(); rig.stay = false
+            idle(); rehome()
+            val back = (catX.coerceIn(m / 2, w - 31 * k) - catX) / k // a move that took it out of the room (the portal): it walks back in
+            if (abs(back) > 1) { rig.play(JSONArray(j.call("catGo", 0.0, back.toDouble(), "trot"))) { null }; idle(); rehome() }
+            rig.stay = false
         }
         fun go(block: suspend () -> Unit) { reaching?.cancel(); reaching = scope.launch { block() } }
         // curled asleep on its rug as its look lets it, as on home (CafeCat.settle; the laptop's place curls too)
@@ -303,9 +308,10 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
         fun takeGift() = go {
             reach(giftRect.center.x, 5 * k, "trot", { """[{"d":200,"by":2,"hy":3,"eyes":"happy","h":300},{"d":200,"by":0,"hy":0}]""" }, 300, (giftDepth - 1.5f * k).coerceAtLeast(0f)) {
                 if (gift != null && lid.value == 0f) scope.launch {
-                    lid.animateTo(1f, tween(420))
+                    if (Calm.on(ctx)) { lid.snapTo(1f); shown.snapTo(0.2f) } else lid.animateTo(1f, tween(420))
+                    shown.animateTo(1f, tween(1000, easing = LinearEasing))
                     Sync.edit(ctx) { j, doc, device -> j.call("placeGiftTake", doc, device, System.currentTimeMillis(), java.time.LocalDate.now().toString()) }
-                    gift = null; lid.snapTo(0f)
+                    gift = null; lid.snapTo(0f); shown.snapTo(0f)
                 }
             }
         }
@@ -469,7 +475,9 @@ fun CatPlace(look: Look, p: Palette, skinId: String, club: (() -> Unit)?, close:
             val giftDrawn = { giftArt?.let { (box, top) ->
                 val l = lid.value
                 val part = { img: ImageBitmap, a: Float -> withTransform({ translate(giftRect.left, giftRect.top); scale(giftRect.width / img.width, giftRect.height / img.height, Offset.Zero) }) { drawImage(img, alpha = a) } }
-                part(box, 1f)
+                val fold = (shown.value / 0.2f).coerceAtMost(1f)
+                scale(1f - fold, giftRect.bottomCenter) { part(box, 1f) }
+                gift?.let { ToyArts[it.getString("art")] }?.let { a -> drawToy(a, giftRect.center.x, giftRect.bottom - 4.75f * k * fold, 0.95f * k * (fold + 0.25f * kotlin.math.sin(fold * Math.PI.toFloat())), alpha = ((1f - shown.value) / 0.15f).coerceAtMost(1f)) }
                 translate(3 * k * l, -7 * k * l * (2 - l)) { rotate(38 * l, giftRect.center) { part(top, (3 * (1 - l)).coerceIn(0f, 1f)) } }
             } }
             if (giftDepth < catD.value) giftDrawn()

@@ -1994,7 +1994,11 @@ function yawD(d, yaw) {
         const nose = 1.1 * Math.exp(-dx * dx / 5 - (p[1] - 9.8) * (p[1] - 9.8) / 2.6);
         return [cx + r * Math.sin(t) + (dx - r * u) - nose * Math.sin(a), p[1]];
     };
-    return turned[key] = mapD(d, f);
+    const tie = /^M(-?[\d.]+) (-?[\d.]+)M/.exec(d); // a stiff thing (a dial, a medal): a lone point first, and all of it moves as that point does
+    if (!tie)
+        return turned[key] = mapD(d, f);
+    const at = [+tie[1], +tie[2]], by = f(at)[0] - at[0];
+    return turned[key] = mapD(d, p => [p[0] + by, p[1]]);
 }
 // a snout (a plan's head.muzzle, m): the face below the eyes drawn forward and down into a muzzle, its jaw slimmer, so
 // a skin's muzzle and masks go with it. The skull, cheek, nose, mouth and the head's marks all go through it, before yawD

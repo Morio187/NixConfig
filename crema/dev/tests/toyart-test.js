@@ -25,4 +25,13 @@ for (const f of C.furniture) {
         }
     }
 }
+// each of the cat's gifts has a drawing of its own in its colour, inside its 10 units, and one flat tone for one not found
+const G=load("services/Gifts.js","list,things");
+for (const g of G.list) for (const end of [g.c, "#8a8078:flat"]) {
+    const id=`gift:${g.thing}:${end}`, l=A.art(id)?.parts[0].l;
+    a.ok(l && l.length, id+" has no drawing");
+    a.ok(!/NaN|undefined/.test(decodeURIComponent(A.src(id,0))), id);
+    if (end!==g.c) a.ok(l.every(x=>[x.f,x.s].every(p=>!p || p==="#8a8078")), id+" is not flat");
+}
+a.strictEqual(new Set(G.things.map(t=>A.art(`gift:${t}:#b5562f`).parts[0].l.map(x=>x.d).join())).size, G.things.length);
 console.log("toyart ok");

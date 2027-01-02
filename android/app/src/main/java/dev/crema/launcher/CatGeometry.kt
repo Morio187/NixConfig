@@ -1115,18 +1115,21 @@ object CatGeometry {
     const val muzzle = "M5 8.9C5.9 8.3 7.3 8.6 7.4 9.7C7.45 10.5 6.9 10.9 6.3 11C6.1 11.5 5.6 11.75 5 11.75C4.3 11.75 3.8 11.5 3.7 11C3 10.9 2.5 10.4 2.6 9.7C2.7 8.6 4.1 8.3 5 8.9Z"
 
     // the face turned three-quarters: its features lie on a ball (the skull) that turns yaw degrees, the muzzle forward of it
+    private val STIFF = Regex("^M(-?[\\d.]+) (-?[\\d.]+)M")
     fun yawD(d: String, yaw: Double): String {
         val k = Math.round(yaw)
         if (k == 0L || d.isEmpty() || d == NONE) return d
         return turned.keep("$k$d") {
             val a = rad(k.toDouble()); val cx = 6.5; val cy = 7.2; val R = 5.4
-            mapD(d) { p ->
+            val f = { p: DoubleArray ->
                 val ry = max(-1.0, min(1.0, (p[1] - cy) / R)); val r = R * sqrt(1 - ry * ry); val dx = p[0] - cx
                 val u = if (r > 0.01) max(-1.0, min(1.0, dx / r)) else 0.0
                 val t = max(-PI / 2, min(PI / 2, asin(u) - a))
                 val nose = 1.1 * exp(-dx * dx / 5 - (p[1] - 9.8) * (p[1] - 9.8) / 2.6)
                 pt(cx + r * sin(t) + (dx - r * u) - nose * sin(a), p[1])
             }
+            val tie = STIFF.find(d)?.let { pt(it.groupValues[1].toDouble(), it.groupValues[2].toDouble()) } // a stiff thing (a dial, a medal): a lone point first, and all of it moves as that point does
+            if (tie == null) mapD(d, f) else { val by = f(tie)[0] - tie[0]; mapD(d) { p -> pt(p[0] + by, p[1]) } }
         }
     }
 

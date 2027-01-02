@@ -735,4 +735,17 @@ class TinsTest {
         node("club-tab-7").performScrollTo().performClick(); until("letter-1", 15000); tick(400); shot("letters")
         node("post-gifts").performClick(); until("gift-luck"); tick(400); shot("gifts")
     }
+
+    // every one of the thousand gifts taken: each boost's card shows its hundred drawings and the list still reaches its end
+    @Test fun aFullGiftShelfIsDrawn() {
+        change { getJSONObject("fields").put("club.json:gifts", JSONObject().put("t", 1).put("d", "laptop").put("v", JSONObject().apply { for (i in 0 until 1000) put("g$i", 1 + i % 3) })) }
+        openClub()
+        node("club-tab-7").performScrollTo().performClick(); until("post-gifts", 15000)
+        node("post-gifts").performClick(); until("gift-luck", 15000)
+        rule.waitUntil(15000) { ToyArts["gift:ring:#f0a985"] != null }
+        tick(400); shot("gifts-full")
+        node("club-post").performScrollToNode(androidx.compose.ui.test.hasTestTag("gift-weather"))
+        rule.waitUntil(15000) { ToyArts["gift:paper boat:#f0a985"] != null }
+        tick(400); node("gift-weather").assertIsDisplayed(); shot("gifts-full-end")
+    }
 }

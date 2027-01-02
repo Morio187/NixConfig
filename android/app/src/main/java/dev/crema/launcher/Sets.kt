@@ -1,13 +1,16 @@
 package dev.crema.launcher
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,7 +29,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -82,6 +88,7 @@ internal fun SetsTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
 // The courier's letters and the cat's gifts, as the laptop's LettersTab.qml and GiftsTab.qml; the laptop opens and collects them.
 @Composable
 internal fun PostTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp) {
+    val ctx = LocalContext.current
     LaunchedEffect(v, CatJs.lost.intValue) { c.read() }
     val o = c.post
     if (o == null) {
@@ -117,6 +124,17 @@ internal fun PostTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp) 
                     Row { Text(g.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f)); line("${mine.size} / ${g.getInt("total")}") }
                     line(Words.of("%1\$s · now %2\$s of %3\$s%4\$s").format(g.getString("sub"), g.get("now"), g.get("cap"), g.getString("unit")))
                     Bar(p, (g.getDouble("now") / g.getDouble("cap")).toFloat())
+                    if (mine.isNotEmpty()) {
+                        LaunchedEffect(mine, CatJs.lost.intValue) { CatJs.open(ctx)?.let { ToyArts.load(it, mine.map { m -> m.getString("art") }) } }
+                        // one picture for all of them, kept as a layer: a full shelf is a hundred drawings, and they scroll
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val across = (maxWidth / 36.dp).toInt().coerceAtLeast(1)
+                            Canvas(Modifier.fillMaxWidth().height(36.dp * ((mine.size + across - 1) / across)).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                                val cell = 36.dp.toPx()
+                                mine.forEachIndexed { n, m -> ToyArts[m.getString("art")]?.let { drawToy(it, cell * (n % across + 0.5f) - 3.dp.toPx(), cell * (n / across + 0.5f), 30.dp.toPx() / 10.6f) } }
+                            }
+                        }
+                    }
                     if (mine.isNotEmpty()) line(mine.joinToString { it.getString("name") + if (it.getInt("n") > 1) " ×${it.getInt("n")}" else "" })
                 }
             }

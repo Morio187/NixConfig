@@ -137,7 +137,8 @@ internal object ToyArts {
     private val tracks = HashMap<String, List<ToyPose?>>()
     operator fun get(kind: String): ToyArt? = arts[kind]
     suspend fun load(j: CatJs, kinds: Collection<String>) {
-        for (k in kinds) if (k !in arts) ToyArt.parse(j.call("toyArt", k))?.let { arts[k] = it }
+        // put in together: each put draws everything again that shows one
+        arts.putAll(kinds.filter { it !in arts }.mapNotNull { k -> ToyArt.parse(j.call("toyArt", k))?.let { k to it } })
     }
     // its move after a knock from the side d
     suspend fun track(j: CatJs, kind: String, d: Int): List<ToyPose?> = "$kind$d".let { key -> tracks[key] ?: ToyPose.track(j.call("toyTrack", kind, d)).also { tracks[key] = it } }
