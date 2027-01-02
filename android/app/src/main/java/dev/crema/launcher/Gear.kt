@@ -1,8 +1,10 @@
 package dev.crema.launcher
 
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -42,7 +44,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,10 +82,13 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
             item(span = { GridItemSpan(2) }) {
                 Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(Words.of("%1\$s to spend · %2\$d of %3\$d owned").format(some(beans, "bean", "beans", ctx), g.getInt("have"), g.getInt("total")), color = p.inkSoft, fontFamily = look.world.ui, fontSize = 13.sp)
+                    val worn = slot?.getString("worn")
+                    val stack = LocalDensity.current.fontScale >= 1.5f // the name over the dots, which leave it too little beside them
+                    @Composable fun name(m: Modifier) = Text(slot!!.getJSONArray("items").objects().first { it.getString("id") == worn }.getString("name"), m, color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp)
+                    if (slot?.getBoolean("coloured") == true && stack) name(Modifier)
                     if (slot?.getBoolean("coloured") == true) Row(verticalAlignment = Alignment.CenterVertically) {
-                        val worn = slot.getString("worn"); val colours = g.getJSONArray("colours")
-                        Text(slot.getJSONArray("items").objects().first { it.getString("id") == worn }.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 14.sp,
-                            maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        val colours = g.getJSONArray("colours")
+                        if (!stack) name(Modifier.weight(1f))
                         for (i in 0 until colours.length()) {
                             val dye = colours.getString(i); val on = dye == slot.getString("c")
                             Box(Modifier.size(48.dp).clip(CircleShape).selectable(on, role = Role.RadioButton) { if (!on) order("accWear", "$only|$worn|$dye") }
@@ -105,11 +109,11 @@ internal fun GearTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     // the room over its ears is for the hats
                     SkinPreview(v.equipped, v.wornShiny, p["shadow"], Modifier.fillMaxWidth().padding(top = 22.dp).aspectRatio(30f / 16f), on)
-                    // a long name takes a second line, a third at a large font; every card keeps the room for it, so a row's buttons stay level
-                    Column(Modifier.padding(top = 6.dp, bottom = 8.dp).heightIn(min = with(LocalDensity.current) { 52.sp.toDp() }), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(a.getString("name"), color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                        Text(a.getString("move").let { if (it.isEmpty()) "" else Words.of("Teaches: %1\$s").format(it) }, color = p.inkSoft, fontFamily = look.world.ui, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+                    // one text, so that a card keeps three lines of room whatever its name needs: a row's buttons stay level
+                    Text(buildAnnotatedString {
+                        append(a.getString("name"))
+                        a.getString("move").let { if (it.isNotEmpty()) withStyle(SpanStyle(p.inkSoft, 12.sp, FontWeight.Normal)) { append("\n" + Words.of("Teaches: %1\$s").format(it)) } }
+                    }, color = p.ink, fontFamily = look.world.ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 18.sp, minLines = 3, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
                     val wide = Modifier.fillMaxWidth().testTag("acc-go-$id")
                     if (mine) Press(Words.of(if (worn) "Take off" else "Wear"), look, p, wide, fill = !worn) { order("accWear", if (worn) "$at||" else "$at|$id|$dye") }
                     else Twice(Words.of("Buy · %1\$s").format(grouped(price)), Words.of("Press again"), id, look, p, wide, on = beans >= price) { order("accBuy", id) }
