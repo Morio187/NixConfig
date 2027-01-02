@@ -25,11 +25,13 @@ jobs:
           nix-shell .github/phone-tests/export.nix --run "node android/tools/export.js"
       - name: Script tests
         run: nix-shell .github/phone-tests/export.nix --run 'f=0; for x in crema/dev/tests/*.js; do node "$x" > /tmp/o 2>&1 || { f=1; echo "NOT PASSED $x"; tail -5 /tmp/o; }; done; exit $f'
-      - name: Give the tests' waits four times as long
+      - name: Give the tests' waits ten times as long
         # these machines draw without a graphics chip: only the longest a test may wait changes, never what it checks
         run: |
-          sed -i -E 's/waitUntil\(([0-9_]+|ms)\)/waitUntil(4L * \1)/g; s/Timeout\.seconds\(([0-9]+)\)/Timeout.seconds(4L * \1)/' android/app/src/androidTest/java/dev/crema/launcher/*.kt
-          test "$(grep -c 'waitUntil(4L' android/app/src/androidTest/java/dev/crema/launcher/InteractionTest.kt)" -gt 50
+          sed -i -E 's/waitUntil\(([0-9_]+|ms)\)/waitUntil(10L * \1)/g; s/Timeout\.seconds\(([0-9]+)\)/Timeout.seconds(4L * \1)/' android/app/src/androidTest/java/dev/crema/launcher/*.kt
+          # a still drawn within a second needs a graphics chip: here within four, and within one on the laptop
+          sed -i 's/shown < 1000)/shown < 4000)/' android/app/src/androidTest/java/dev/crema/launcher/WallpaperTest.kt
+          test "$(grep -c 'waitUntil(10L' android/app/src/androidTest/java/dev/crema/launcher/InteractionTest.kt)" -gt 50
       - name: Build
         working-directory: android
         run: nix develop path:. -c gradle --no-daemon -q "-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8" -Pkotlin.daemon.jvmargs=-Xmx5g testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease

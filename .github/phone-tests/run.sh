@@ -58,6 +58,7 @@ one() {
 gone() { ! kill -0 $E 2>/dev/null || [ "$(cat "$O/rc" 2>/dev/null)" = 255 ]; }
 # class#test of every test that came to an end (or, with "last", of the one that was running)
 ran() { awk -v w="$1" '/STATUS: class=/{c=$0; sub(/.*class=/,"",c)} /STATUS: test=/{t=$0; sub(/.*test=/,"",t)} /STATUS_CODE: 1$/{l=c"#"t} /STATUS_CODE: (0|-[1-4])$/{if (w!="last") print c"#"t; l=""} END{if (w=="last" && l) print l}' "$O/$part.raw"; }
+: > "$O/slow"
 up swiftshader
 if [ "$part" = tail ]; then
   # the tail's tests change the phone's colours, accounts or permissions, so each gets a run of its own, as on the laptop
@@ -66,7 +67,7 @@ if [ "$part" = tail ]; then
 else
   # The emulator's fast software graphics crash on a few drawings. Such a test is done again in the slow mode, the rest goes on
   # in the fast one. Nothing counts as passed that has not passed once; a crash in the slow mode is a failure.
-  cp "$list" "$O/todo"; : > "$O/slow"
+  cp "$list" "$O/todo"
   while [ -s "$O/todo" ]; do
     one "$(paste -sd, "$O/todo")"; gone || break
     c=$(ran last); [ -n "$c" ] || { echo "$part: THE EMULATOR CRASHED between tests"; exit 4; }
@@ -77,12 +78,14 @@ else
   done
   if [ -s "$O/slow" ]; then
     $A emu kill 2>/dev/null || true; kill -9 $E 2>/dev/null || true; adb kill-server || true; sleep 5
-    up lavapipe; one "$(paste -sd, "$O/slow")"
+    up swangle; one "$(paste -sd, "$O/slow")"
     ! gone || { echo "$part: THE EMULATOR CRASHED in the slow mode too, in $(ran last)"; exit 4; }
   fi
 fi
 $A logcat -d -b crash > "$O/crash.txt" || true
 $A logcat -d -v time > "$O/logcat.txt" || true
+# the pictures the tests took, to look at when one failed
+$A exec-out run-as $P tar c files/shots > "$O/shots.tar" 2>/dev/null || true
 # passed: 0; failed: -1, -2; skipped: -3, -4
 ok=$(grep -c 'STATUS_CODE: 0$' "$O/$part.raw" || true); bad=$(grep -cE 'STATUS_CODE: -[12]$' "$O/$part.raw" || true); skip=$(grep -cE 'STATUS_CODE: -[34]$' "$O/$part.raw" || true)
 msg="$part: $ok of $n passed ($(cat "$O/slow" 2>/dev/null | wc -l) in the slow mode), $bad failed, $skip skipped, took $((SECONDS - t))s"; echo "$msg"; echo "$msg" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"

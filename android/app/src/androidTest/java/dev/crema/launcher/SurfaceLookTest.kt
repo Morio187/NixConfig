@@ -287,6 +287,8 @@ class SurfaceLookTest {
             var rows = lines(); var b = rule.onNodeWithTag("g").captureToImage().asAndroidBitmap()
             var tries = 0; while (true) { val now = lines(); if (now == rows) break; check(++tries <= 10) { "${look.id} at $font: the card never came to rest" }; rows = now; b = rule.onNodeWithTag("g").captureToImage().asAndroidBitmap() }
             val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
+            // a software renderer lays a blur's faint end a step or two off the ground: nothing an eye sees
+            for (i in px.indices) { val c = px[i]; if ((c shr 16 and 255) <= 3 && (c shr 8 and 255) >= 252 && (c and 255) <= 3) px[i] = green }
             val cols = (0 until b.width).filter { x -> (0 until b.height).any { y -> px[y * b.width + x] != green } }
             val left = (cols.first() / d).toInt(); val right = ((b.width - 1 - cols.last()) / d).toInt()
             if (minOf(left, right) < 2) seen += "${look.id} at $font: $left dp left, $right dp right"
