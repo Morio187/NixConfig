@@ -94,7 +94,7 @@ RowLayout {
         spacing: Theme.world.props ? 1 : -2 // a world's display face may stand taller than the house serif
 
         Txt {
-            display: true
+            display: (Theme.world.weight ?? 400) >= 400 // a thin face loses its strokes at this size
             text: root.value
             color: root.hot ? Theme.c.cherry : Theme.c.ink
             font.pixelSize: Theme.size.label

@@ -1016,14 +1016,14 @@ fun Home(apps: LauncherApps) {
             val catAt = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }
             val inset = with(androidx.compose.ui.platform.LocalDensity.current) { radius.toPx() }
             Box(Modifier.fillMaxWidth().offset(y = 10.dp)) {
-                Box(Modifier.align(Alignment.TopEnd).padding(end = 12.dp).testTag("dock-cat").onGloballyPositioned { catAt[0] = it.boundsInWindow() }) {
+                Box(Modifier.align(Alignment.TopEnd).padding(end = catEdge(look).dp).testTag("dock-cat").onGloballyPositioned { catAt[0] = it.boundsInWindow() }) {
                     if (garland != null) Spacer(Modifier.matchParentSize().graphicsLayer { }.drawBehind { garland(this) })
                     Cat(width = 132.dp, skinId = skinId, shadow = p["shadow"], still = placeOpen || clubOpen || settings || cleanUp || today, // in its place meanwhile; behind an opaque page (the club and its counter, Home settings, Clean up, Today) it kept breathing, 37 draws a second unseen
-                        room = ((wide - 40 - 132 - 12) / (132f / 30f)).toInt(), visit = visit,
+                        room = ((wide - 40 - 132 - catEdge(look)) / (132f / 30f)).toInt(), visit = visit,
                         row = { val r = panelAt[1]; val c = catAt[0]; if (shownPage == 0 && r != null && c != null) rowTop(r, c, inset) else null },
                         away = { pager.isScrollInProgress || drawer.progress > 0f || drag.dragging || shownPage != 0 || covered() })
                 }
-                Visitor(visit, 132.dp, p["brass"], Modifier.align(Alignment.TopEnd).padding(end = 12.dp), enabled = !placeOpen)
+                Visitor(visit, 132.dp, p["brass"], Modifier.align(Alignment.TopEnd).padding(end = catEdge(look).dp), enabled = !placeOpen)
             }
             // the dock: the phone's everyday five, on the look's glass
             Row(
