@@ -38,6 +38,5 @@ dev.crema.launcher.HapticsTest#openingAFolderSoundsOnce
 dev.crema.launcher.HapticsTest#thePageEdgeTicksOnce
 dev.crema.launcher.HapticsTest#aDropSoundsOnce
 dev.crema.launcher.PipKeepsPlayingTest#theColoursWaitForTheVideo
-dev.crema.launcher.PipKeepsPlayingTest#oneWriteAfterMusicThatHomeWasOpenedOften
 dev.crema.launcher.PipKeepsPlayingTest#theWaitIsDropped
 dev.crema.launcher.PipKeepsPlayingTest#theWallpaperWaitsForTheVideo

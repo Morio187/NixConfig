@@ -1,6 +1,3 @@
-dev.crema.launcher.PageBoundsTest#pagesFillTheScreenCentred
-dev.crema.launcher.PageBoundsTest#pagesOpenedFreshFillTheScreenCentred
-dev.crema.launcher.PageBoundsTest#pagesAtALargeFontFillTheScreenCentred
 dev.crema.launcher.PagesParityTest#eachHouseFamilyLookShowsItsOwnMarkers
 dev.crema.launcher.PensCentreTest#theCentreInGermanAtTheLargestFontCutsNothingOff
 dev.crema.launcher.PensLookTest#aSmallDrawingOfFillOnlyDraws

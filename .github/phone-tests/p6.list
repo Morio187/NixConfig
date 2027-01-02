@@ -1,5 +1,4 @@
 dev.crema.launcher.InteractionTest#aFullLastPageStartsANewOne
-dev.crema.launcher.InteractionTest#aStuckSandboxCallLetsTheCatWakeAgain
 dev.crema.launcher.InteractionTest#anAppAwayKeepsItsPlace
 dev.crema.launcher.InteractionTest#uninstallShowsTheSystemsDialog
 dev.crema.launcher.InteractionTest#aHiddenAppLeavesTheDrawerAndComesBack

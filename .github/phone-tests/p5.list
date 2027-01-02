@@ -3,8 +3,6 @@ dev.crema.launcher.InteractionTest#nightLightOpensAndroidsPage
 dev.crema.launcher.InteractionTest#pinnedShortcutsConfirmAndFromTheMenu
 dev.crema.launcher.InteractionTest#syncPageSaysWhereItStandsAndUnpairsOnASecondTap
 dev.crema.launcher.InteractionTest#aFolderTakesItsKeyboardAndBlurWhenItGoes
-dev.crema.launcher.InteractionTest#catsPlaceOpensPlaysAndCloses
-dev.crema.launcher.InteractionTest#everyLookPicks
 dev.crema.launcher.InteractionTest#screenTimeListsTodaysApps
 dev.crema.launcher.InteractionTest#backOnBareHomeKeepsHome
 dev.crema.launcher.InteractionTest#carryingOneCopyLeavesTheOthers

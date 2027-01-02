@@ -59,11 +59,16 @@ gone() { ! kill -0 $E 2>/dev/null || [ "$(cat "$O/rc" 2>/dev/null)" = 255 ]; }
 # class#test of every test that came to an end (or, with "last", of the one that was running)
 ran() { awk -v w="$1" '/STATUS: class=/{c=$0; sub(/.*class=/,"",c)} /STATUS: test=/{t=$0; sub(/.*test=/,"",t)} /STATUS_CODE: 1$/{l=c"#"t} /STATUS_CODE: (0|-[1-4])$/{if (w!="last") print c"#"t; l=""} END{if (w=="last" && l) print l}' "$O/$part.raw"; }
 : > "$O/slow"
-up swiftshader
+# p12 and p13 hold the tests whose drawings crash the fast mode: in the slow one from the start, no restarts
+case $part in p12|p13) mode=swangle;; *) mode=swiftshader;; esac
+up $mode
 if [ "$part" = tail ]; then
   # the tail's tests change the phone's colours, accounts or permissions, so each gets a run of its own, as on the laptop
   while read -r c; do one "$c" </dev/null; done < "$list"
   ! gone || { echo "tail: THE EMULATOR CRASHED"; exit 4; }
+elif [ $mode = swangle ]; then
+  cp "$list" "$O/slow"; one "$(paste -sd, "$list")"
+  ! gone || { echo "$part: THE EMULATOR CRASHED in the slow mode, in $(ran last)"; exit 4; }
 else
   # The emulator's fast software graphics crash on a few drawings. Such a test is done again in the slow mode, the rest goes on
   # in the fast one. Nothing counts as passed that has not passed once; a crash in the slow mode is a failure.

@@ -1,0 +1,4 @@
+dev.crema.launcher.PageBoundsTest#pagesFillTheScreenCentred
+dev.crema.launcher.PageBoundsTest#pagesOpenedFreshFillTheScreenCentred
+dev.crema.launcher.PageBoundsTest#pagesAtALargeFontFillTheScreenCentred
+dev.crema.launcher.InteractionTest#catsPlaceOpensPlaysAndCloses

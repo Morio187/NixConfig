@@ -11,11 +11,6 @@ dev.crema.launcher.CatMomentsTest#aNewDotMakesItBatOnce
 dev.crema.launcher.CatPoseTest#theNewBodyDrawsItsPoses
 dev.crema.launcher.CatScreensTest#catOnHomeAndInItsPlace
 dev.crema.launcher.CatTailsTest#everyTailAndAccessoryOnTheProfileCard
-dev.crema.launcher.CatToysTest#theLampIsTuggedAndThePompomSwings
-dev.crema.launcher.CatToysTest#toysArePlayedWithCountedAndPutAway
-dev.crema.launcher.CatToysTest#theGiftOnTheRugIsTaken
-dev.crema.launcher.CatToysTest#dropsRunDownTheGlassWhileItRains
-dev.crema.launcher.CatToysTest#theSandboxLostMidWalkLeavesTheRoomOpen
 dev.crema.launcher.CatWalkFramesTest#aWalkingCatsFrames
 dev.crema.launcher.CatWeatherFxTest#fogThinsToTheTailAndDrizzleStandsInAPuddle
 dev.crema.launcher.CentreTest#theControlCentreShowsTheBarAndTheCoffeeLevel

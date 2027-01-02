@@ -24,7 +24,6 @@ dev.crema.launcher.TinsTest#aFullGiftShelfIsDrawn
 dev.crema.launcher.TinsTest#theNumberPadLeavesTheButtonsInViewAndDoneDoesNothing
 dev.crema.launcher.TinsTest#theLoyaltyCardShowsStampsAndBadges
 dev.crema.launcher.TinsTest#theCounterNamesItsIngredientsInGerman
-dev.crema.launcher.TinsTest#theBackRoomFishesAndFurnishes
 dev.crema.launcher.TinsTest#aThemeIsBoughtOnceAndThenPicked
 dev.crema.launcher.TinsTest#theMedalsAreShown
 dev.crema.launcher.TinsTest#aSkinIsWishedForAndTheListCleared

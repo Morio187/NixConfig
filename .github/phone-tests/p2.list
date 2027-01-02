@@ -30,3 +30,4 @@ dev.crema.launcher.SendTextDeviceTest#theSharePageSendsOnlyOnTheTap
 dev.crema.launcher.SendTextDeviceTest#theNoteOpensTheSyncPageWithTheTexts
 dev.crema.launcher.SoundFilesTest#everySoundKeepsItsLengthAndStart
 dev.crema.launcher.SoundFilesTest#soundPoolLoadsEverySound
+dev.crema.launcher.InteractionTest#everyLookPicks
