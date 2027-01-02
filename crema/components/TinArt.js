@@ -347,38 +347,110 @@ const tins = {
         rim: 50, rx: RX, ry: RY
     }
 };
-// ---- the weather pools' tins: the café canister in the weather's enamel, its weather on the oval label, and a finial
-// of its own for the knob, so each reads by its top as well as its colour ----
-const cloud = (c, k) => G(`scale(${k})`, P("M-12 5C-17.500 5 -17.500 -3 -11.500 -3C-11.500 -10 -2.500 -11.500 0 -5.500C2 -11 11.500 -10 10.500 -3C16.500 -3.500 17.500 5 11.500 5Z", c, line(c), 1.6));
-const raindrop = c => P("M0 -6.500C3 -2 4.600 1 4.600 3.200A4.600 4.600 0 0 1 -4.600 3.200C-4.600 1 -3 -2 0 -6.500Z", c, line(c), 1.3);
-const BOLT = "M4 -13L-6 2H0.500L-4 13L8 -3H1.500Z";
+// ---- the weather pools' tins: each a thing of its own weather, its upper part the lid
+const WOOD = "#8a5a34", STONE = "#b9ab94", SNOW = "#f6fafc", GLASS = "#cfe4ec";
+const drift = (d, c) => P(d, c, line(c), 1.8);
+const cloud = (c, k) => G(`scale(${k})`, P("M-12 5C-17.500 5 -17.500 -3 -11.500 -3C-11.500 -10 -2.500 -11.500 0 -5.500C2 -11 11.500 -10 10.500 -3C16.500 -3.500 17.500 5 12 5Z", c, line(c), 1.6));
 function sun(r, rays) {
-    let s = "";
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = `M${n2((r + 2) * Math.sin(a))} ${n2(-(r + 2) * Math.cos(a))}L${n2((r + rays) * Math.sin(a))} ${n2(-(r + rays) * Math.cos(a))}`; s += P(d, null, "#a8661c", 4.4) + P(d, null, "#f6b23a", 2.4); }
-    return s + C(0, 0, r, "#ffd45a", "#a8661c", 1.6) + P(`M${-r * 0.55} ${-r * 0.2}C${-r * 0.5} ${-r * 0.55} ${-r * 0.2} ${-r * 0.7} ${r * 0.1} ${-r * 0.7}`, null, "#fff7c8", 1.6);
-}
-function flake(r, c, ink) { // six arms, each with a pair of side twigs
-    const pt = (x, y, t) => n2(x * Math.cos(t) - y * Math.sin(t)) + " " + n2(x * Math.sin(t) + y * Math.cos(t));
     let d = "";
-    for (let i = 0; i < 6; i++) { const t = i * Math.PI / 3; d += `M0 0L${pt(0, -r, t)}M${pt(0, -r * 0.55, t)}L${pt(-r * 0.3, -r * 0.8, t)}M${pt(0, -r * 0.55, t)}L${pt(r * 0.3, -r * 0.8, t)}`; }
-    return P(d, null, ink, 4) + P(d, null, c, 2);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; d += `M${n2(Math.cos(a) * (r + 2.4))} ${n2(Math.sin(a) * (r + 2.4))}L${n2(Math.cos(a) * (r + 2.4 + rays))} ${n2(Math.sin(a) * (r + 2.4 + rays))}`; }
+    return P(d, null, line(GOLD), 4) + P(d, null, GOLD, 2.2) + C(0, 0, r, "#f6c445", line(GOLD), 1.6);
 }
 const WXTIN = {
-    clear: ["#d9a032", sun(7, 8), sun(5, 5.500)],
-    partly: ["#6f9cc4", G("translate(6 -5)", sun(6, 6)) + G("translate(-3 4)", cloud("#ffffff", 1)), G("translate(4 -3)", sun(4, 4)) + G("translate(-2 2)", cloud("#ffffff", 0.62))],
-    cloudy: ["#5f6874", G("translate(6 -6)", cloud("#c8ced6", 0.8)) + G("translate(-3 3)", cloud("#f2f4f6", 1.05)), cloud("#e4e8ec", 0.78)],
-    fog: ["#b9b5a6", G("translate(0 -6)", cloud("#e4e4de", 0.9)) + P("M-17 4Q-12 1.500 -7 4T3 4T13 4M-14 10Q-9 7.500 -4 10T6 10T16 10", null, "#6a6a62", 3.6) + P("M-17 4Q-12 1.500 -7 4T3 4T13 4M-14 10Q-9 7.500 -4 10T6 10T16 10", null, "#f4f4ee", 1.8),
-        P("M-11 -2Q-7 -4.500 -3 -2T5 -2T11 -2M-11 3Q-7 0.500 -3 3T5 3T11 3", null, "#4a4a44", 3.6) + P("M-11 -2Q-7 -4.500 -3 -2T5 -2T11 -2M-11 3Q-7 0.500 -3 3T5 3T11 3", null, "#eeeee6", 1.8)],
-    drizzle: ["#5f93a8", G("translate(0 -5)", cloud("#e4ecf0", 0.95)) + P("M-7 7L-8.500 11M0 8L-1.500 12M7 7L5.500 11", null, "#2a5a70", 2.6),
-        [-5, 0, 5].map((x, i) => G(`translate(${x} ${i === 1 ? -2 : 1}) scale(0.5)`, raindrop("#8fc8e0"))).join("")],
-    rain: ["#3a6694", G("translate(0 -7)", cloud("#d8e2ee", 1)) + [-8, 0, 8].map((x, i) => G(`translate(${x} ${i % 2 ? 9 : 7}) scale(0.62)`, raindrop("#4f9ad8"))).join(""), G("scale(1.05)", raindrop("#5fa8e6"))],
-    snow: ["#eef2f8", flake(14, "#ffffff", "#5a7290"), flake(8.500, "#ffffff", "#4a6280")],
-    storm: ["#3b3658", G("translate(0 -6)", cloud("#5a5672", 1.05)) + G("translate(1 8) scale(0.7)", P(BOLT, "#ffd23a", "#7a4a10", 1.8)), G("scale(0.82)", P(BOLT, "#ffd23a", "#7a4a10", 1.8))]
+    // a sundial: a round plate with hour lines and a raised fin that throws a shadow, on a short turned stone pedestal
+    clear: {
+        c: "#d9a032", rim: 62, rx: 27, ry: 6, foot: 66,
+        body: () => `<defs>${metal("wall", STONE, 26, 94)}</defs>`
+            + P(band(122, 131, 40, 7), "url(#wall)", line(STONE), 2.4) + P("M34 62C34 78 46 80 46 94C46 106 34 108 32 122A28 6 0 0 0 88 122C86 108 74 106 74 94C74 80 86 78 86 62A26 6 0 0 1 34 62Z", "url(#wall)", line(STONE), 2.4)
+            + P(band(91, 97, 16, 3.5), "url(#wall)", line(STONE), 1.8) + P("M40 116C41 110 47 108 50 103", null, lit(STONE, 0.6), 1.8, 'opacity="0.8"'),
+        lid: c => `<defs>${metal("skirt", c, 6, 114)}${grad("top", [[0, lit(c, 0.6)], [0.5, lit(c, 0.2)], [1, deep(c, 0.2)]], 20, 34, 100, 62)}</defs>`
+            + P("M6 48V55A54 15 0 0 0 114 55V48Z", "url(#skirt)", line(c), 2.4) + E(60, 48, 54, 15, "url(#top)", line(c), 2.4) + E(60, 48, 46, 12, null, line(c), 1.3)
+            + P([-80, -58, -36, -14, 14, 36, 58, 80].map(a => { const r = (a + 90) * Math.PI / 180; return `M${n2(60 + 36 * Math.cos(r))} ${n2(48 + 9.2 * Math.sin(r))}L${n2(60 + 44 * Math.cos(r))} ${n2(48 + 11.3 * Math.sin(r))}`; }).join(""), null, line(c), 2)
+            + P("M42 51L84 43L98 50Z", deep(c, 0.42), null, 0, 'opacity="0.7"')
+            + P("M40 51L80 10L84 44Z", lit(c, 0.3), line(c), 2.4) + P("M54 46L75 24L77 41Z", deep(c, 0.3), line(c), 1.6) + P("M43 47L78 12", null, lit(c, 0.8), 1.4)
+    },
+    // a weather house: two doorways under a steep roof, the sun come out of the left one, the cloud waiting in the right
+    partly: {
+        c: "#6f9cc4", rim: 64, rx: 34, ry: 2.5, foot: 68,
+        body: () => { const w = "#efe2c6"; return `<defs>${metal("wall", w, 22, 98, 0.6)}${metal("trim", WOOD, 12, 108)}</defs>`
+            + P("M24 62H96V126H24Z", "url(#wall)", line(WOOD), 2.4) + P("M24 82H96M24 102H96", null, deep(w, 0.25), 1.2)
+            + [42, 78].map(x => P(`M${x - 13} 126V88A13 13 0 0 1 ${x + 13} 88V126Z`, "#4a3222", line(WOOD), 2.4)).join("")
+            + G("translate(42 104) scale(0.95)", sun(6, 3.4)) + P("M42 114V125", null, line(GOLD), 2.6) + G("translate(78 106) scale(0.72)", cloud("#dfe8f0", 1)) + P("M78 110V125", null, "#8a98a6", 2.6)
+            + P("M12 124H108V134H12Z", "url(#trim)", line(WOOD), 2.4) + P("M15 127H105", null, lit(WOOD, 0.45), 1.3); },
+        lid: c => `<defs>${grad("roof", [[0, lit(c, 0.45)], [0.5, c], [1, deep(c, 0.3)]], 20, 20, 104, 70)}</defs>`
+            + P("M80 20H92V46H80Z", "#a8553e", "#3c1710", 2.2) + P("M77 15H95V21H77Z", "#c0694e", "#3c1710", 2)
+            + P("M60 8L113 62L105 71L60 27L15 71L7 62Z", "url(#roof)", line(c), 2.6) + P("M60 27L98 64H22Z", "#e6d5b2", line(WOOD), 2.2) + P("M60 11.500L110 62", null, deep(c, 0.3), 1.2) + P("M58 13L11 61", null, lit(c, 0.75), 1.5)
+            + C(60, 49, 6.5, "#4a3222", line(WOOD), 2)
+    },
+    // a cloud for a balloon, a wicker basket on three ropes under it
+    cloudy: {
+        c: "#8f9cab", rim: 96, rx: 25, ry: 5, foot: 100,
+        body: () => { const w = "#c08a4a"; let s = `<defs>${metal("wall", w, 35, 85)}</defs>` + P("M35 96A25 5 0 0 0 85 96L80 130A20 5 0 0 1 40 130Z", "url(#wall)", line(w), 2.4);
+            for (let y = 106; y < 130; y += 7) s += P(`M${n2(36.5 + (y - 100) * 0.14)} ${y}A24 5 0 0 0 ${n2(83.5 - (y - 100) * 0.14)} ${y}`, null, deep(w, 0.4), 1.5);
+            return s + P("M45 101L47 133M53 102L54 134M60 102V135M67 102L66 134M75 101L73 133", null, deep(w, 0.4), 1.5) + P(hoop(97, 25, 5), null, line(w), 5.4) + P(hoop(97, 25, 5), null, lit(w, 0.35), 2.8); },
+        lid: () => { const w = "#e9eef3"; return P("M32 60L36 96M88 60L84 96M60 62V100", null, line(WOOD), 3.4) + P("M32 60L36 96M88 60L84 96M60 62V100", null, "#d8b98a", 1.6)
+            + `<defs>${grad("puff", [[0, "#ffffff"], [0.55, w], [1, "#a9b6c4"]], 40, 8, 70, 72)}</defs>`
+            + P("M24 68A20 20 0 0 1 20 29A25 25 0 0 1 62 15A22 22 0 0 1 97 29A20 20 0 0 1 96 68Z", "url(#puff)", "#4b5865", 2.6)
+            + P("M30 60A12 12 0 0 0 50 60M56 61A12 12 0 0 0 78 60M44 27A14 14 0 0 1 60 28", null, "#8e9dac", 2) + P("M17 34A13 13 0 0 1 24 31.500M42 14A18 18 0 0 1 55 15", null, "#ffffff", 2.4); }
+    },
+    // a lighthouse, its banded tower rising out of a fog bank, its lamp room the lid
+    fog: {
+        c: "#b9b5a6", rim: 47, rx: 15, ry: 3.5, foot: 52,
+        body: () => { const w = "#f2ede0", r = "#b8452f", at = y => 15 + (y - 47) * 0.1; const ring = (y1, y2, c) => P(`M${n2(60 - at(y1))} ${y1}A${n2(at(y1))} 3.500 0 0 0 ${n2(60 + at(y1))} ${y1}L${n2(60 + at(y2))} ${y2}A${n2(at(y2))} 3.500 0 0 1 ${n2(60 - at(y2))} ${y2}Z`, `url(#${c === r ? "red" : "wall"})`, line(r), 2);
+            return `<defs>${metal("wall", w, 38, 82)}${metal("red", r, 38, 82)}</defs>` + ring(47, 65, w) + ring(65, 83, r) + ring(83, 101, w) + ring(101, 128, r)
+            + P("M57 72h6v7h-6Z", "#3a1a12") + P("M56 90h7v8h-7Z", "#4a4438")
+            + drift("M10 134C2 130 5 117 17 118C18 107 34 105 40 113C47 104 62 106 66 114C73 106 88 107 91 116C103 112 114 122 110 134Z", "#dfe1de") + P("M18 127Q28 122 38 127T58 127M66 124Q76 119 86 124T102 125", null, "#a7aaa6", 2.2); },
+        lid: () => { const i = "#3f4a52"; return `<defs>${grad("dome", [[0, lit("#b8452f", 0.45)], [0.5, "#b8452f"], [1, deep("#b8452f", 0.35)]], 46, 8, 76, 26)}${radial("lamp", [[0, "#fff8d8"], [0.5, "#ffe08a"], [1, "#e0a53a"]], 60, 32, 14)}</defs>`
+            + P("M49 22H71V43H49Z", "url(#lamp)", i, 2.4) + P("M56 22V43M64 22V43", null, i, 1.6)
+            + P("M45 23Q47 8 60 7Q73 8 75 23Z", "url(#dome)", line("#b8452f"), 2.4) + C(60, 5.5, 3, GOLD, line(GOLD), 1.5)
+            + P("M40 43H80V49H40Z", "#5a6770", i, 2.2) + P("M41 43V34H79V43M50.500 34V43M69.500 34V43", null, i, 1.8); }
+    },
+    // a watering can, drops falling from its rose
+    drizzle: {
+        c: "#5f93a8", rim: 56, rx: 27, ry: 6, foot: 60,
+        body: c => G("translate(-6 0)", `<defs>${metal("wall", c, 34, 98)}${metal("rose", "#d1a04a", 2, 26)}</defs>`
+            + P("M92 64C118 58 122 104 95 112", null, line(c), 9) + P("M92 64C118 58 122 104 95 112", null, lit(c, 0.2), 4.6)
+            + P("M40 120L23 64", null, line(c), 15) + P("M40 120L23 64", null, c, 10.4) + P("M34 112L22 66", null, lit(c, 0.6), 1.8)
+            + P("M39 56A27 6 0 0 0 93 56L98 128A32 7 0 0 1 34 128Z", "url(#wall)", line(c), 2.4) + P("M36.500 92A30 6.500 0 0 0 95.500 92M37.500 78A29 6.500 0 0 0 94.500 78", null, deep(c, 0.35), 1.6)
+            + P("M11 65L30 55L25 45Q14 49 10 59Z", "url(#rose)", line("#d1a04a"), 2.2)
+            + [[11, 79], [14, 94], [9, 109]].map(([x, y]) => G(`translate(${x + 3} ${y}) scale(0.6)`, raindrop("#8fc8e0"))).join("")),
+        lid: c => G("translate(-6 0)", P("M50 50C50 22 82 22 82 50", null, line(c), 8.4) + P("M50 50C50 22 82 22 82 50", null, lit(c, 0.25), 4.4)
+            + `<defs>${metal("skirt", c, 37, 95)}</defs>` + P("M37 51V57A29 6.500 0 0 0 95 57V51Z", "url(#skirt)", line(c), 2.2) + E(66, 51, 29, 6.5, lit(c, 0.25), line(c), 2.2) + E(66, 51, 22, 4.4, null, deep(c, 0.35), 1.4))
+    },
+    // a rubber boot in a puddle, a cork stopper in its shaft
+    rain: {
+        c: "#e0b02e", rim: 26, rx: 23, ry: 5, foot: 30,
+        body: c => `<defs>${metal("wall", c, 34, 86)}${grad("toe", [[0, lit(c, 0.55)], [0.45, c], [1, deep(c, 0.3)]], 12, 84, 30, 126)}</defs>`
+            + E(57, 131, 54, 6, "#6fa6cc", "#274e6c", 1.8) + P("M8 132Q14 129 22 131M92 133Q99 133 103 130", null, "#d6ecf8", 1.6)
+            + P("M37 26A23 5 0 0 0 83 26V92Q83 100 85 118H4Q2 96 21 91Q37 87 37 72Z", "url(#wall)", line(c), 2.6) + P("M6 116Q5 98 22 93Q33 90 37 82Q44 100 31 116Z", "url(#toe)")
+            + P("M2 117H87V129H67V125H44V129H2Z", "#4a3a2c", "#1d130c", 2.2) + P("M37 27V39A23 5 0 0 0 83 39V27", lit(c, 0.3), line(c), 2) + P("M12 104Q14 97 22 96", null, "#fff8dc", 2.6) + P("M44 48V78", null, "#fff8dc", 2.4, 'opacity="0.8"')
+            + P("M56 62Q68 66 81 62M56 72Q68 76 81 72", null, deep(c, 0.3), 1.6),
+        lid: () => { const k = "#c99a62"; return `<defs>${metal("skirt", k, 38, 82)}</defs>` + P("M40 14L42 30A18 4 0 0 0 78 30L80 14Z", "url(#skirt)", line(k), 2.2) + E(60, 14, 20, 5, lit(k, 0.3), line(k), 2.2) + P("M50 13h3M58 15.500h4M67 12.500h3M47 22h2M56 26h3M70 21h3", null, deep(k, 0.4), 1.8); }
+    },
+    // a snow globe's glass over a low wide base: a small house in deep snow under it, flakes in the air
+    snow: {
+        c: "#4f6f96", rim: 104, rx: 40, ry: 8, foot: 108,
+        body: c => `<defs>${metal("wall", c, 8, 112)}</defs>` + P("M20 104A40 8 0 0 0 100 104L112 122V130A52 8 0 0 1 8 130V122Z", "url(#wall)", line(c), 2.6) + P("M9 122A52 8 0 0 0 111 122", null, lit(c, 0.55), 1.8)
+            + E(60, 104, 40, 8, SNOW, "#5f7488", 2) + P("M46 74H76V103H46Z", "#a8553e", "#3c1710", 2.2) + P("M41 77L61 56L81 77Z", SNOW, "#5f7488", 2.4) + P("M66 58V49H73V66", "#8a4230", "#3c1710", 2) + P("M52 82H60V90H52Z", "#ffd76a", "#3c1710", 1.6) + P("M65 84H72V103H65Z", "#5a3420", "#3c1710", 1.6)
+            + drift("M21 104Q32 94 46 99Q60 104 74 98Q90 93 99 104Q80 113 60 112Q38 112 21 104Z", SNOW),
+        lid: () => `<defs>${radial("ball", [[0, "#ffffff", 0.05], [0.7, "#dcebf4", 0.14], [0.92, "#b4cddd", 0.42], [1, "#8fb0c6", 0.6]], 60, 58, 50)}</defs>`
+            + P("M24 103A50 50 0 1 1 96 103A40 8 0 0 1 24 103Z", "url(#ball)", "#4a667c", 2.6) + P("M20 50Q24 28 42 19", null, "#ffffff", 4.6, 'opacity="0.9"') + P("M17 62V60", null, "#ffffff", 4, 'opacity="0.9"')
+            + [[38, 40], [54, 28], [76, 33], [88, 52], [30, 66], [90, 76], [64, 44], [37, 84], [84, 90]].map(([x, y], i) => C(x, y, i % 3 ? 2.1 : 2.9, "#ffffff", "#7f9bb0", 0.9)).join("")
+    },
+    // a storm glass: a slim drop of glass on a small wooden foot, feathered crystals standing in its water
+    storm: {
+        c: "#3b3658", rim: 112, rx: 21, ry: 5, foot: 117,
+        body: () => `<defs>${metal("wall", WOOD, 26, 94)}</defs>` + P("M39 112A21 5 0 0 0 81 112L84 120A34 7 0 0 1 94 126V130A34 7 0 0 1 26 130V126A34 7 0 0 1 36 120Z", "url(#wall)", line(WOOD), 2.6) + P("M27 126A33 7 0 0 0 93 126", null, lit(WOOD, 0.5), 1.6),
+        lid: () => { const d = "M60 4C61 26 92 56 92 82C92 100 82 112 60 115C38 112 28 100 28 82C28 56 59 26 60 4Z"; const fern = (x, y, h, r) => G(`translate(${x} ${y}) rotate(${r})`, P(`M0 0V${-h}` + [0.25, 0.42, 0.58, 0.74, 0.88].map(k => `M0 ${n2(-h * k)}l${n2(-h * (1 - k) * 0.5 - 2)} ${-4}M0 ${n2(-h * k)}l${n2(h * (1 - k) * 0.5 + 2)} ${-4}`).join(""), null, "#ffffff", 2.2));
+            return `<defs>${grad("glass", [[0, "#eef6fa", 0.95], [0.4, GLASS, 0.9], [1, "#8fb2c4", 0.95]], 34, 30, 90, 110)}${grad("water", [[0, "#9cc0d6"], [1, "#4f7f9e"]], 60, 66, 60, 114)}</defs>`
+                + P(d, "url(#glass)") + P("M31.500 70Q46 74 60 70T88.500 70C93 84 93 98 80 108Q60 119 40 108C27 98 27 84 31.500 70Z", "url(#water)")
+                + P("M36 104Q46 96 60 100Q76 95 84 104Q72 114 60 114Q46 113 36 104Z", "#eaf3f8") + fern(47, 102, 25, -12) + fern(60, 102, 36, 3) + fern(74, 102, 22, 16)
+                + P(d, null, "#3f5b6c", 2.8) + P("M36 84C36 66 48 52 54 38", null, "#ffffff", 3.4, 'opacity="0.9"'); }
+    }
 };
-for (const k in WXTIN) {
-    const [col, emblem, finial] = WXTIN[k];
-    tins["wx-" + k] = { c: col, body: c => bellied(c, CREAM, deep(c, 0.5)) + G("translate(60 85) scale(1.15)", emblem), lid: c => belliedLid(c, G("translate(60 14) scale(1.4)", finial)), rim: 42, rx: 36, ry: 8 };
-}
+const raindrop = c => P("M0 -6.500C3 -2 4.600 1 4.600 3.200A4.600 4.600 0 0 1 -4.600 3.200C-4.600 1 -3 -2 0 -6.500Z", c, line(c), 1.3);
+for (const k in WXTIN)
+    tins["wx-" + k] = WXTIN[k];
 const of = id => tins[id] ?? tins.main;
 
 function doc(inner, w, h) {
@@ -394,7 +466,7 @@ function tin(id, part) {
 }
 // how far down each lid reaches, so it can come to rest on the floor the tin stands on (y 135)
 const foot = { halloween: 63, valentine: 78, easter: 82, lunar: 77, midsummer: 58, birthday: 81, christmas: 62 };
-const drop = id => 135 - (foot[id] ?? 56);
+const drop = id => 135 - (foot[id] ?? of(id).foot ?? 56);
 const rimOf = id => { const t = of(id); return { y: t.rim, rx: t.rx, ry: t.ry }; };
 
 // ---- the tiers' seals (100 × 100): each its own shape, metal and mark; worth more, cut richer ----
