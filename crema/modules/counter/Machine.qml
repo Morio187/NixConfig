@@ -7,7 +7,8 @@ import "../../services/Counter.js" as K
 // The espresso machine: with a weighed handle locked in (GrindStation), hold it and the pressure needle sweeps up
 // and back; let go inside the green for a good shot (pulled gives where it stopped, 0..1). The glass goes on its
 // drip tray, under the spout at trayX / trayY; the shot runs down to streamTo. A second machine bought on the board
-// shows as a second group head.
+// shows as a second group head and a small castle grown out of the top; the wider gauge as a yellow case round the dial,
+// the frother as an arm with its fingers on the steam knob.
 Prop {
     id: root
 
@@ -17,6 +18,8 @@ Prop {
     property string hint: "" // why it will not pull, shown on the tag
     property real streamTo: trayY // where the shot lands: the drink's surface
     property var sweet: K.SWEET // the green on the gauge, wider with the upgrade
+    property bool geiger: false // the dial's yellow case
+    property bool arm: false // the helper arm
     property bool steaming: false // the knob open, the wand in the pitcher's milk
     signal pulled(real g)
 
@@ -57,6 +60,13 @@ Prop {
         pulled(g);
     }
     onCanceled: sweep.stop()
+
+    Drawn {
+        visible: root.twin
+        name: "machine"
+        x: 170
+        y: -99
+    }
 
     // the body: brushed steel, with the cup warmer on top
     Rectangle {
@@ -123,7 +133,7 @@ Prop {
         color: "#6f675e"
     }
     Repeater {
-        model: 2
+        model: root.twin ? 1 : 2
         Rectangle {
             required property int index
             x: 70 + index * 150
@@ -206,6 +216,12 @@ Prop {
     }
 
     // the pressure gauge
+    Drawn {
+        visible: root.geiger
+        name: "gauge"
+        x: dial.x - 16
+        y: dial.y - 10
+    }
     Item {
         id: dial
         x: (root.artWidth - width) / 2
@@ -267,6 +283,7 @@ Prop {
             radius: 5
             color: "#3a271a"
         }
+        Drawn { visible: root.geiger; name: "glass" }
     }
 
     // the group heads and the portafilter in the first
@@ -344,5 +361,12 @@ Prop {
                 }
             }
         }
+    }
+
+    Drawn {
+        visible: root.arm
+        name: "frother"
+        x: 277
+        y: 17
     }
 }

@@ -697,6 +697,8 @@ Scope {
                             id: machine
                             anchors.bottom: parent.bottom
                             twin: Svc.Counter.owned("machine") > 0
+                            geiger: Svc.Counter.level("gauge") > 0
+                            arm: Svc.Counter.level("frother") > 0
                             sweet: K.sweet(Svc.Counter.st)
                             steaming: pitcher.steaming
                             locked: root.locked
