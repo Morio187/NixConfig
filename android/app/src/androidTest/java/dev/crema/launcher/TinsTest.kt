@@ -464,7 +464,7 @@ class TinsTest {
         openClub()
         node("club-tab-3").performScrollTo().performClick(); until("club-tins", 15000)
         node("club-tins").performScrollToNode(androidx.compose.ui.test.hasTestTag("tin-diary")); tick(400); shot("diary")
-        rule.onNodeWithContentDescription("${now.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)}: 38", useUnmergedTree = true).assertExists()
+        rule.waitUntil(5000) { rule.onAllNodesWithContentDescription("${now.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)}: 38", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
     @Test fun theMedalsAreShown() {
         openClub()

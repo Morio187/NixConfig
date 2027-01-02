@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# run.sh <part>: one part of the phone tests on a fresh emulator; run inside `nix develop path:android`, from android/.
+# run.sh <part> [graphics mode]: one part of the phone tests on a fresh emulator; run inside `nix develop path:android`, from android/.
 # The steps are the laptop's own (setup, then one instrument call); only the machine differs.
 set -eo pipefail
-part=$1; A="adb -s emulator-5580"; P=dev.crema.launcher; O=$PWD/../out; mkdir -p "$O"
+part=$1; G=${2:-swiftshader}; A="adb -s emulator-5580"; P=dev.crema.launcher; O=$PWD/../out; mkdir -p "$O"
 D=~/.android/avd/crema36.avd; mkdir -p "$D"
 printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-36\n' "$D" > ~/.android/avd/crema36.ini
 cat > "$D/config.ini" <<C
@@ -22,7 +22,7 @@ image.sysdir.1=system-images/android-36/google_apis/x86_64/
 tag.id=google_apis
 vm.heapSize=256M
 C
-emulator -avd crema36 -port 5580 -gpu swiftshader_indirect -memory 4096 -no-snapshot -no-window -no-audio -no-boot-anim > "$O/emulator.log" 2>&1 &
+emulator -avd crema36 -port 5580 -gpu "$G" -memory 4096 -no-snapshot -no-window -no-audio -no-boot-anim > "$O/emulator.log" 2>&1 & E=$!
 for _ in $(seq 150); do [ "$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 4; done
 [ "$($A shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { echo "the emulator did not boot"; tail -30 "$O/emulator.log"; exit 3; }
 echo "booted after ${SECONDS}s"; sleep 20
@@ -53,6 +53,8 @@ one() {
 }
 # the tail's tests change the phone's colours, accounts or permissions, so each gets a run of its own, as on the laptop
 if [ "$part" = tail ]; then while read -r c; do one "$c" </dev/null; done < "$list"; else one "$(paste -sd, "$list")"; fi
+# adb waits for ever for an emulator that is gone
+{ kill -0 $E 2>/dev/null && [ "$(cat "$O/rc" 2>/dev/null)" != 255 ]; } || { msg="$part: THE EMULATOR CRASHED after $((SECONDS - t))s, last: $(tail -2 "$O/$part.times" | paste -sd' ')"; echo "$msg"; echo "$msg" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; exit 4; }
 $A logcat -d -b crash > "$O/crash.txt" || true
 $A logcat -d -v time > "$O/logcat.txt" || true
 # passed: 0; failed: -1, -2; skipped: -3, -4
