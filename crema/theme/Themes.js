@@ -204,7 +204,12 @@ const shaped = [
     { id: "towereve", name: "Tower on Christmas Eve", price: 1800, about: "An air duct along the ceiling, windows lit floor by floor and a lift that waits.", aboutDe: "Ein Lüftungsschacht unter der Decke, Fenster, die Etage für Etage angehen, und ein wartender Aufzug." },
     { id: "weallfloat", name: "We all float", price: 1800, about: "A wet kerb, rain in the gutter and a paper boat on its way to the drain.", aboutDe: "Ein nasser Bordstein, Regen im Rinnstein und ein Papierboot auf dem Weg zum Gully." },
     { id: "arena", name: "Arena sand", price: 1800, about: "Sand, a broken column and ears of wheat between you and home.", aboutDe: "Sand, eine zerbrochene Säule und Ähren zwischen dir und daheim." },
-    { id: "biscuits", name: "Biscuits with the boss", price: 1700, about: "A corner flag, fresh chalk on the grass and a pink box every morning.", aboutDe: "Eine Eckfahne, frische Kreide auf dem Rasen und jeden Morgen eine rosa Schachtel." }
+    { id: "biscuits", name: "Biscuits with the boss", price: 1700, about: "A corner flag, fresh chalk on the grass and a pink box every morning.", aboutDe: "Eine Eckfahne, frische Kreide auf dem Rasen und jeden Morgen eine rosa Schachtel." },
+    { id: "checkmate", name: "Mate in two", price: 1800, about: "A wooden box with honest corners, a strip of inlay and a king that can fall.", aboutDe: "Ein Holzkasten mit ehrlichen Ecken, ein Streifen Intarsie und ein König, der fallen kann." },
+    { id: "settlers", name: "Wood for wheat", price: 1700, about: "Six-sided fields by the sea, a road of painted sticks and a house that wants to be a town.", aboutDe: "Sechseckige Felder am Meer, eine Straße aus bunten Stäbchen und ein Haus, das Stadt werden will." },
+    { id: "furyroast", name: "Chrome and coffee", price: 1900, about: "Spikes on the plate, tracks in the sand and a little chrome for the big day.", aboutDe: "Stacheln auf dem Blech, Spuren im Sand und etwas Chrom für den großen Tag." },
+    { id: "byorder", name: "By order of the barista", price: 1800, about: "Factory roofs over the canal, a white rail and a horse you should not bet on.", aboutDe: "Fabrikdächer über dem Kanal, eine weiße Bande und ein Pferd, auf das du nicht setzen solltest." },
+    { id: "yellowsuit", name: "Yellow and black", price: 1900, about: "One clean cut, swept stones in the snow and the knock of bamboo.", aboutDe: "Ein sauberer Schnitt, freigefegte Steine im Schnee und das Klacken von Bambus." }
 ];
 for (const t of shaped)
     list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
@@ -302,14 +307,16 @@ const worlds = {
         pip: "hp",
         pieces: ["#e8602c", "#3a86e0", "#4aa84a", "#f2c418", "#d8508a", "#6ad0d8", "#b8b098"] },
     // the maze: double blue walls, a pellet grid, dots for icons; tickets are eaten a bite at a time
-    powerpellet: { round: 1.6, border: 1, solid: true, display: "Pixel Code", ui: "Pixel Code", caps: true, track: 2, weight: 900,
+    powerpellet: { outline: "warptunnel", button: "warptunnel", slider: "pelletrow", switch: "balltop",
+        round: 1.6, border: 1, solid: true, display: "Pixel Code", ui: "Pixel Code", caps: true, track: 2, weight: 900,
         sizes: { small: 11, body: 12, label: 13, title: 16, large: 22, huge: 40, clock: 104 },
         texture: "pellets", glyphs: "maze", cursor: "maze", steps: 4, signature: "chomp", edge: "straight", shadow: "hard",
-        enter: "slide", frame: "maze", trim: "double",
+        enter: "slide", frame: "maze",
         pip: "pellet",
         pieces: ["#ff3b3b", "#ff9ad8", "#3ae0f0", "#ffa83a", "#ffd400", "#2a3ae8"] },
     // speed: cobalt and gold, italic heavy type, leaning trace icons in gold rings, a ticket gone in a streak
-    blueblur: { round: 1.2, border: 2, solid: true, display: "Kanit", ui: "Kanit", slant: true, weight: 800, caps: true,
+    blueblur: { outline: "quarterpipe", button: "quarterpipe", slider: "boostpads", switch: "springpad",
+        round: 1.2, border: 2, solid: true, display: "Kanit", ui: "Kanit", slant: true, weight: 800, caps: true,
         texture: "checker", glyphs: "rings", cursor: "rings", signature: "dash", shadow: "hard", enter: "dash", frame: "ring",
         pip: "ring",
         pieces: ["#ffc62a", "#2a5cf0", "#e8302a", "#2fbf5a", "#ff8a2a", "#9a5cf0", "#22c8e0"] },
@@ -337,9 +344,10 @@ const worlds = {
         pieces: ["#ff9a2e", "#3aa0ff", "#e8ecef", "#5a626c", "#ffd23a", "#c8d0d8"] },
     // an eighties dashboard: brushed steel plates with screws, a condensed gothic and a terminal face, stamped
     // icons, lamps for tables, two burning tyre tracks under every popup; a ticket hits speed and is gone in a flash
-    fluxtime: { round: 0.2, border: 2, bevel: true, solid: true, display: "League Gothic", ui: "IBM 3270", caps: true, track: 1,
+    fluxtime: { outline: "clockgable", button: "clockgable", slider: "firetracks", switch: "amp",
+        round: 0.2, border: 2, bevel: true, solid: true, display: "League Gothic", ui: "IBM 3270", caps: true, track: 1,
         texture: "brushed", glyphs: "flux", cursor: "flux", signature: "jump", edge: "straight", shadow: "hard",
-        press: "drop", enter: "slide", frame: "plate", trim: "tracks", pip: "lamp",
+        press: "drop", enter: "slide", frame: "plate", pip: "lamp",
         pieces: ["#ff8a1e", "#ff3b2a", "#4aff6a", "#ffb000", "#c8ccd2", "#3a8aff"] },
     // a junk world: corrugated rust, stencil heavy headings over typed manifests, engraved icons on crates,
     // hazard stripes; a ticket is compacted into a cube and dropped, and a table with windows grows a sprout
@@ -467,7 +475,8 @@ const worlds = {
         pieces: ["#6aa83a", "#e8c060", "#a8743a", "#d86a3a", "#7ab8e0", "#f0e8d0"] },
     // an island park in the rain: park-sign capitals, ferns, faceted icons set in amber, eggs for tables;
     // panels slide in and a ticket shudders with heavy footsteps before it goes
-    islandpark: { round: 0.6, border: 2, solid: true, display: "Oswald", ui: "IBM Plex Sans", caps: true, track: 2, weight: 700,
+    islandpark: { outline: "cablefence", button: "cablefence", slider: "helix", switch: "goggles",
+        round: 0.6, border: 2, solid: true, display: "Oswald", ui: "IBM Plex Sans", caps: true, track: 2, weight: 700,
         texture: "fern", glyphs: "facet", cursor: "egg", signature: "tremor", edge: "straight", shadow: "hard", enter: "slide",
         frame: "amber", pip: "egg",
         pieces: ["#e89020", "#3f7a2a", "#c83a1e", "#e8d050", "#6a5a3a", "#f0ead8"] },
@@ -492,13 +501,15 @@ const worlds = {
         pieces: ["#0f6aa0", "#ffb46a", "#e8d8b8", "#3aa0d8", "#c8603a", "#f4f4ee"] },
     // an ice palace: glass that stays glass, frost, a thin italic, snowflake icons in blocks of ice; a ticket
     // frosts over and drops like an icicle
-    letitsnow: { display: "Fraunces 144pt", ui: "Lexend", slant: true, weight: 300,
+    letitsnow: { outline: "frostcurl", button: "frostcurl", slider: "sledrun", switch: "snowman",
+        display: "Fraunces 144pt", ui: "Lexend", slant: true, weight: 300,
         texture: "frost", glyphs: "flake", cursor: "snowflake", signature: "freeze", edge: "straight", frame: "ice", pip: "flake",
         pieces: ["#8ad0ff", "#ffffff", "#d8b4ff", "#4a8ad8", "#c8e8ff", "#ff9ab0"] },
     // ---- tv rooms ----
     // a cartoon town: fat outlines and hard shadows, a blue sky with clouds, sprinkle icons on iced donuts;
     // panels boing in and a ticket squashes, stretches and springs off the top
-    donutyellow: { round: 1.4, border: 2, solid: true, display: "Knewave", ui: "Nunito",
+    donutyellow: { outline: "coolingtowers", button: "coolingtowers", slider: "monorail", switch: "saxophone",
+        round: 1.4, border: 2, solid: true, display: "Knewave", ui: "Nunito",
         texture: "clouds", glyphs: "sprinkle", cursor: "donut", signature: "boing", edge: "straight", shadow: "hard", enter: "pop",
         frame: "donut", pip: "donut",
         pieces: ["#ff7ab0", "#ffd83a", "#7ac8ff", "#7ad07a", "#ff8a3a", "#f4f2ea"] },
@@ -821,7 +832,23 @@ const worlds = {
         outline: "drums", button: "drums", slider: "wheatrow", switch: "drawgate", pip: "grilledhelm" },
     // a corner flag and the chalk round it; a line drawn on grass; a box of biscuits; a whistle, a boot, a ball
     biscuits: { glyphs: "bootroom", round: 0, border: 1, solid: true, display: "Jost*", ui: "Lexend", weight: 700,
-        outline: "cornerflag", button: "cornerflag", slider: "chalkline", switch: "biscuitbox", pip: "leatherball" }
+        outline: "cornerflag", button: "cornerflag", slider: "chalkline", switch: "biscuitbox", pip: "leatherball" },
+    // group fourteen, two table games, two films and a series (plans/themes-g14.md)
+    // a cloth board hung over the corner; a strip of inlay, a bishop; a king that falls; tea, a park table, a knight
+    checkmate: { glyphs: "chessclub", round: 0, border: 1, solid: true, display: "Cormorant SC", ui: "EB Garamond", weight: 700,
+        outline: "clothboard", button: "clothboard", slider: "inlay", switch: "kingpiece", pip: "knightpiece" },
+    // six-sided tiles make the coast; painted sticks laid as a road, an ox cart; a house that grows; clay, ore, a wooded field
+    settlers: { glyphs: "harbourtown", round: 0, border: 1, solid: true, display: "Junicode", ui: "Spectral", weight: 700,
+        outline: "hexcoast", button: "hexcoast", slider: "roadsticks", switch: "housetown", pip: "hextree" },
+    // an armour plate with spikes welded on; a tyre's track in the sand, a tank lorry; a can of chrome spray; a jerrycan, a spare wheel, an engine
+    furyroast: { glyphs: "warrigyard", round: 0, border: 1, solid: true, display: "Antonio", ui: "Barlow Semi Condensed", weight: 700,
+        outline: "spikeplate", button: "spikeplate", slider: "treadtrack", switch: "spraycan", pip: "ventblock" },
+    // a factory's saw-tooth roof, lit from the north; a white racing rail, a horse at full gallop; a whisky glass; a pipe, a saddle, a flat cap
+    byorder: { glyphs: "canalworks", round: 0, border: 1, solid: true, display: "League Gothic", ui: "Goudy Bookletter 1911", weight: 400,
+        outline: "sawtooth", button: "sawtooth", slider: "racerail", switch: "tumbler", pip: "flatcap" },
+    // one clean cut through the card; stones swept of snow, a wooden sandal; a bamboo spout that tips; a lantern in snow, a flask, a sword at rest
+    yellowsuit: { glyphs: "snowgarden", round: 0, border: 1, solid: true, display: "Barlow Condensed", ui: "IBM Plex Sans Condensed", weight: 700,
+        outline: "cleancut", button: "cleancut", slider: "steppingstones", switch: "bamboospout", pip: "standsword" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -947,7 +974,12 @@ const props = {
     towereve: { emblem: "prop_liftdoors", tool: "prop_radiohandset", battery: "prop_detonatorcell", money: ["bearer bond", "bearer bonds", "prop_bearerbond"], counter: "prop_securitydesk", tray: "prop_duffelbag", rail: "panel" },
     weallfloat: { emblem: "prop_boardedhouse", tool: "prop_slingshot", battery: "prop_pockettorch", money: ["fairground token", "fairground tokens", "prop_balloontoken"], counter: "prop_kidsbike", tray: "prop_bikebasket", rail: "tag" },
     arena: { emblem: "prop_arcadewall", tool: "prop_shortblade", battery: "prop_wateramphora", money: ["bone token", "bone tokens", "prop_bonetoken"], counter: "prop_boxseat", tray: "prop_weaponrack", rail: "plank" },
-    biscuits: { emblem: "prop_terracestand", tool: "prop_tacticsboard", battery: "prop_drinkscrate", money: ["raffle ticket", "raffle tickets", "prop_raffleticket"], counter: "prop_staffmug", tray: "prop_kitbench", rail: "card" }
+    biscuits: { emblem: "prop_terracestand", tool: "prop_tacticsboard", battery: "prop_drinkscrate", money: ["raffle ticket", "raffle tickets", "prop_raffleticket"], counter: "prop_staffmug", tray: "prop_kitbench", rail: "card" },
+    checkmate: { emblem: "prop_foldingboard", tool: "prop_tourneyclock", battery: "prop_teasamovar", money: ["brass pawn", "brass pawns", "prop_brasspawn"], counter: "prop_clubtable", tray: "prop_piecebox", rail: "plank" },
+    settlers: { emblem: "prop_palisadegate", tool: "prop_claytrowel", battery: "prop_grainsilo", money: ["sheaf", "sheaves", "prop_sheaftoken"], counter: "prop_harbourstall", tray: "prop_cargocrane", rail: "tag" },
+    furyroast: { emblem: "prop_scrapgate", tool: "prop_boltcutter", battery: "prop_fueldrum", money: ["bullet cap", "bullet caps", "prop_bulletcap"], counter: "prop_drumrig", tray: "prop_toolroll", rail: "panel" },
+    byorder: { emblem: "prop_yardarch", tool: "prop_smithhammer", battery: "prop_gasmantle", money: ["betting slip", "betting slips", "prop_racingslip"], counter: "prop_snugbar", tray: "prop_coalscoop", rail: "card" },
+    yellowsuit: { emblem: "prop_gardengate", tool: "prop_whetstone", battery: "prop_snowbarrel", money: ["pierced coin", "pierced coins", "prop_piercedcoin"], counter: "prop_lowtable", tray: "prop_scrolltray", rail: "scroll" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -1076,7 +1108,12 @@ const words = {
     towereve: vocab("The building", "Is locked down", "The party", "is upstairs", "Office lights from", "Night lights from", "Leave the building", "Check one more floor", "apartment", ["seal the doors", "hide in the vent", "go home early", "ride the lift again", "other guest", "cut the power"]),
     weallfloat: vocab("The old house", "Is boarded up", "The rain", "has stopped", "Grey morning from", "Storm light from", "Ride home", "One more dare", "water_drop", ["board it up", "wait out the storm", "ride home", "go back down", "other friend", "put lantern out"]),
     arena: vocab("The gate", "Is down", "The crowd", "is waiting", "Noon sun from", "Torches from", "Walk out free", "One more fight", "stadium", ["drop the gate", "rest in the shade", "leave the arena", "step out again", "other fighter", "put torches out"]),
-    biscuits: vocab("The office", "Is shut", "The team", "is on the bus", "Training from", "Floodlights from", "Head home", "Extra time", "sports_soccer", ["lock the boot room", "sit on the bench", "blow full time", "kick off again", "other coach", "floodlights off"])
+    biscuits: vocab("The office", "Is shut", "The team", "is on the bus", "Training from", "Floodlights from", "Head home", "Extra time", "sports_soccer", ["lock the boot room", "sit on the bench", "blow full time", "kick off again", "other coach", "floodlights off"]),
+    checkmate: vocab("The game", "Is adjourned", "Your clock", "is running", "Park bench from", "Club lamps from", "Shake hands", "One more game", "grid_on", ["adjourn the game", "rest the pieces", "resign politely", "set up again", "other player", "lamps out"]),
+    settlers: vocab("The harbour", "Is closed", "The road", "is open", "Harvest sun from", "Hearth light from", "Pack up the board", "One more trade", "agriculture", ["close the harbour", "let the fields rest", "leave the island", "deal again", "other settler", "put the hearth out"]),
+    furyroast: vocab("The gates", "Are chained", "The engine", "is warm", "Dust and sun from", "Headlights from", "Cut the engine", "Drive all night", "local_fire_department", ["chain the gates", "rest by the rig", "walk home", "start her up again", "other driver", "headlights off"]),
+    byorder: vocab("The yard", "Is shut", "The boss", "is expecting you", "Race day from", "Gaslight from", "Close the works", "Keep the fires in", "factory", ["shut the yard", "bank the fires", "leave by the canal", "open up again", "other brother", "turn the gas down"]),
+    yellowsuit: vocab("The garden", "Is silent", "The list", "is waiting", "Snow light from", "Lanterns from", "Sheathe the sword", "Stay until dawn", "sports_martial_arts", ["slide the door shut", "kneel a while", "cross off a name", "walk in again", "other student", "blow out lanterns"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -1115,6 +1152,8 @@ const soundFamilies = {
     yardgong: ["kombat"], loungevibes: ["heist"], roadslide: ["desertblue"], squadradio: ["precinct"], deckhorn: ["flightdeck"],
     // group thirteen: dice on wood; a lift's bell; drips in a drain; a long horn; a whistle
     tavernroll: ["nat20"], liftbell: ["towereve"], draindrip: ["weallfloat"], sandhorn: ["arena"], matchday: ["biscuits"],
+    // group fourteen: a piece on felt; a pipe and the surf; big drums; a hammer on an anvil; bamboo on stone
+    chessclock: ["checkmate"], islandtrade: ["settlers"], wardrum: ["furyroast"], forgeyard: ["byorder"], bambooknock: ["yellowsuit"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
@@ -1151,7 +1190,8 @@ const away = {
     frostaxe: "OUT IN THE SNOW", whiterussian: "BACK NEXT FRAME", hedgemaze: "LOST IN THE HEDGES", seabakery: "OUT DELIVERING", noodledojo: "TRAINING UPSTAIRS",
     nordcrest: "OVER THE PASS", dustbowl: "OUT IN THE FIELDS", truthin: "FOLLOWING A LEAD", futurecity: "ON A DELIVERY", waxon: "PAINTING THE FENCE",
     kombat: "AT THE TOURNAMENT", heist: "CASING THE PLACE", desertblue: "OUT IN THE DESERT", precinct: "OUT ON A CALL", flightdeck: "IN THE AIR",
-    nat20: "DEEP IN THE DUNGEON", towereve: "UP IN THE TOWER", weallfloat: "OUT IN THE RAIN", arena: "OUT ON THE SAND", biscuits: "OUT ON THE PITCH"
+    nat20: "DEEP IN THE DUNGEON", towereve: "UP IN THE TOWER", weallfloat: "OUT IN THE RAIN", arena: "OUT ON THE SAND", biscuits: "OUT ON THE PITCH",
+    checkmate: "BETWEEN TWO MOVES", settlers: "OUT ON THE ISLAND", furyroast: "OUT ON THE ROAD", byorder: "DOWN BY THE CANAL", yellowsuit: "OUT IN THE SNOW"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {
@@ -1831,7 +1871,22 @@ const own = {
         espresso: { surface: "#19110a", raised: "#281c11", sunken: "#0f0a05", ink: "#f4e6c8", inkSoft: "#d2bf9c", inkFaint: "#a6937a", accent: "#e8a84c", accentInk: "#281800", accentSoft: "#5e3e10", liquid: "#c04a30", foam: "#fbeed0", brass: "#b88c48", cherry: "#ff8c70", sage: "#b0b670" } },
     biscuits: {
         latte: { surface: "#e8eef4", raised: "#fbfdff", sunken: "#d2dde8", ink: "#12233a", inkSoft: "#31455e", inkFaint: "#495d76", accent: "#1b4aa0", accentInk: "#ffffff", accentSoft: "#b6cdf4", liquid: "#d43c48", foam: "#fffdf6", brass: "#6e6430", cherry: "#b41f2e", sage: "#2c6440" },
-        espresso: { surface: "#0e1726", raised: "#192438", sunken: "#081019", ink: "#e8eff8", inkSoft: "#b8c6d8", inkFaint: "#8a9ab0", accent: "#f8b4c4", accentInk: "#340c1a", accentSoft: "#6a2e44", liquid: "#4c84e0", foam: "#fff6f0", brass: "#b4a466", cherry: "#ff8892", sage: "#84c890" } }
+        espresso: { surface: "#0e1726", raised: "#192438", sunken: "#081019", ink: "#e8eff8", inkSoft: "#b8c6d8", inkFaint: "#8a9ab0", accent: "#f8b4c4", accentInk: "#340c1a", accentSoft: "#6a2e44", liquid: "#4c84e0", foam: "#fff6f0", brass: "#b4a466", cherry: "#ff8892", sage: "#84c890" } },
+    checkmate: {
+        latte: { surface: "#e8d8b8", raised: "#f7ecd4", sunken: "#d6c29a", ink: "#24160c", inkSoft: "#46301e", inkFaint: "#5e4630", accent: "#1f5a40", accentInk: "#ffffff", accentSoft: "#b4d6c2", liquid: "#8a5228", foam: "#fff6e0", brass: "#7a5a1e", cherry: "#98301e", sage: "#2c5c38" },
+        espresso: { surface: "#17100b", raised: "#251a12", sunken: "#0e0906", ink: "#f2e4ca", inkSoft: "#cdbb9c", inkFaint: "#a08e72", accent: "#86c4a0", accentInk: "#0a2016", accentSoft: "#24503a", liquid: "#b87a40", foam: "#fbeed4", brass: "#c09a50", cherry: "#ff8c74", sage: "#8cc490" } },
+    settlers: {
+        latte: { surface: "#f2e2b0", raised: "#fcf4d8", sunken: "#e0cc8e", ink: "#2a1f12", inkSoft: "#4c3a24", inkFaint: "#625036", accent: "#9c3c1c", accentInk: "#ffffff", accentSoft: "#f0bca0", liquid: "#2f6f9c", foam: "#fffbe8", brass: "#7a5c1c", cherry: "#a03020", sage: "#3a6632" },
+        espresso: { surface: "#17160e", raised: "#242217", sunken: "#0e0d08", ink: "#f0e8cc", inkSoft: "#cac09c", inkFaint: "#9c9272", accent: "#f0a070", accentInk: "#321204", accentSoft: "#64341c", liquid: "#5aa0cc", foam: "#faf2d4", brass: "#c8a850", cherry: "#ff8c78", sage: "#90c07c" } },
+    furyroast: {
+        latte: { surface: "#d6dde4", raised: "#f0f4f7", sunken: "#bcc6d0", ink: "#141b22", inkSoft: "#32404c", inkFaint: "#414f5a", accent: "#9a3c0c", accentInk: "#ffffff", accentSoft: "#f2bc9a", liquid: "#c8641c", foam: "#fff4e4", brass: "#5c6670", cherry: "#a02414", sage: "#3c5c34" },
+        espresso: { surface: "#0d1319", raised: "#18212a", sunken: "#070b0f", ink: "#e6ecf0", inkSoft: "#b4c0ca", inkFaint: "#86949f", accent: "#ff9a4a", accentInk: "#2a1000", accentSoft: "#60300e", liquid: "#e06a24", foam: "#fff0dc", brass: "#a4b0ba", cherry: "#ff8068", sage: "#9cba80" } },
+    byorder: {
+        latte: { surface: "#e2d9cf", raised: "#f5efe8", sunken: "#cec2b4", ink: "#1e1a18", inkSoft: "#423a34", inkFaint: "#544a42", accent: "#7c2f22", accentInk: "#ffffff", accentSoft: "#e4b4a4", liquid: "#a8661c", foam: "#fff4e0", brass: "#74592a", cherry: "#94281e", sage: "#44582e" },
+        espresso: { surface: "#121110", raised: "#1d1b19", sunken: "#0a0908", ink: "#ece4da", inkSoft: "#c0b6aa", inkFaint: "#928a80", accent: "#dca458", accentInk: "#241600", accentSoft: "#54390f", liquid: "#c47a2c", foam: "#fbeed8", brass: "#b08c50", cherry: "#ff8a78", sage: "#a0b47c" } },
+    yellowsuit: {
+        latte: { surface: "#ffe68c", raised: "#fff6cc", sunken: "#f2d468", ink: "#1a1712", inkSoft: "#3e3726", inkFaint: "#544b34", accent: "#1c1a16", accentInk: "#ffe68c", accentSoft: "#e2c04a", liquid: "#b4301e", foam: "#fffdf0", brass: "#6c5610", cherry: "#a4281a", sage: "#3e5c2c" },
+        espresso: { surface: "#14130f", raised: "#211f18", sunken: "#0b0a08", ink: "#f6efd8", inkSoft: "#c8c0a4", inkFaint: "#989078", accent: "#ffd438", accentInk: "#1e1800", accentSoft: "#564610", liquid: "#d84830", foam: "#fdf8e8", brass: "#bca23c", cherry: "#ff8a72", sage: "#a4c088" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

@@ -125,5 +125,10 @@
  "towereve": {"seed":"3A8187","style":"EXPRESSIVE","error":0.047},
  "weallfloat": {"seed":"627C7B","style":"EXPRESSIVE","error":0.048},
  "arena": {"seed":"8D7259","style":"VIBRANT","error":0.045},
- "biscuits": {"seed":"A06581","style":"TONAL_SPOT","error":0.062}
+ "biscuits": {"seed":"A06581","style":"TONAL_SPOT","error":0.062},
+ "checkmate": {"seed":"B4D6C2","style":"TONAL_SPOT","error":0.045},
+ "settlers": {"seed":"A46941","style":"VIBRANT","error":0.043},
+ "furyroast": {"seed":"637C75","style":"EXPRESSIVE","error":0.043},
+ "byorder": {"seed":"8D7259","style":"RAINBOW","error":0.049},
+ "yellowsuit": {"seed":"989078","style":"VIBRANT","error":0.068}
 }
