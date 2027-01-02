@@ -40,7 +40,17 @@ $A shell am start-user -w "$U"; $A shell pm install-existing --user "$U" com.goo
 tools/fakeapps.sh
 echo "set up after ${SECONDS}s"
 list=../.github/phone-tests/$part.list; n=$(grep -c . "$list"); t=$SECONDS; : > "$O/$part.raw"
-one() { $A shell am instrument -w -r -e class "$1" $P.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' >> "$O/$part.raw" || true; }
+# a run that stands still is stopped and leaves where every thread of the app was
+one() {
+  rm -f "$O/rc"
+  { timeout 4500 $A shell am instrument -w -r -e class "$1" $P.test/androidx.test.runner.AndroidJUnitRunner || echo $? > "$O/rc"; } | stdbuf -oL tr -d '\r' | tee -a "$O/$part.raw" |
+    while IFS= read -r l; do case "$l" in *STATUS:\ test=*|*STATUS_CODE:*) printf '%(%T)T %s\n' -1 "${l#*INSTRUMENTATION_}";; esac; done >> "$O/$part.times" || true
+  if [ "$(cat "$O/rc" 2>/dev/null)" = 124 ]; then
+    echo "stood still, last: $(tail -2 "$O/$part.times" | paste -sd' ')"
+    $A root || true; sleep 3; $A shell 'kill -3 $(pidof '$P'); sleep 5; cat /data/anr/*' > "$O/threads.txt" || true; $A exec-out screencap -p > "$O/still.png" || true
+  fi
+  return 0
+}
 # the tail's tests change the phone's colours, accounts or permissions, so each gets a run of its own, as on the laptop
 if [ "$part" = tail ]; then while read -r c; do one "$c" </dev/null; done < "$list"; else one "$(paste -sd, "$list")"; fi
 $A logcat -d -b crash > "$O/crash.txt" || true

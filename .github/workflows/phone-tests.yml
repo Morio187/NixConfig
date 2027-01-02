@@ -23,6 +23,11 @@ jobs:
           mkdir -p ~/.config/crema ~/.cache/crema/phone-walls
           echo '{}' | tee ~/.config/crema/theme-walls.json > ~/.cache/crema/phone-walls/manifest.json
           nix-shell .github/phone-tests/export.nix --run "node android/tools/export.js"
+      - name: Give the tests' waits four times as long
+        # these machines draw without a graphics chip: only the longest a test may wait changes, never what it checks
+        run: |
+          sed -i -E 's/waitUntil\(([0-9_]+|ms)\)/waitUntil(4L * \1)/g; s/Timeout\.seconds\(([0-9]+)\)/Timeout.seconds(4L * \1)/' android/app/src/androidTest/java/dev/crema/launcher/*.kt
+          test "$(grep -c 'waitUntil(4L' android/app/src/androidTest/java/dev/crema/launcher/InteractionTest.kt)" -gt 50
       - name: Build
         working-directory: android
         run: nix develop path:. -c gradle --no-daemon -q "-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8" -Pkotlin.daemon.jvmargs=-Xmx5g testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease
@@ -35,12 +40,12 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
-        part: [p7]
-    steps: &part
+        part: [p1, p2, p3, p4, p5, p6, p7, p8, p9, tail]
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - run: sudo chmod 666 /dev/kvm
@@ -63,13 +68,3 @@ jobs:
           name: results-${{ matrix.part }}
           path: out
           retention-days: 3
-  # the other nine parts at once, once the first has passed
-  rest:
-    needs: [build, test]
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [p1, p2, p3, p4, p5, p6, p8, p9, tail]
-    steps: *part
