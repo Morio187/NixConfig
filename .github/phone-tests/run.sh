@@ -28,6 +28,9 @@ C
 emulator -avd crema36 -port 5580 -timezone Europe/Berlin -gpu "$1" -memory 4096 -no-snapshot -no-window -no-audio -no-boot-anim >> "$O/emulator.log" 2>&1 & E=$!
 for _ in $(seq 150); do [ "$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 4; done
 [ "$($A shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { echo "the emulator did not boot"; tail -30 "$O/emulator.log"; exit 3; }
+# the system's "Pixel Launcher isn't responding" lies over crema and takes every touch and back; a crash of crema itself still ends its test
+$A shell settings put global hide_error_dialogs 1
+$A logcat -G 16M || true
 echo "booted after ${SECONDS}s"; sleep 20
 $A install -r app/build/outputs/apk/debug/app-debug.apk
 $A install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
