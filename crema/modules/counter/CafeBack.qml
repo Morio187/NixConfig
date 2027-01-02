@@ -5,9 +5,10 @@ import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
 
 // The café behind the counter, growing with what was bought: a table on the floor for each one (up to six), a
-// jar on the shelf for each grinder, the pastry case, the roaster, the delivery bike and the coffee cart outside;
-// the upgrades show too: the "open" sign, the awning, the A-board and the tram stop outside, the window bench,
-// the tip jar and the record player on the sill; more lamps as the
+// jar on the sill for each grinder, a broom at the back for each apprentice, the pastry case, the roaster, the bike
+// and the cart outside; the upgrades show too: the neon cat, the awning, the slate and the bus stop outside, the bench
+// under the window, the cord and its soles before the door, the beans, the ticket, the jar and the gramophone on the
+// sill, the headband on its hook (the drawings: CafeArt.js); more lamps as the
 // café levels up, a plant for each point of renown. The wallpaper, the floor, the lamps and the shelf are the
 // decor bought on the board (Svc.Counter.decorOf). The light follows the clock: the street (Street) goes from
 // sunrise to night with the weather, the room dims after sunset and the lamps glow, and the holiday tins' weeks
@@ -47,6 +48,8 @@ Item {
     readonly property real winH: floorY - height * 0.3 - winY
     readonly property real doorX: winX + winW + 30 + (fame ? 136 : 0)
     readonly property real dadoY: floorY - height * 0.2
+    readonly property real sillY: floorY - height * 0.3
+    readonly property real tight: Math.min(1, winW / 700) // what stands on the sill shrinks in a narrow window
 
     function clamp(v: real): real {
         return Math.max(0, Math.min(1, v));
@@ -67,11 +70,12 @@ Item {
         height: root.floorY
         color: root.wall
     }
-    WallPattern { // stripes, damask, tiles or brick over the plaster
+    WallPattern {
         width: parent.width
         height: root.dadoY - 4
         kind: root.wallDecor
-        base: root.wall
+        spot: Qt.rect(root.doorX - 20, 0, 190, root.winY)
+        bay: Qt.rect(62, root.height * 0.4, 190, height - root.height * 0.4)
     }
     Rectangle {
         y: root.dadoY
@@ -91,23 +95,10 @@ Item {
         width: parent.width
         height: root.height - root.floorY
         color: root.wood
-        FloorPattern { // checker, herringbone or terrazzo over the planks
+        FloorPattern {
             anchors.fill: parent
             kind: root.floorDecor
-            wood: root.woodDark
-        }
-        Row {
-            visible: root.floorDecor === "planks"
-            Repeater {
-                model: Math.ceil(root.width / 90)
-                Rectangle {
-                    width: 90
-                    height: root.height - root.floorY
-                    color: "transparent"
-                    border.width: 1
-                    border.color: root.woodDark
-                }
-            }
+            doorX: root.doorX
         }
     }
 
@@ -158,162 +149,98 @@ Item {
         }
     }
 
-    // ---- the roaster: a drum on legs by the far wall ----
-    Item {
+    // ---- the roaster: a black engine by the far wall ----
+    Drawn {
         visible: Svc.Counter.owned("roaster") > 0
+        name: "roaster"
         x: 180
-        y: root.floorY - 130 * scale
-        width: 150
-        height: 130
+        y: root.floorY - height * scale
         transformOrigin: Item.TopLeft
         scale: 0.8
-        Rectangle { // the hopper
-            x: 56
-            width: 36
-            height: 30
-            radius: 4
-            color: "#8f877d"
-        }
-        Rectangle { // the drum
-            x: 10
-            y: 26
-            width: 130
-            height: 70
-            radius: 35
-            color: Theme.c.accent
-            border.width: 3
-            border.color: "#2a2523"
-            Rectangle {
-                anchors.centerIn: parent
-                width: 30
-                height: 30
-                radius: 15
-                color: "#2a2523"
-            }
-        }
-        Rectangle { // the cooling tray
-            y: 96
-            width: 150
-            height: 14
-            radius: 7
-            color: "#5b534b"
-        }
-        Repeater {
-            model: [20, 120]
-            Rectangle {
-                required property real modelData
-                x: modelData
-                y: 110
-                width: 8
-                height: 20
-                color: "#2a2523"
-            }
-        }
     }
 
     // ---- the pastry case on the back counter ----
-    Item {
+    Drawn {
         visible: Svc.Counter.owned("pastry") > 0
-        x: 16
-        y: root.floorY - 110
-        width: 156
-        height: 110
-        Rectangle { // the cabinet
-            y: 50
-            width: parent.width
-            height: 60
-            radius: 4
-            color: root.woodDark
-        }
-        Rectangle { // the glass
-            width: parent.width
-            height: 54
-            radius: 6
-            color: "#40e8e2d8"
-            border.width: 2
-            border.color: "#9a9188"
-            Row {
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 6
-                x: 10
-                spacing: 6
-                Repeater {
-                    model: Math.min(5, 1 + Svc.Counter.owned("pastry"))
-                    Rectangle { // a croissant, or near enough
-                        width: 22
-                        height: 14
-                        radius: 7
-                        color: "#d9a050"
-                        border.width: 1
-                        border.color: "#a06a2a"
-                    }
-                }
-            }
-        }
+        name: "pastry"
+        level: Math.min(5, Svc.Counter.owned("pastry"))
+        x: 14
+        y: root.floorY - height
     }
 
     // ---- the bench built in under the window's sill, behind the tables ----
-    WindowBench {
+    Drawn {
         visible: Svc.Counter.level("bench") > 0
+        name: "bench"
         level: Math.max(1, Svc.Counter.level("bench"))
         x: root.winX + (root.winW - width) / 2
-        y: root.floorY - root.height * 0.3 + 36
-        height: 70
-        wood: root.wood
-        woodDark: root.woodDark
-        cushion: Theme.c.accent
+        y: root.floorY - height - 2
+        scale: Math.min(1, root.winW / width)
+        transformOrigin: Item.Bottom
+    }
+
+    // ---- the brooms, one for each apprentice up to three, walking on the spot behind the tables ----
+    Repeater {
+        model: Math.min(3, Svc.Counter.owned("apprentice"))
+        Drawn {
+            id: broom
+            required property int index
+            name: "broom"
+            level: index
+            x: root.winX + 20 + (index * 2 + 1) * (root.winW + 60) / 6 - width / 2 - 2
+            y: root.floorY - height
+            transformOrigin: Item.Bottom
+            SequentialAnimation on rotation {
+                running: broom.visible
+                loops: Animation.Infinite
+                NumberAnimation { to: 4; duration: 620 + broom.index * 70; easing.type: Easing.InOutSine }
+                NumberAnimation { to: -4; duration: 620 + broom.index * 70; easing.type: Easing.InOutSine }
+            }
+        }
     }
 
     // ---- the tables, one for each bought, up to six ----
     Repeater {
         model: Math.min(6, Svc.Counter.owned("tables"))
-        Item {
+        Drawn {
             required property int index
-            x: root.winX + 20 + index * (root.winW + 60) / 6
-            y: root.floorY - 58
-            width: 90
-            height: 70
-            Rectangle { // the top, a cup on it
-                width: 90
-                height: 8
-                radius: 4
-                color: root.wood
-                Rectangle {
-                    x: 36
-                    y: -12
-                    width: 16
-                    height: 12
-                    radius: 3
-                    color: "#f6f0e6"
-                }
-            }
-            Rectangle { // the leg and foot
-                x: 42
-                y: 8
-                width: 6
-                height: 50
-                color: "#2a2523"
-            }
-            Rectangle {
-                x: 26
-                y: 56
-                width: 38
-                height: 5
-                radius: 2
-                color: "#2a2523"
-            }
+            name: "table"
+            x: root.winX + 18 + index * (root.winW + 60) / 6
+            y: root.floorY - 71
+            transformOrigin: Item.Bottom
+            scale: Math.min(1, (root.winW + 60) / 6 / 98)
         }
     }
 
+    // ---- two posts and a cord beside the door, painted soles for those who may wait ----
+    Drawn {
+        visible: Svc.Counter.level("queue") > 0
+        name: "queue"
+        level: Svc.Counter.level("queue")
+        x: root.doorX - width - 2
+        y: root.floorY - 52
+    }
+
+    // ---- on two hooks beside the door: the headband of whoever trains here, the hat of whoever sent the brooms ----
+    Drawn {
+        visible: Svc.Counter.level("training") > 0
+        name: "training"
+        x: root.doorX - 102
+        y: root.dadoY - 78
+    }
+    Drawn {
+        visible: Svc.Counter.owned("apprentice") > 0
+        name: "hat"
+        x: root.doorX - 138
+        y: root.dadoY - 78
+    }
+
     // ---- the shelf under the ticket ----
-    Shelf {
+    Drawn {
+        visible: root.shelfDecor !== "bare"
+        name: visible ? root.shelfDecor : "books"
         x: 24
         y: root.dadoY - 110
-        width: 268
-        height: 58
-        kind: root.shelfDecor
-        wood: root.wood
-        woodDark: root.woodDark
     }
 
     // ---- the clock's shade over the room: dim after sunset, warm-dark ----
@@ -340,14 +267,41 @@ Item {
         holidays: root.holidays
         fest: Svc.Counter.fest
     }
-    Awning { // outside, its edge in the top of the pane
+    Item { // outside, its edge in the top of the pane, two small lamps under it
+        id: awning
         visible: Svc.Counter.level("awning") > 0
-        level: Svc.Counter.level("awning")
         x: root.winX + 10
         y: root.winY + 10
         width: root.winW - 20
-        stripe: root.d(Theme.c.accent)
-        cream: root.d("#f3ead8")
+        height: canvas.height
+        Drawn {
+            id: canvas
+            name: "awning"
+            level: Math.max(1, Svc.Counter.level("awning"))
+            width: parent.width
+            fillMode: Image.TileHorizontally
+            horizontalAlignment: Image.AlignLeft
+            dim: root.night * 0.6
+        }
+        Repeater {
+            model: [0.25, 0.75]
+            Item {
+                required property real modelData
+                x: awning.width * modelData - 13
+                y: canvas.height - 9
+                Rectangle { // its light, after dark
+                    x: -17
+                    y: -12
+                    width: 60
+                    height: 60
+                    radius: 30
+                    visible: root.night > 0.01
+                    opacity: root.night * 0.16
+                    color: "#ffd88a"
+                }
+                Drawn { name: "awninglamp"; dim: root.night * 0.15 }
+            }
+        }
     }
     Rectangle { // the window's cross bars
         x: root.winX + root.winW / 2 - 3
@@ -381,62 +335,88 @@ Item {
             color: "#14ffffff"
         }
     }
-    NeonSign { // hung in the door's glass, clear of the lamps
+    Rectangle { // the neon cat hung in the door's glass, and its glow on the glass after dark
+        visible: sign.visible
+        anchors.fill: sign
+        anchors.margins: -5
+        radius: 12
+        color: "#ff9a5a"
+        opacity: 0.08 + 0.2 * root.night
+    }
+    Drawn {
+        id: sign
         visible: Svc.Counter.level("sign") > 0
+        name: "sign"
         x: root.doorX + 23
         y: root.winY + 18 + (root.floorY - root.winY) * 0.4 - height - 12
-        width: 84
-        height: 34
-        night: root.night
     }
-    // ---- bean jars on the sill, one for each grinder ----
-    Item {
-        x: root.winX + root.winW - 180
-        y: root.floorY - root.height * 0.3 - 38
-        width: 170
-        height: 40
-        Row {
-            x: 4
-            spacing: 3
-            Repeater {
-                model: Math.min(10, Svc.Counter.owned("grinder"))
-                Rectangle {
-                    width: 13
-                    height: 34
-                    y: 2
-                    radius: 3
-                    color: root.d("#55e8e2d8")
-                    border.width: 1
-                    border.color: root.d("#9a9188")
-                    Rectangle {
-                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 2 }
-                        height: parent.height * 0.6
-                        radius: 2
-                        color: root.d("#5a3320")
-                    }
-                }
+    // ---- jars of dreams on the sill, one for each grinder ----
+    Row {
+        x: root.winX + root.winW - width - 8
+        y: root.sillY - height
+        spacing: 1
+        transformOrigin: Item.BottomRight
+        scale: root.tight
+        Repeater {
+            model: Math.min(10, Svc.Counter.owned("grinder"))
+            Drawn {
+                required property int index
+                name: "dream"
+                level: index
+                dim: root.night * 0.2
             }
         }
     }
 
-    // ---- either side of the centre bar on the sill: the tip jar, the record player ----
-    TipJar {
-        visible: Svc.Counter.level("tips") > 0
-        level: Svc.Counter.level("tips")
-        x: root.winX + root.winW / 2 - 46
-        y: root.floorY - root.height * 0.3 - height
-        glass: root.d("#55e8e2d8")
-        rim: root.d("#9a9188")
-        coin: root.d("#c9a25a")
+    // ---- either side of the centre bar on the sill: the ticket, the beans and the jar, the gramophone ----
+    Row {
+        x: root.winX + root.winW / 2 - width - 8
+        y: root.sillY - height
+        height: 46
+        spacing: 6
+        transformOrigin: Item.BottomRight
+        scale: root.tight
+        Drawn {
+            visible: Svc.Counter.level("card") > 0
+            anchors.bottom: parent.bottom
+            name: "card"
+            level: Svc.Counter.level("card")
+            dim: root.night * 0.4
+        }
+        Drawn {
+            visible: Svc.Counter.level("price") > 0
+            anchors.bottom: parent.bottom
+            name: "price"
+            level: Svc.Counter.level("price")
+            dim: root.night * 0.2
+        }
+        Drawn {
+            visible: Svc.Counter.level("tips") > 0
+            anchors.bottom: parent.bottom
+            name: "tips"
+            level: Svc.Counter.level("tips")
+            dim: root.night * 0.6
+        }
     }
-    RecordPlayer {
+    Drawn {
+        id: music
         visible: Svc.Counter.level("music") > 0
-        level: Math.max(1, Svc.Counter.level("music"))
-        x: root.winX + root.winW / 2 + 16
-        y: root.floorY - root.height * 0.3 - height
-        wood: root.d(root.wood)
-        vinyl: root.d("#1c1816")
-        label: root.d(Theme.c.accent)
+        name: "music"
+        level: Svc.Counter.level("music")
+        dim: root.night * 0.6
+        x: root.winX + root.winW / 2 + 10
+        y: root.sillY - height
+        transformOrigin: Item.BottomLeft
+        scale: root.tight
+        Rectangle { // the mark on the label that shows the disc turning
+            property real a: 0
+            x: 35 + 5 * Math.cos(a)
+            y: 39.8 + Math.sin(a)
+            width: 2
+            height: 1.4
+            color: "#17141a"
+            NumberAnimation on a { from: 0; to: 2 * Math.PI; duration: 1800; loops: Animation.Infinite; running: music.visible }
+        }
     }
 
     // ---- plants on the sill, one for each point of renown, up to four ----
@@ -473,25 +453,14 @@ Item {
         }
     }
 
-    HolidayDecor {
-        anchors.fill: parent
-        holidays: root.holidays
-        fest: Svc.Counter.fest
-        night: root.night
-        win: Qt.rect(root.winX, root.winY, root.winW, root.winH)
-        door: Qt.rect(root.doorX, root.winY, 130, root.floorY - root.winY)
-        sillY: root.floorY - root.height * 0.3
-        floorY: root.floorY
-        year: Svc.Club.today.getFullYear()
-    }
-
-    // ---- the lamps: more as the café levels up, the style bought on the board ----
+    // ---- the lamps: more as the café levels up, the style bought on the board; all over the window, clear of
+    // the plaque, and behind the festival banner ----
     Repeater {
         model: Math.min(5, 2 + Math.floor(Svc.Counter.cafeLevel / 2))
         CafeLamp {
             required property int index
             readonly property int n: Math.min(5, 2 + Math.floor(Svc.Counter.cafeLevel / 2))
-            x: root.winX + (index + 0.5) * (root.winW + 160) / n - 30
+            x: root.winX + (index + 0.5) * root.winW / n - 30
             width: 60
             height: root.height * 0.3
             kind: root.lampDecor
@@ -500,5 +469,17 @@ Item {
             cord: root.d("#2a2523")
             phase: index
         }
+    }
+
+    HolidayDecor {
+        anchors.fill: parent
+        holidays: root.holidays
+        fest: Svc.Counter.fest
+        night: root.night
+        win: Qt.rect(root.winX, root.winY, root.winW, root.winH)
+        door: Qt.rect(root.doorX, root.winY, 130, root.floorY - root.winY)
+        sillY: root.sillY
+        floorY: root.floorY
+        year: Svc.Club.today.getFullYear()
     }
 }

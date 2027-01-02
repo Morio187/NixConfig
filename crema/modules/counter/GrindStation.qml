@@ -235,6 +235,12 @@ Row {
                 Behavior on x { Anim { duration: Theme.anim.normal } }
             }
 
+            Drawn { // the doser, run on scraps
+                visible: root.doser
+                name: "doser"
+                x: 53
+                y: -65
+            }
             Rectangle { // the lid
                 x: 36
                 y: -6
