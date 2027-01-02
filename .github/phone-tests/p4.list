@@ -20,6 +20,7 @@ dev.crema.launcher.TinsTest#theTinDiaryIsShown
 dev.crema.launcher.TinsTest#anAmountOfTinsIsTyped
 dev.crema.launcher.TinsTest#theProfileKeepsBeansNamesAndDays
 dev.crema.launcher.TinsTest#thePostIsShown
+dev.crema.launcher.TinsTest#aFullGiftShelfIsDrawn
 dev.crema.launcher.TinsTest#theNumberPadLeavesTheButtonsInViewAndDoneDoesNothing
 dev.crema.launcher.TinsTest#theLoyaltyCardShowsStampsAndBadges
 dev.crema.launcher.TinsTest#theCounterNamesItsIngredientsInGerman

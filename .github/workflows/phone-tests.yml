@@ -23,6 +23,8 @@ jobs:
           mkdir -p ~/.config/crema ~/.cache/crema/phone-walls
           echo '{}' | tee ~/.config/crema/theme-walls.json > ~/.cache/crema/phone-walls/manifest.json
           nix-shell .github/phone-tests/export.nix --run "node android/tools/export.js"
+      - name: Script tests
+        run: nix-shell .github/phone-tests/export.nix --run 'f=0; for x in crema/dev/tests/*.js; do node "$x" > /tmp/o 2>&1 || { f=1; echo "NOT PASSED $x"; tail -5 /tmp/o; }; done; exit $f'
       - name: Give the tests' waits four times as long
         # these machines draw without a graphics chip: only the longest a test may wait changes, never what it checks
         run: |
