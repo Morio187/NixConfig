@@ -221,18 +221,18 @@ Item {
         y: root.floorY - 52
     }
 
-    // ---- on two hooks under the shelf: the headband of whoever trains here, the hat of whoever sent the brooms ----
+    // ---- on two hooks beside the door: the headband of whoever trains here, the hat of whoever sent the brooms ----
     Drawn {
         visible: Svc.Counter.level("training") > 0
         name: "training"
-        x: 232
-        y: root.dadoY - 20
+        x: root.doorX - 102
+        y: root.dadoY - 78
     }
     Drawn {
         visible: Svc.Counter.owned("apprentice") > 0
         name: "hat"
-        x: 190
-        y: root.dadoY - 20
+        x: root.doorX - 138
+        y: root.dadoY - 78
     }
 
     // ---- the shelf under the ticket ----

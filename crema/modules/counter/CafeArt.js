@@ -207,9 +207,9 @@ const art = {
         + `<path d="M3 5H34L41 12V24H3V21.5Q5.5 20.5 5.5 18.5T3 15.5V13.5Q5.5 12.5 5.5 10.5T3 7.5Z" fill="url(#o)" stroke="#6e4c0c" stroke-width="1"/>` + P("M34 5V12H41Z", "#fdf2c0", "#6e4c0c", 0.8) + P("M8 8H31V11M8 8V21H38V15", null, "#a8741c", 0.8) + P("M12 22L20 6M25 22L29 13", null, "#fffbe0", 1.3, 0.6)
         + range(Math.floor(lvl / 2)).map(i => E(11.5 + (i % 5) * 5.5, 12.5 + Math.floor(i / 5) * 5, 1.4, 1.4, "#2a1c0c")).join("") + "</g>" }),
     // queue: two brass posts with a red cord between them, a pair of soles painted on the floor for each level
-    queue: lvl => ({ w: 128, h: 72, s: P("M12 18Q64 46 116 18", null, "#4c0c10", 6) + P("M12 18Q64 46 116 18", null, "#b0262c", 3.8) + P("M14 18Q64 44 114 18", null, "#e4686a", 1)
+    queue: lvl => ({ w: 128, h: 80, s: P("M12 18Q64 46 116 18", null, "#4c0c10", 6) + P("M12 18Q64 46 116 18", null, "#b0262c", 3.8) + P("M14 18Q64 44 114 18", null, "#e4686a", 1)
         + [12, 116].map(x => E(x, 58, 9, 2.6, "#8a6420", "#3e2c0a", 1) + P(`M${x} 57V14`, null, "#3e2c0a", 5) + P(`M${x} 57V14`, null, "#d8b054", 3.2) + P(`M${x - 0.8} 54V17`, null, "#fff0c0", 1) + E(x, 12, 4, 4, "#d8b054", "#3e2c0a", 1) + E(x - 1.2, 10.8, 1.2, 1.2, "#fff0c0")).join("")
-        + range(lvl).map(i => at(25 + i * 19.5, 66, [-3.3, 3.3].map(d => E(d, -0.5 - d * 0.25, 2.1, 1.5, "#f4e7b0") + E(d + 3.3 * 0, 2.7 - d * 0.25, 1.5, 1, "#f4e7b0")).join(""))).join("") }),
+        + range(lvl).map(i => at(22 + i * 21, 72, [-3.6, 3.6].map(d => E(d, -2.2, 2.5, 3.2, "#f4e7b0", "#4a3a1c", 0.8) + E(d, 3.6, 1.9, 1.8, "#f4e7b0", "#4a3a1c", 0.8)).join(""))).join("") }),
 
     // ---- on the bar ----
     // doser: a white kitchen grinder that runs on scraps: a clear lid, a lever that locks it, a banana peel sticking out

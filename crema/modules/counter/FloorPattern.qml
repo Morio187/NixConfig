@@ -78,7 +78,7 @@ Canvas {
             g.fillStyle = "rgba(255,255,255,0.10)"; // varnish
             g.fillRect(0, 0, W, 2);
             g.save(); // black's king, laid down
-            g.translate(doorX - 62, H * 0.3);
+            g.translate(doorX - 210, H * 0.3);
             g.rotate(0.09);
             g.fillStyle = "rgba(20,8,2,0.35)";
             g.beginPath();
