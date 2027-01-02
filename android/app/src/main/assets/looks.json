@@ -19080,6 +19080,10 @@
     "house": false,
     "pen": "cardroom",
     "icons": {}
+   },
+   "system": {
+    "seed": "3A827E",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -19189,6 +19193,10 @@
     "house": false,
     "pen": "bogvillage",
     "icons": {}
+   },
+   "system": {
+    "seed": "46592E",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -19298,6 +19306,10 @@
     "house": false,
     "pen": "pearlship",
     "icons": {}
+   },
+   "system": {
+    "seed": "A8655A",
+    "style": "RAINBOW"
    }
   },
   {
@@ -19407,6 +19419,10 @@
     "house": false,
     "pen": "dustfort",
     "icons": {}
+   },
+   "system": {
+    "seed": "4C3624",
+    "style": "VIBRANT"
    }
   },
   {
@@ -19486,7 +19502,7 @@
      "lightFrom": "Grey daylight from",
      "darkFrom": "Gaslight from",
      "power": "Pull the switch up",
-     "awake": "Wait for the bolt",
+     "awake": "Await the bolt",
      "awakeIcon": "bolt",
      "notes": [
       "lock the tower",
@@ -19516,6 +19532,10 @@
     "house": false,
     "pen": "stormtower",
     "icons": {}
+   },
+   "system": {
+    "seed": "C2E09A",
+    "style": "TONAL_SPOT"
    }
   }
  ]

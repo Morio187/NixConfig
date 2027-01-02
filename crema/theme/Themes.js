@@ -1144,7 +1144,7 @@ const words = {
     tossacoin: vocab("The road", "Is too dark", "The notice", "is still up", "Marsh light from", "Campfire from", "Make camp", "Ride on tonight", "music_note", ["bar the door", "rest by the fire", "leave the village", "saddle up again", "other traveller", "bury the fire"]),
     podbay: vocab("The bay", "Is sealed", "The crew", "is awake", "Full panels from", "Dimmed panels from", "Begin the long sleep", "Stand the watch", "rocket_launch", ["seal the bay", "drift a while", "leave the ship", "start the ring again", "other pilot", "panels dark"]),
     standoff: vocab("The fort", "Is quiet", "The sun", "is high", "High sun from", "Firelight from", "Ride into the dusk", "Hold the stare", "wb_sunny", ["bar the gate", "rest in the shade", "ride out", "ride in again", "other stranger", "smother the fire"]),
-    labspark: vocab("The tower", "Is locked", "The storm", "is close", "Grey daylight from", "Gaslight from", "Pull the switch up", "Wait for the bolt", "bolt", ["lock the tower", "let it cool", "go down the stairs", "charge it again", "other professor", "pull the switch"])
+    labspark: vocab("The tower", "Is locked", "The storm", "is close", "Grey daylight from", "Gaslight from", "Pull the switch up", "Await the bolt", "bolt", ["lock the tower", "let it cool", "go down the stairs", "charge it again", "other professor", "pull the switch"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {

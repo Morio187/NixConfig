@@ -68,7 +68,8 @@ class InteractionTest {
             val shown = runCatching { rule.waitUntil(3000) { rule.onAllNodesWithText(item).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
             if (shown && runCatching { rule.onNodeWithText(item).performClick() }.isSuccess) return rule.waitForIdle()
         }
-        throw AssertionError("home menu did not open three times")
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(java.io.File(ctx.filesDir, "shots").apply { mkdirs() }.resolve("fail-home-menu.png"))
+        throw AssertionError("$item was not in home's menu three times (fail-home-menu.png)")
     }
     private fun scrolls(tag: String) {
         val before = offset(tag)
