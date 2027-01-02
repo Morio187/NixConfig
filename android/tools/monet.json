@@ -130,5 +130,10 @@
  "settlers": {"seed":"A46941","style":"VIBRANT","error":0.043},
  "furyroast": {"seed":"637C75","style":"EXPRESSIVE","error":0.043},
  "byorder": {"seed":"8D7259","style":"RAINBOW","error":0.049},
- "yellowsuit": {"seed":"989078","style":"VIBRANT","error":0.068}
+ "yellowsuit": {"seed":"989078","style":"VIBRANT","error":0.068},
+ "fullhouse": {"seed":"3A827E","style":"EXPRESSIVE","error":0.055},
+ "tossacoin": {"seed":"46592E","style":"EXPRESSIVE","error":0.06},
+ "podbay": {"seed":"A8655A","style":"RAINBOW","error":0.054},
+ "standoff": {"seed":"4C3624","style":"VIBRANT","error":0.041},
+ "labspark": {"seed":"C2E09A","style":"TONAL_SPOT","error":0.038}
 }

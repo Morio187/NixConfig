@@ -17,6 +17,8 @@ hl.config({
 
     binds = {
         scroll_event_delay = 0,
+        -- else it stays on top of the workspace you go to, and new windows land in it
+        hide_special_on_workspace_change = true,
     },
 
     cursor = {

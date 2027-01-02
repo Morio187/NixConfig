@@ -98,3 +98,15 @@ end)
 hl.on("window.close", function(win)
     lastTags[win.stable_id] = nil
 end)
+
+-- Discord's workspace keeps to chat apps: any other tiled window opened while it shows goes to the workspace below
+hl.on("window.open", function(win)
+    if win.floating or not win.workspace or win.workspace.name ~= "special:communication" then return end
+    for _, tag in ipairs(win.tags or {}) do if tag:match("^communication_app") then return end end
+    local below = hl.get_active_workspace()
+    if not below then return end
+    local sel = "address:" .. win.address
+    hl.dispatch(hl.dsp.window.move({ window = sel, workspace = tonumber(below.id) or ("name:" .. below.name), follow = false }))
+    hl.dispatch(hl.dsp.workspace.toggle_special("communication"))
+    hl.dispatch(hl.dsp.focus({ window = sel }))
+end)

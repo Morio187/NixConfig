@@ -284,7 +284,7 @@ local function drain_close()
     local w = hl.get_active_window()
     if not w then return end
     local sel = "address:" .. w.address
-    if w.fullscreen ~= 0 or w.workspace.id < 0 or w.size.x < 240 or w.size.y < 160 then
+    if w.fullscreen ~= 0 or (tonumber(w.workspace.id) or 0) < 1 or w.size.x < 240 or w.size.y < 160 then
         hl.dispatch(hl.dsp.window.close({ window = sel }))
         return
     end
