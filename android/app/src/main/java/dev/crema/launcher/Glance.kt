@@ -290,11 +290,13 @@ object GlanceLines {
     fun switch(ctx: Context, id: String, on: Boolean) { prefs(ctx).edit().putBoolean("glance-$id", on).apply(); turned.intValue++ }
 }
 
+// given: a fixed time and weather to show, for a picture of the card that is the same on every day
 @Composable
-fun Glance(look: Look, p: Palette, radius: Dp) {
+internal fun Glance(look: Look, p: Palette, radius: Dp, given: Pair<Date, Weather>? = null) {
     val ctx = LocalContext.current
-    var now by remember { mutableStateOf(Date()) }
-    var sky by remember { mutableStateOf<Weather?>(null) }
+    var clock by remember { mutableStateOf(Date()) }
+    var heard by remember { mutableStateOf<Weather?>(null) }
+    val now = given?.first ?: clock; val sky = given?.second ?: heard
     var charge by remember { mutableStateOf<String?>(null) }
     var bt by remember { mutableStateOf<String?>(null) }
     var event by remember { mutableStateOf<Pair<String, Intent>?>(null) }
@@ -315,12 +317,12 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var minutes = 0
             while (true) {
-                now = Date()
+                clock = Date()
                 alarm = nextAlarm(ctx)
                 charge = charging(ctx)
                 bt = if (btOn) bluetooth(ctx) else null
                 if (eventOn) launch { event = nextEvent(ctx)?.let { (text, open) -> text + countdown(open) to open } }
-                if (skyOn && minutes % 30 == 0) launch { sky = weather(ctx) } // its own: the clock never waits on the network
+                if (skyOn && minutes % 30 == 0) launch { heard = weather(ctx) } // its own: the clock never waits on the network
                 if (warnOn && minutes % 30 == 0) launch { warn = warning(ctx) }
                 if (airOn && minutes % 30 == 0) launch { air = air(ctx) }
                 if (birthdayOn && minutes % 30 == 0) launch { birthday = birthdays(ctx) }
@@ -343,7 +345,7 @@ fun Glance(look: Look, p: Palette, radius: Dp) {
             .tap("glance") { if (missing.isNotEmpty()) ask.launch(missing.toTypedArray()) }
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
-        Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(now), color = p.ink, fontFamily = look.world.digits, fontSize = 64.sp.base, letterSpacing = look.world.track.sp.base, modifier = Modifier.tap("glance-clock") { askOr { openClock(ctx) } })
+        Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(now), color = p.ink, fontFamily = look.world.digits, fontSize = 64.sp.base, letterSpacing = look.world.track.sp.base, modifier = Modifier.clockRoom(look).tap("glance-clock") { askOr { openClock(ctx) } })
         Text(caps(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now)), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-date") {
             askOr { ctx.open(Intent(Intent.ACTION_VIEW, ContentUris.withAppendedId(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build(), System.currentTimeMillis()))) } })
         sky?.takeIf { skyOn }?.let { w -> Text(caps(listOfNotNull(w.line, soon(w.rainAt, w.sun, now.time / 1000)).joinToString(" · ")), color = p.inkSoft, style = glanceLine, fontFamily = look.world.ui, fontSize = 16.sp, modifier = Modifier.tap("glance-weather") { askOr { openWeather(ctx) } }) }
