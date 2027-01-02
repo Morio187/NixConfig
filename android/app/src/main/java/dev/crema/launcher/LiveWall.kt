@@ -177,6 +177,7 @@ class LiveWall : WallpaperService() {
         private var catTex = 0
         private var catW = 0
         private var catH = 0
+        private var catX = 0
         private var catY = 0
         private val drift = object : Runnable {
             override fun run() { phase += 0.003f; drawStill(); handler.postDelayed(this, 66) } // 15 steps a second
@@ -205,7 +206,7 @@ class LiveWall : WallpaperService() {
             else {
                 if (catTex == 0) catTex = texture() else GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, catTex)
                 GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, b, 0)
-                catW = b.width; catH = b.height; catY = (LiveCat.FOOT * density).toInt() - LiveCat.under(density)
+                catW = b.width; catH = b.height; catX = w - catW - (LiveCat.EDGE * density).toInt(); catY = (LiveCat.FOOT * density).toInt() - LiveCat.under(density)
             }
             if (!running) drawStill()
         }
@@ -251,7 +252,7 @@ class LiveWall : WallpaperService() {
 
         private fun drawCat(up: Float) { // up: px the picture under it has drifted, so it stays where it lies on it
             if (catTex == 0) return
-            GLES20.glViewport((w - catW) / 2, catY + up.toInt(), catW, catH)
+            GLES20.glViewport(catX, catY + up.toInt(), catW, catH)
             GLES20.glEnable(GLES20.GL_BLEND)
             GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA) // a Bitmap's colours carry their alpha already
             quadWith(flat, GLES20.GL_TEXTURE_2D, catTex, floatArrayOf(0f, 0f, 1f, 1f))

@@ -29,6 +29,8 @@ class LiveWallTest {
     private val device = UiDevice.getInstance(inst)
     private val made = mutableListOf<File>()
     private lateinit var scenario: ActivityScenario<HomeActivity>
+    private lateinit var lockAfter: String // ms from sleep to the lock screen, 5 s where unset
+    private var lockOff = false // test images come with the lock screen turned off
 
     private fun lock() = wm.getWallpaperId(WallpaperManager.FLAG_LOCK)
     private fun until(what: String, ok: () -> Boolean) {
@@ -37,6 +39,10 @@ class LiveWallTest {
     }
 
     @Before fun start() {
+        lockAfter = device.executeShellCommand("settings get secure lock_screen_lock_after_timeout").trim()
+        device.executeShellCommand("settings put secure lock_screen_lock_after_timeout 0")
+        lockOff = device.executeShellCommand("locksettings get-disabled").trim() == "true"
+        if (lockOff) device.executeShellCommand("locksettings set-disabled false")
         ctx.getSharedPreferences("crema-guard", Context.MODE_PRIVATE).edit().clear().commit()
         ctx.getSharedPreferences("crema-sync", Context.MODE_PRIVATE).edit().clear().commit()
         // the house look's stills, where the laptop never pushed them
@@ -56,6 +62,8 @@ class LiveWallTest {
         LiveCat.every = 0
         device.wakeUp()
         device.executeShellCommand("wm dismiss-keyguard")
+        device.executeShellCommand(if (lockAfter == "null") "settings delete secure lock_screen_lock_after_timeout" else "settings put secure lock_screen_lock_after_timeout $lockAfter")
+        if (lockOff) device.executeShellCommand("locksettings set-disabled true")
         scenario.close()
         wm.clear(WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
         made.forEach { it.delete() }

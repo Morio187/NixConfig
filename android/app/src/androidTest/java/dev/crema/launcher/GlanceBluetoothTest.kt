@@ -48,7 +48,10 @@ class GlanceBluetoothTest {
             rule.onNodeWithTag("glance-on-bluetooth").assertIsOff().performClick()
             // the system's own dialog: refused
             val deny = ui.wait(Until.findObject(By.res("com.android.permissioncontroller:id/permission_deny_button")), 8000)
-            assertNotNull("the system asks", deny); deny.click()
+            assertNotNull("the system asks", deny)
+            // a tap while the dialog still slides in is dropped by the system: tapped until it is gone
+            val end = android.os.SystemClock.uptimeMillis() + 20_000
+            do { runCatching { deny.click() } } while (!ui.wait(Until.gone(By.res("com.android.permissioncontroller:id/permission_deny_button")), 2000) && android.os.SystemClock.uptimeMillis() < end)
             rule.waitUntil(8000) { runCatching { rule.onAllNodesWithText("Bluetooth access was refused, so no levels show").fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) } // home may still be behind the dialog
             rule.onNodeWithTag("glance-on-bluetooth").assertIsOn()
             home.onActivity { it.onBackPressedDispatcher.onBackPressed() }

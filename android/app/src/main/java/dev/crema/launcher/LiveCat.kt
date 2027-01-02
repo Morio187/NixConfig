@@ -49,7 +49,8 @@ object LiveCat {
     private const val CAT = 96 // dp across
     private const val K = CAT / 30f // dp a cat unit
     private const val SIDE = 10f; private const val OVER = 17f; private const val UNDER = 2f // units of room round its 30 × 16: a stretch, a hat, a raised tail
-    const val FOOT = 112 // dp from the screen's lower edge to its feet: over the lock screen's two corner buttons, under the fingerprint ring
+    const val FOOT = 112 // dp from the screen's lower edge to its feet: over the lock screen's corner button
+    const val EDGE = 4 // dp from its picture to the screen's right edge: where home's dock has it, clear of the lock and the fingerprint ring in the middle
     fun under(density: Float) = (UNDER * K * density).toInt()
 
     // from the first still picture until cancelled; still: that picture alone, no timer. `send` returns once the picture is up
