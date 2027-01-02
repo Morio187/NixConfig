@@ -463,10 +463,8 @@ class TinsTest {
         change { getJSONObject("counters").put("wardrobe.json:months", JSONObject().put("laptop", JSONObject().put("s", 1).put("n", JSONObject().put("$now", 38).put("${now.minusMonths(1)}", 1204).put("${now.minusMonths(4)}", 310)))) }
         openClub()
         node("club-tab-3").performScrollTo().performClick(); until("club-tins", 15000)
-        node("club-tins").performScrollToNode(androidx.compose.ui.test.hasTestTag("tin-diary")); tick(400)
-        val month = "${now.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)}: 38"
-        rule.waitUntil(5_000) { rule.onAllNodesWithContentDescription(month, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-        shot("diary")
+        node("club-tins").performScrollToNode(androidx.compose.ui.test.hasTestTag("tin-diary")); tick(400); shot("diary")
+        rule.waitUntil(5000) { runCatching { node("club-tins").performScrollToNode(hasTestTag("tin-diary")) }; rule.onAllNodesWithContentDescription("${now.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)}: 38", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
     @Test fun theMedalsAreShown() {
         openClub()
