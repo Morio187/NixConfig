@@ -460,7 +460,7 @@ const furniture = [["yarn", "Yarn ball", 300, 3.6, 1.9, 1.9], ["box", "Sneaking 
     ["owl", "Post owl", 1300, 3, 2.8, 1.2, "takes flight"],
     ["rabbit", "Late white rabbit", 1000, 2.5, 5, 1.2, "binky"],
     ["spook", "Friendly spook", 1400, 2.7, 2.4, 1.2, "boo"],
-    ["robot", "Trash-compactor bot", 2500, 2.4, 2.3, 1.2, "reboot"],
+    ["robot", "Trash compactor bot", 2500, 2.4, 2.3, 1.2, "reboot"],
     ["slime", "Pet slime", 500, 3.2, 3, 1.2, "juggles beans"],
     ["bird", "Grumpy bird", 450, 3, 3.8, 2, "rears up"],
     ["fish", "Lost clownfish", 550, 4, 2.6, 1.6],

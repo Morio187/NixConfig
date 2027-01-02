@@ -4555,7 +4555,7 @@ const accessories = [
     ["beewings", "Striking bee's wings", "back", 800, "takes flight"], ["mechwings", "Mech wings", "back", 2800, "takes flight"], ["phoenixwings", "Phoenix wings", "back", 4000, "rises from the ashes"],
     ["broom", "Seeker's broom", "back", 1700, "floats off"], ["herocape", "Super cape", "back", 1500, "victory lap"], ["cloak", "Ranger's cloak", "back", 1000, "vanishes in smoke"],
     ["quiver", "Tribute's quiver", "back", 750], ["bladeback", "Hero's blade", "back", 2000, "charges"], ["starshield", "Star-spangled shield", "back", 1800, "charges"],
-    ["protonpack", "Spook-catcher pack", "back", 2200, "boo"], ["lute", "Bard's lute", "back", 900, "happy trill"], ["balloons", "Flying-house balloons", "back", 2500, "floats off"],
+    ["protonpack", "Spook catcher pack", "back", 2200, "boo"], ["lute", "Bard's lute", "back", 900, "happy trill"], ["balloons", "Flying-house balloons", "back", 2500, "floats off"],
     ["scuba", "Shark hunter's tank", "back", 600, "blows bubbles"], ["bindle", "Bindle", "back", 180], ["hoverboard", "Hover board", "back", 2600, "spins on the spot"],
     ["wand", "Elder twig", "paw", 2400, "casts a spell"], ["lasersword", "Laser sword", "paw", 3000, "spins on the spot"], ["mercblade", "Mercenary's blade", "paw", 2200, "charges"],
     ["keysword", "Key sword", "paw", 1600, "opens a portal"], ["staff", "Grey pilgrim's staff", "paw", 2000, "casts a spell"], ["hammer", "Thunder hammer", "paw", 2800, "calls lightning"],
