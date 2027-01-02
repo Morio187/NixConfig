@@ -2,6 +2,9 @@ package dev.crema.launcher
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -274,13 +277,25 @@ class SurfaceLookTest {
     // limit: only the clock card, and only text on cut-away edges; a part drawn on top of the card isn't seen here
     @Test fun noLooksClockCardIsCutOffAtTheScreensEdge() {
         val at = mutableStateOf("" to 1f); val seen = ArrayList<String>()
+        // the card's narrowest form, a short day and short weather under a wide time, and a wide one; the lines that come and
+        // go with the phone (alarm, charging, rain) are off, so every run sees the same cards
+        val cards = listOf("2026-05-01 10:10", "2026-05-01 20:48", "2026-09-30 20:48").map { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).parse(it)!! to Weather("4° · rain", null, emptyList()) }
+        val boards = setOf("clapboard", "crooked", "mat") // seams and straw all over the card: its face, not a thing on it
+        var card by mutableStateOf(cards[0]); var bare by mutableStateOf<androidx.compose.ui.unit.IntSize?>(null)
+        val extras = listOf("warning", "air", "alarm", "charge", "event", "birthday", "timer", "torch", "playing"); val were = extras.map { GlanceLines.on(ctx, it) }
+        extras.forEach { GlanceLines.switch(ctx, it, false) }
+        var wide = 0 to ""
+        try {
+        val dp = ctx.resources.displayMetrics.density
         rule.setContent { androidx.compose.runtime.key(at.value) { val look = Looks.byId(ctx, at.value.first)
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(ctx.resources.displayMetrics.density, at.value.second)) {
-                Box(Modifier.size(360.dp, 260.dp).background(Color(0xFF00FF00)).testTag("g")) { Box(Modifier.padding(horizontal = homeMargin)) { Glance(look, look.palette(false), (14 * look.world.round).dp) } }
+                Box(Modifier.size(360.dp, 340.dp).background(Color(0xFF00FF00)).testTag("g")) { Box(Modifier.padding(horizontal = homeMargin).testTag("card")) { val p = look.palette(false); val r = (14 * look.world.round).dp; val s = homeShape(look, r)
+                    bare?.let { Box(Modifier.padding(top = 24.dp).size((it.width / dp).dp, (it.height / dp).dp - 24.dp).background(p.glass, s).lookInk(look, p, s).border(look.world.border.dp, p.inkFaint.copy(alpha = 0.3f), s)) }
+                        ?: Glance(look, p, r, card) } }
             } } }
-        val d = ctx.resources.displayMetrics.density; var wide = 0 to ""
-        for (look in Looks.all(ctx)) for (font in listOf(1f, 2f)) {
-            at.value = look.id to font; rule.waitForIdle()
+        val d = dp
+        for (look in Looks.all(ctx)) for (font in listOf(1f, 2f)) for (c in cards) {
+            bare = null; card = c; at.value = look.id to font; rule.waitForIdle()
             // the weather and the next event come in on their own and make the card grow: the picture and the lines' places count
             // only together, so a picture the card grew under is taken again
             fun lines() = rule.onAllNodes(androidx.compose.ui.test.hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
@@ -297,8 +312,21 @@ class SurfaceLookTest {
             for (r in rows) {
                 val cut = (r.top.toInt() + 1 until (r.bottom - 2 * d).toInt()).sumOf { y -> (r.left.toInt() + 1 until r.right.toInt() - 1).count { x -> px.getOrElse(y * b.width + x) { 0 } == green } }
                 if (cut > 0) seen += "${look.id} at $font: $cut px of the screen show in a line of text" }
+            // nor does a thing its outline draws stand behind a line: the same card without words, one colour where they stood, and where a slanted
+            // face's ink leans out of its line
+            val words = rule.onAllNodes(androidx.compose.ui.test.hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().flatMap { n ->
+                val got = mutableListOf<androidx.compose.ui.text.TextLayoutResult>(); n.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!(got); val t = got.first(); val em = with(t.layoutInput.density) { t.layoutInput.style.fontSize.toPx() }
+                (0 until t.lineCount).map { l -> t.layoutInput.text.text.take(12) to androidx.compose.ui.geometry.Rect(n.positionInRoot.x + t.getLineLeft(l), n.positionInRoot.y + t.getLineBaseline(l) - 0.7f * em, n.positionInRoot.x + t.getLineRight(l), n.positionInRoot.y + t.getLineBaseline(l)) } }
+            bare = rule.onNodeWithTag("card").fetchSemanticsNode().size; rule.waitForIdle()
+            val e = rule.onNodeWithTag("g").captureToImage().asAndroidBitmap()
+            for ((name, r) in words) {
+                val lean = (r.height * 0.4f).toInt(); val ps = (r.top.toInt()..r.bottom.toInt()).flatMap { y -> (r.left.toInt() - lean..r.right.toInt() + lean).filter { it in 0 until e.width && y in 0 until e.height && (it in r.left.toInt()..r.right.toInt() || px[y * b.width + it].let { p -> p != green && p != e.getPixel(it, y) }) }.map { x -> Triple(x, y, e.getPixel(x, y)) } }
+                val face = ps.groupingBy { it.third }.eachCount().maxBy { it.value }.key
+                val odd = ps.filter { (_, _, c) -> abs((c shr 16 and 255) - (face shr 16 and 255)) + abs((c shr 8 and 255) - (face shr 8 and 255)) + abs((c and 255) - (face and 255)) > 48 }
+                if (odd.isNotEmpty() && look.world.outline !in boards) seen += "${look.id} at $font, $name: its outline stands behind ${odd.size * 1000 / ps.size} per mille of the line, x ${odd.minOf { it.first } / d - 20}-${odd.maxOf { it.first } / d - 20} of ${bare!!.width / d} y ${odd.minOf { it.second } / d - 24}-${odd.maxOf { it.second } / d - 24}" }
             if (20 - minOf(left, right) > wide.first) wide = (20 - minOf(left, right)) to "${look.id} at $font"
         }
+        } finally { extras.forEachIndexed { i, l -> GlanceLines.switch(ctx, l, were[i]) } }
         android.util.Log.i("crema", "widest outline outside its card: ${wide.first} dp, ${wide.second}")
         assertTrue(seen.joinToString("\n"), seen.isEmpty())
     }

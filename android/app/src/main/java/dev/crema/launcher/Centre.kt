@@ -444,7 +444,7 @@ internal val toggleIcon = mapOf("Torch" to "flashlight_on", "Vibrate" to "vibrat
     "NFC" to "nfc", "Location" to "location_on", "Battery saver" to "battery_saver", "Do not disturb" to "notifications_off")
 
 @Composable
-private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
+internal fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
     val ctx = LocalContext.current
     val cams = remember { ctx.getSystemService(android.hardware.camera2.CameraManager::class.java) }
     val torchId = remember { runCatching { cams.cameraIdList.firstOrNull { cams.getCameraCharacteristics(it).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true } }.getOrNull() }
@@ -486,8 +486,8 @@ private fun Toggles(look: Look, p: Palette, open: (Intent) -> Unit) {
         val perRow = if (longest + 14.dp * 2 + 30.dp <= half) 2 else 1
         for (row in items.chunked(perRow)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((name, on, act) in row) Row(Modifier.weight(1f).testTag("toggle-${name.lowercase().replace(' ', '-')}").heightIn(min = 48.dp).lookButton(look, p, if (on == true) p.accent else p.raised, (12 * look.world.round).dp, turn = name.length)
-                    // a pricked button's text clear of its needle line (inside the edge by the border and 3 dp) at any font size
-                    .clickable(onClick = act).padding(horizontal = 14.dp, vertical = if (look.world.button == "pricked") (look.world.border + 6).dp else 0.dp).then(if (look.world.button == "ironwork") Modifier.padding(top = 8.dp) else if (beam) Modifier.padding(top = 5.dp) else if (look.world.button == "outrigger") Modifier.padding(bottom = 7.dp) else Modifier) // centred in the plate under its railing, in the hull above its float
+                    // two lines keep clear of what the outline draws along its edge; a pricked button's text of its needle line (inside the edge by the border and 3 dp); words without a mark before them of a cut or slanted corner
+                    .clickable(onClick = act).padding(start = if (penned) 14.dp else 20.dp, end = 14.dp).padding(vertical = if (look.world.button == "pricked") (look.world.border + 6).dp else 7.dp).then(if (look.world.button == "ironwork") Modifier.padding(top = 8.dp) else if (beam) Modifier.padding(top = 5.dp) else if (look.world.button == "outrigger") Modifier.padding(bottom = 7.dp) else if (look.world.button == "bunker") Modifier.padding(bottom = 3.dp) else Modifier) // centred in the plate under its railing, in the hull above its float
                     .semantics(mergeDescendants = true) { if (on != null) stateDescription = if (on) onWord else offWord },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val ink = if (on == true) p.accentInk else p.ink
