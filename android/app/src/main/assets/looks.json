@@ -18515,6 +18515,10 @@
     "house": false,
     "pen": "chessclub",
     "icons": {}
+   },
+   "system": {
+    "seed": "B4D6C2",
+    "style": "TONAL_SPOT"
    }
   },
   {
@@ -18624,6 +18628,10 @@
     "house": false,
     "pen": "harbourtown",
     "icons": {}
+   },
+   "system": {
+    "seed": "A46941",
+    "style": "VIBRANT"
    }
   },
   {
@@ -18733,6 +18741,10 @@
     "house": false,
     "pen": "warrigyard",
     "icons": {}
+   },
+   "system": {
+    "seed": "637C75",
+    "style": "EXPRESSIVE"
    }
   },
   {
@@ -18842,6 +18854,10 @@
     "house": false,
     "pen": "canalworks",
     "icons": {}
+   },
+   "system": {
+    "seed": "8D7259",
+    "style": "RAINBOW"
    }
   },
   {
@@ -18951,6 +18967,10 @@
     "house": false,
     "pen": "snowgarden",
     "icons": {}
+   },
+   "system": {
+    "seed": "989078",
+    "style": "VIBRANT"
    }
   }
  ]

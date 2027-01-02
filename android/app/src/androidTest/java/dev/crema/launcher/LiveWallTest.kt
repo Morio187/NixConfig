@@ -132,7 +132,9 @@ class LiveWallTest {
         repeat(20) { i ->
             device.sleep()
             until("$i: home is hidden") { LiveCat.home.value == 0 && !device.isScreenOn }
-            Thread.sleep(1000) // the screen's own fade
+            val screen = ctx.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(0)
+            until("$i: the screen is off") { screen.state == android.view.Display.STATE_OFF } // its fade, seconds on a slow machine
+            Thread.sleep(1000)
             val frames = LiveWall.frames; val paints = LiveCat.paints
             Thread.sleep(1500)
             assertEquals("$i: a frame while the screen is off", frames, LiveWall.frames)

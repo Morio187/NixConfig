@@ -227,7 +227,7 @@ class PageBoundsTest {
     // a dialog closes by the system's back (a dialog's window takes it, not home's dispatcher); a first back may only drop the keyboard
     private fun closeCard(tag: String) {
         val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-        for (i in 1..3) { if (!there(tag)) break; d.pressBack(); rule.waitForIdle(); Thread.sleep(400) }
+        for (i in 1..3) { if (!there(tag)) break; d.pressBack(); runCatching { rule.waitUntil(1000) { !there(tag) } }; rule.waitForIdle() }
         assertTrue("$tag still open after three backs", !there(tag))
     }
 
