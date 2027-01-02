@@ -834,9 +834,9 @@ const worlds = {
     biscuits: { glyphs: "bootroom", round: 0, border: 1, solid: true, display: "Jost*", ui: "Lexend", weight: 700,
         outline: "cornerflag", button: "cornerflag", slider: "chalkline", switch: "biscuitbox", pip: "leatherball" },
     // group fourteen, two table games, two films and a series (plans/themes-g14.md)
-    // a wooden box held by wedges at its corners; a strip of inlay, a bishop; a king that falls; tea, a park table, a knight
+    // a cloth board hung over the corner; a strip of inlay, a bishop; a king that falls; tea, a park table, a knight
     checkmate: { glyphs: "chessclub", round: 0, border: 1, solid: true, display: "Cormorant SC", ui: "EB Garamond", weight: 700,
-        outline: "dovetail", button: "dovetail", slider: "inlay", switch: "kingpiece", pip: "knightpiece" },
+        outline: "clothboard", button: "clothboard", slider: "inlay", switch: "kingpiece", pip: "knightpiece" },
     // six-sided tiles make the coast; painted sticks laid as a road, an ox cart; a house that grows; clay, ore, a wooded field
     settlers: { glyphs: "harbourtown", round: 0, border: 1, solid: true, display: "Junicode", ui: "Spectral", weight: 700,
         outline: "hexcoast", button: "hexcoast", slider: "roadsticks", switch: "housetown", pip: "hextree" },
