@@ -575,13 +575,13 @@ function pin(id, got) {
     return doc(got ? p.d : `<g fill-opacity="0.12" stroke="${BLANK}" stroke-width="2.4" stroke-dasharray="5 4.500">${p.s.replace(/fill="none"/g, `fill="${BLANK}"`)}</g>`, 80, 80);
 }
 
-// ---- the cat's gift (100 × 100), in its colour; `flat` is the shape in one tone, for one not found ----
-function parcel(c, ribbon, flat, part) {
-    const b = flat ? c : "url(#bx)", l = flat ? c : "url(#ld)", rb = flat ? deep(c, 0.14) : "url(#rb)", ink = flat ? null : line(c), rk = flat ? null : line(ribbon), r = ribbon;
-    const defs = flat ? "" : `<defs>${grad("bx", [[0, lit(c, 0.26)], [0.42, c], [1, deep(c, 0.32)]], 8, 40, 92, 96)}${grad("ld", [[0, lit(c, 0.5)], [0.45, lit(c, 0.1)], [1, deep(c, 0.2)]], 4, 26, 96, 50)}${grad("rb", [[0, deep(r, 0.08)], [0.35, lit(r, 0.5)], [1, deep(r, 0.2)]], 41, 0, 59, 0)}</defs>`;
-    const box = P("M9 44H91V91A5 5 0 0 1 86 96H14A5 5 0 0 1 9 91Z", b, ink, 3.4) + P("M42 46H58V95H42Z", rb, rk, 2) + (flat ? "" : P("M10.500 51H89.500", null, line(c), 5, 'opacity="0.22"') + shine("M17 60V84", 4, 0.3));
-    const loop = P("M50 27C38 4 14 2 12 13C10 25 34 30 50 27Z", rb, rk, 3), lid = P("M7 26H93A3 3 0 0 1 96 29V44A3 3 0 0 1 93 47H7A3 3 0 0 1 4 44V29A3 3 0 0 1 7 26Z", l, ink, 3.4) + P("M42 26H58V47H42Z", rb, rk, 2) + (flat ? "" : shine("M10 31.500H36", 2.6, 0.55))
-        + loop + G("translate(100 0) scale(-1 1)", loop) + (flat ? "" : P("M42 23C34 15 25 11 20 13.500M58 23C66 15 75 11 80 13.500", null, rk, 2.4)) + P("M44 18H56A3 3 0 0 1 59 21V29A3 3 0 0 1 56 32H44A3 3 0 0 1 41 29V21A3 3 0 0 1 44 18Z", rb, rk, 2.6);
+// ---- the cat's gift (100 × 100), in its colour ----
+function parcel(c, ribbon, part) {
+    const b = "url(#bx)", l = "url(#ld)", rb = "url(#rb)", ink = line(c), rk = line(ribbon), r = ribbon;
+    const defs = `<defs>${grad("bx", [[0, lit(c, 0.26)], [0.42, c], [1, deep(c, 0.32)]], 8, 40, 92, 96)}${grad("ld", [[0, lit(c, 0.5)], [0.45, lit(c, 0.1)], [1, deep(c, 0.2)]], 4, 26, 96, 50)}${grad("rb", [[0, deep(r, 0.08)], [0.35, lit(r, 0.5)], [1, deep(r, 0.2)]], 41, 0, 59, 0)}</defs>`;
+    const box = P("M9 44H91V91A5 5 0 0 1 86 96H14A5 5 0 0 1 9 91Z", b, ink, 3.4) + P("M42 46H58V95H42Z", rb, rk, 2) + P("M10.500 51H89.500", null, line(c), 5, 'opacity="0.22"') + shine("M17 60V84", 4, 0.3);
+    const loop = P("M50 27C38 4 14 2 12 13C10 25 34 30 50 27Z", rb, rk, 3), lid = P("M7 26H93A3 3 0 0 1 96 29V44A3 3 0 0 1 93 47H7A3 3 0 0 1 4 44V29A3 3 0 0 1 7 26Z", l, ink, 3.4) + P("M42 26H58V47H42Z", rb, rk, 2) + shine("M10 31.500H36", 2.6, 0.55)
+        + loop + G("translate(100 0) scale(-1 1)", loop) + P("M42 23C34 15 25 11 20 13.500M58 23C66 15 75 11 80 13.500", null, rk, 2.4) + P("M44 18H56A3 3 0 0 1 59 21V29A3 3 0 0 1 56 32H44A3 3 0 0 1 41 29V21A3 3 0 0 1 44 18Z", rb, rk, 2.6);
     return doc(defs + (part === "lid" ? lid : part === "box" ? box : box + lid), 100, 100);
 }
 // what Image.source takes

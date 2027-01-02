@@ -10,6 +10,7 @@ import "Gifts.js" as G
 import "../components/TinArt.js" as A
 import "../modules/bar/Skins.js" as S
 import "../modules/bar/CatMoves.js" as M
+import "../modules/bar/ToyArt.js" as T
 import "../theme/Themes.js" as Themes
 
 // The café club, kept in club.json: the account's level (XP from everything) and the cat's (XP from
@@ -458,7 +459,7 @@ Singleton {
         catGain(3);
         Qt.callLater(save);
         Svc.Notifs.fake(`A gift from ${a.catName || "the cat"} · ${g.name}`, (isNew ? "A new kind for the collection. " : "")
-            + (was < e.cap ? `${e.name}: +${Math.min(e.per, e.cap - was)}${e.unit}, ${boost[g.effect]}${e.unit} of ${e.cap}${e.unit} now, for good. ${e.sub}.` : `Its ${e.name.toLowerCase()} is already at the ${e.cap}${e.unit} cap.`), "Café club", clubLink("profile"));
+            + (was < e.cap ? `${e.name}: +${Math.min(e.per, e.cap - was)}${e.unit}, ${boost[g.effect]}${e.unit} of ${e.cap}${e.unit} now, for good. ${e.sub}.` : `Its ${e.name.toLowerCase()} is already at the ${e.cap}${e.unit} cap.`), "Café club", clubLink("profile", T.src(`gift:${g.thing}:${g.c}`, 0)));
     }
     function readReceipt(): void {
         count("receipts", 1);

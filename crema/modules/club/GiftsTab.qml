@@ -3,9 +3,10 @@ import QtQuick.Layouts
 import qs.theme
 import qs.components
 import qs.services as Svc // bare State would be QtQuick's State type
+import qs.modules.bar
 import qs.modules.control
 
-// The cat's gifts, all 1,000: one chip per boost, then its four things, each a shelf of 25 parcels in
+// The cat's gifts, all 1,000: one chip per boost, then its four things, each a shelf of 25 in
 // their colours with how many were taken under each, the ones not found yet as shadows. The one picked sits on the counter at the top with
 // how often it was taken and where its boost stands.
 ColumnLayout {
@@ -20,6 +21,9 @@ ColumnLayout {
 
     function fmt(n: real): string {
         return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    function art(g: var, taken: int): string { // its drawing (ToyArt.js gift)
+        return g ? `gift:${g.thing}:${taken ? g.c : shadowInk + ":flat"}` : "";
     }
     function ofThing(t: string): var {
         return Svc.Club.giftList.filter(x => x.thing === t);
@@ -52,12 +56,12 @@ ColumnLayout {
         radius: Theme.radius
         color: Theme.c.raised
 
-        Parcel {
-            x: 24
-            anchors.verticalCenter: parent.verticalCenter
-            k: 8
-            c: root.g?.c ?? "transparent"
-            shadow: root.taken ? "transparent" : root.shadowInk
+        PropShape {
+            x: 64
+            y: 60
+            scale: 8
+            transformOrigin: Item.TopLeft
+            kind: root.art(root.g, root.taken)
         }
         ColumnLayout {
             x: 130
@@ -164,12 +168,12 @@ ColumnLayout {
                                 border.color: Theme.c.accent
                                 visible: cell.on
                             }
-                            Parcel {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                y: 3
-                                k: 1.7
-                                c: cell.modelData.c
-                                shadow: cell.n ? "transparent" : root.shadowInk
+                            PropShape {
+                                x: cell.width / 2
+                                y: 11.5
+                                scale: 1.9
+                                transformOrigin: Item.TopLeft
+                                kind: root.art(cell.modelData, cell.n)
                             }
                             Txt { // how many taken
                                 anchors.horizontalCenter: parent.horizontalCenter

@@ -1,10 +1,12 @@
 package dev.crema.launcher
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -82,6 +85,7 @@ internal fun SetsTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp, 
 // The courier's letters and the cat's gifts, as the laptop's LettersTab.qml and GiftsTab.qml; the laptop opens and collects them.
 @Composable
 internal fun PostTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp) {
+    val ctx = LocalContext.current
     LaunchedEffect(v, CatJs.lost.intValue) { c.read() }
     val o = c.post
     if (o == null) {
@@ -117,6 +121,12 @@ internal fun PostTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp) 
                     Row { Text(g.getString("name"), color = p.ink, fontFamily = look.world.ui, fontSize = 15.sp, modifier = Modifier.weight(1f)); line("${mine.size} / ${g.getInt("total")}") }
                     line(Words.of("%1\$s · now %2\$s of %3\$s%4\$s").format(g.getString("sub"), g.get("now"), g.get("cap"), g.getString("unit")))
                     Bar(p, (g.getDouble("now") / g.getDouble("cap")).toFloat())
+                    if (mine.isNotEmpty()) {
+                        LaunchedEffect(mine, CatJs.lost.intValue) { CatJs.open(ctx)?.let { ToyArts.load(it, mine.map { m -> m.getString("art") }) } }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            for (m in mine) Canvas(Modifier.size(30.dp)) { ToyArts[m.getString("art")]?.let { drawToy(it, size.width / 2, size.height / 2, size.width / 10.6f) } }
+                        }
+                    }
                     if (mine.isNotEmpty()) line(mine.joinToString { it.getString("name") + if (it.getInt("n") > 1) " ×${it.getInt("n")}" else "" })
                 }
             }

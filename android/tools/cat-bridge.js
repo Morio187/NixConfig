@@ -562,7 +562,7 @@ function postView(doc) {
         return { i: l.i, day: l.day, read: !!l.read, from: w.name, body: C.letters[l.i].body, card: { who: who, town: w.town, sky: w.sky, land: w.land } };
     }).reverse(), kinds: G.list.length, gifts: G.order.map(function (id) {
         var e = G.effects[id], all = G.list.filter(function (g) { return g.effect === id; });
-        return { id: id, name: e.name, sub: e.sub, unit: e.unit, now: boost[id], cap: e.cap, total: all.length, mine: all.filter(function (g) { return gifts[g.id]; }).map(function (g) { return { name: g.name, c: g.c, n: gifts[g.id] }; }) };
+        return { id: id, name: e.name, sub: e.sub, unit: e.unit, now: boost[id], cap: e.cap, total: all.length, mine: all.filter(function (g) { return gifts[g.id]; }).map(function (g) { return { name: g.name, art: "gift:" + g.thing + ":" + g.c, n: gifts[g.id] }; }) };
     }) });
 }
 
@@ -713,7 +713,7 @@ function placeGift(doc, device, day) {
     var g = x.g, gifts = x.c.a.gifts || {}, e = G.effects[g.effect], more = {};
     more[g.id] = (gifts[g.id] || 0) + 1;
     var was = G.boosts(gifts)[g.effect], now = G.boosts(Object.assign({}, gifts, more))[g.effect];
-    return JSON.stringify({ id: g.id, name: g.name, c: g.c, title: "A gift from " + (x.c.a.catName || "the cat") + " · " + g.name,
+    return JSON.stringify({ id: g.id, name: g.name, c: g.c, art: "gift:" + g.thing + ":" + g.c, title: "A gift from " + (x.c.a.catName || "the cat") + " · " + g.name,
         text: (gifts[g.id] ? "" : "A new kind for the collection. ") + (was < e.cap ? e.name + ": +" + Math.min(e.per, e.cap - was) + e.unit + ", " + now + e.unit + " of " + e.cap + e.unit + " now, for good. " + e.sub + "."
             : "Its " + e.name.toLowerCase() + " is already at the " + e.cap + e.unit + " cap.") });
 }

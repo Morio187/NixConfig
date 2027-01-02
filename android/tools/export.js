@@ -115,7 +115,7 @@ if (!fs.existsSync(tinsJson) || tinsFrom.some(f => fs.statSync(f).mtimeMs > fs.s
     // the cat's gift in each of its colours (Gifts.js), box and lid apart; the ribbon as Parcel.qml picks it
     const light = h => { const v = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); return (Math.max(...v) + Math.min(...v)) / 510; };
     for (const [, c] of new Function(strip("services/Gifts.js") + "; return colours;")())
-        for (const part of ["box", "lid"]) draw("gift-" + c.slice(1) + "-" + part, A.parcel(c, light(c) > 0.6 ? "#b5562f" : "#f6efe4", false, part), 200);
+        for (const part of ["box", "lid"]) draw("gift-" + c.slice(1) + "-" + part, A.parcel(c, light(c) > 0.6 ? "#b5562f" : "#f6efe4", part), 200);
     fs.writeFileSync(tinsJson, JSON.stringify(Object.fromEntries(kinds.map(k => [k, { rim: A.rimOf(k), drop: A.drop(k) }]))));
 }
 // the bar's workspace markers, for the phone's page indicator (crema/modules/bar/Workspaces.qml, PropPip.qml,
