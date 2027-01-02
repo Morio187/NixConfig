@@ -80,6 +80,7 @@ Item {
             eyelet: false // the punched hole is its eyelet
             // a slip is cut at its ends, never a foot below it; a gable's rise and a skew's lean are the panels' fixed
             // ones (a lean the buttons' at a slip's height), so they never grow with the text
+            riseFor: content.implicitHeight + 28 // the text and the most a rise can add: the slip's own height already holds the rise
             tallFrom: kind === "gable" || kind === "skew" ? 0 : Infinity
             // a tag's cut end away from the hole; a skew leans as the buttons do (its hole at the foot, inside the lean), and
             // tape keeps the buttons' corners, clear of the hole

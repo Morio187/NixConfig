@@ -302,14 +302,16 @@ const worlds = {
         pip: "hp",
         pieces: ["#e8602c", "#3a86e0", "#4aa84a", "#f2c418", "#d8508a", "#6ad0d8", "#b8b098"] },
     // the maze: double blue walls, a pellet grid, dots for icons; tickets are eaten a bite at a time
-    powerpellet: { round: 1.6, border: 1, solid: true, display: "Pixel Code", ui: "Pixel Code", caps: true, track: 2, weight: 900,
+    powerpellet: { outline: "warptunnel", button: "warptunnel", slider: "pelletrow", switch: "balltop",
+        round: 1.6, border: 1, solid: true, display: "Pixel Code", ui: "Pixel Code", caps: true, track: 2, weight: 900,
         sizes: { small: 11, body: 12, label: 13, title: 16, large: 22, huge: 40, clock: 104 },
         texture: "pellets", glyphs: "maze", cursor: "maze", steps: 4, signature: "chomp", edge: "straight", shadow: "hard",
-        enter: "slide", frame: "maze", trim: "double",
+        enter: "slide", frame: "maze",
         pip: "pellet",
         pieces: ["#ff3b3b", "#ff9ad8", "#3ae0f0", "#ffa83a", "#ffd400", "#2a3ae8"] },
     // speed: cobalt and gold, italic heavy type, leaning trace icons in gold rings, a ticket gone in a streak
-    blueblur: { round: 1.2, border: 2, solid: true, display: "Kanit", ui: "Kanit", slant: true, weight: 800, caps: true,
+    blueblur: { outline: "quarterpipe", button: "quarterpipe", slider: "boostpads", switch: "springpad",
+        round: 1.2, border: 2, solid: true, display: "Kanit", ui: "Kanit", slant: true, weight: 800, caps: true,
         texture: "checker", glyphs: "rings", cursor: "rings", signature: "dash", shadow: "hard", enter: "dash", frame: "ring",
         pip: "ring",
         pieces: ["#ffc62a", "#2a5cf0", "#e8302a", "#2fbf5a", "#ff8a2a", "#9a5cf0", "#22c8e0"] },
@@ -337,9 +339,10 @@ const worlds = {
         pieces: ["#ff9a2e", "#3aa0ff", "#e8ecef", "#5a626c", "#ffd23a", "#c8d0d8"] },
     // an eighties dashboard: brushed steel plates with screws, a condensed gothic and a terminal face, stamped
     // icons, lamps for tables, two burning tyre tracks under every popup; a ticket hits speed and is gone in a flash
-    fluxtime: { round: 0.2, border: 2, bevel: true, solid: true, display: "League Gothic", ui: "IBM 3270", caps: true, track: 1,
+    fluxtime: { outline: "clockgable", button: "clockgable", slider: "firetracks", switch: "amp",
+        round: 0.2, border: 2, bevel: true, solid: true, display: "League Gothic", ui: "IBM 3270", caps: true, track: 1,
         texture: "brushed", glyphs: "flux", cursor: "flux", signature: "jump", edge: "straight", shadow: "hard",
-        press: "drop", enter: "slide", frame: "plate", trim: "tracks", pip: "lamp",
+        press: "drop", enter: "slide", frame: "plate", pip: "lamp",
         pieces: ["#ff8a1e", "#ff3b2a", "#4aff6a", "#ffb000", "#c8ccd2", "#3a8aff"] },
     // a junk world: corrugated rust, stencil heavy headings over typed manifests, engraved icons on crates,
     // hazard stripes; a ticket is compacted into a cube and dropped, and a table with windows grows a sprout
@@ -467,7 +470,8 @@ const worlds = {
         pieces: ["#6aa83a", "#e8c060", "#a8743a", "#d86a3a", "#7ab8e0", "#f0e8d0"] },
     // an island park in the rain: park-sign capitals, ferns, faceted icons set in amber, eggs for tables;
     // panels slide in and a ticket shudders with heavy footsteps before it goes
-    islandpark: { round: 0.6, border: 2, solid: true, display: "Oswald", ui: "IBM Plex Sans", caps: true, track: 2, weight: 700,
+    islandpark: { outline: "cablefence", button: "cablefence", slider: "helix", switch: "goggles",
+        round: 0.6, border: 2, solid: true, display: "Oswald", ui: "IBM Plex Sans", caps: true, track: 2, weight: 700,
         texture: "fern", glyphs: "facet", cursor: "egg", signature: "tremor", edge: "straight", shadow: "hard", enter: "slide",
         frame: "amber", pip: "egg",
         pieces: ["#e89020", "#3f7a2a", "#c83a1e", "#e8d050", "#6a5a3a", "#f0ead8"] },
@@ -492,13 +496,15 @@ const worlds = {
         pieces: ["#0f6aa0", "#ffb46a", "#e8d8b8", "#3aa0d8", "#c8603a", "#f4f4ee"] },
     // an ice palace: glass that stays glass, frost, a thin italic, snowflake icons in blocks of ice; a ticket
     // frosts over and drops like an icicle
-    letitsnow: { display: "Fraunces 144pt", ui: "Lexend", slant: true, weight: 300,
+    letitsnow: { outline: "frostcurl", button: "frostcurl", slider: "sledrun", switch: "snowman",
+        display: "Fraunces 144pt", ui: "Lexend", slant: true, weight: 300,
         texture: "frost", glyphs: "flake", cursor: "snowflake", signature: "freeze", edge: "straight", frame: "ice", pip: "flake",
         pieces: ["#8ad0ff", "#ffffff", "#d8b4ff", "#4a8ad8", "#c8e8ff", "#ff9ab0"] },
     // ---- tv rooms ----
     // a cartoon town: fat outlines and hard shadows, a blue sky with clouds, sprinkle icons on iced donuts;
     // panels boing in and a ticket squashes, stretches and springs off the top
-    donutyellow: { round: 1.4, border: 2, solid: true, display: "Knewave", ui: "Nunito",
+    donutyellow: { outline: "coolingtowers", button: "coolingtowers", slider: "monorail", switch: "saxophone",
+        round: 1.4, border: 2, solid: true, display: "Knewave", ui: "Nunito",
         texture: "clouds", glyphs: "sprinkle", cursor: "donut", signature: "boing", edge: "straight", shadow: "hard", enter: "pop",
         frame: "donut", pip: "donut",
         pieces: ["#ff7ab0", "#ffd83a", "#7ac8ff", "#7ad07a", "#ff8a3a", "#f4f2ea"] },
