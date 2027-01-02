@@ -1969,6 +1969,9 @@ class InteractionTest {
             node("glance-date").performClick(); away("com.google.android.calendar")
         } finally {
             sh("am start -a android.intent.action.DISMISS_ALARM --es android.intent.extra.alarm.SEARCH_MODE android.label --es android.intent.extra.alarm.MESSAGE cremaglance")
+            // the clock app shows itself for that, seconds late on a slow machine: over home in the next test
+            runCatching { rule.waitUntil(8000) { ctx.getSystemService(android.app.AlarmManager::class.java).nextAlarmClock == null } }
+            sh("am force-stop com.google.android.deskclock")
         }
     }
 
