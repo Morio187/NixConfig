@@ -19,3 +19,4 @@ dev.crema.launcher.InteractionTest#theGlanceOpensWhatItShows
 dev.crema.launcher.InteractionTest#pagesSwipeBothWays
 dev.crema.launcher.InteractionTest#theKeyboardComesWhenTheDrawerIsOpen
 dev.crema.launcher.InteractionTest#widgetSettingsChipOpensItsSetup
+dev.crema.launcher.ToggleRoomTest#everyTogglesWordsStandOnItsFace
