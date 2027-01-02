@@ -946,7 +946,7 @@ const props = {
     nat20: { emblem: "prop_dungeondoor", tool: "prop_twinaxe", battery: "prop_healingdraught", money: ["gold piece", "gold pieces", "prop_goldpiece"], counter: "prop_mastersscreen", tray: "prop_lootchest", rail: "card" },
     towereve: { emblem: "prop_liftdoors", tool: "prop_radiohandset", battery: "prop_detonatorcell", money: ["bearer bond", "bearer bonds", "prop_bearerbond"], counter: "prop_securitydesk", tray: "prop_duffelbag", rail: "panel" },
     weallfloat: { emblem: "prop_boardedhouse", tool: "prop_slingshot", battery: "prop_pockettorch", money: ["fairground token", "fairground tokens", "prop_balloontoken"], counter: "prop_kidsbike", tray: "prop_bikebasket", rail: "tag" },
-    arena: { emblem: "prop_arcadewall", tool: "prop_shortblade", battery: "prop_wateramphora", money: ["bronze coin", "bronze coins", "prop_bronzecoin"], counter: "prop_boxseat", tray: "prop_weaponrack", rail: "plank" },
+    arena: { emblem: "prop_arcadewall", tool: "prop_shortblade", battery: "prop_wateramphora", money: ["bone token", "bone tokens", "prop_bonetoken"], counter: "prop_boxseat", tray: "prop_weaponrack", rail: "plank" },
     biscuits: { emblem: "prop_terracestand", tool: "prop_tacticsboard", battery: "prop_drinkscrate", money: ["raffle ticket", "raffle tickets", "prop_raffleticket"], counter: "prop_staffmug", tray: "prop_kitbench", rail: "card" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the

@@ -46,7 +46,7 @@ Item {
     property color ground: Theme.c.raised // the tile under it: the water over the float's lower part
 
     // drawn on a 22-unit grid, shown half as large again (33 px) so the thing reads at a glance
-    readonly property real k: 1.5
+    readonly property real k: kind === "hyperlever" || kind === "sodabox" ? 1.1 : 1.5 // smaller beside the long words of their looks
     implicitWidth: (kind === "choice" ? 13.34 : kind === "chart" ? 15 : 22) * k // narrow: a pixel face, and capitals, need the width for their words
     implicitHeight: 22 * k
     visible: kind !== ""
@@ -150,7 +150,7 @@ Item {
                     if (k === "hyperlever") return on ? "M1.6 21V17.4Q11 11.6 20.4 17.4V21ZM10.7 12.1L15.3 4.9L17.5 6.3L12.9 13.5ZM14.7 3.8a2.9 2.9 0 1 1 5.8 0a2.9 2.9 0 1 1 -5.8 0Z" : "M1.6 21V17.4Q11 11.6 20.4 17.4V21ZM9.1 13.5L4.5 6.3L6.7 4.9L11.3 12.1ZM1.5 3.8a2.9 2.9 0 1 1 5.8 0a2.9 2.9 0 1 1 -5.8 0Z";
                     if (k === "pblock") return on ? "M2.6 12.6H19.4V21H2.6ZM4.4 16.2V17.4H17.6V16.2ZM10.4 13.8V15.2H11.6V13.8ZM6.4 18.4V19.8H7.6V18.4ZM14.4 18.4V19.8H15.6V18.4ZM3.4 11.4V10.2H18.6V11.4Z" : "M2.6 12.6H19.4V21H2.6ZM4.4 16.2V17.4H17.6V16.2ZM10.4 13.8V15.2H11.6V13.8ZM6.4 18.4V19.8H7.6V18.4ZM14.4 18.4V19.8H15.6V18.4ZM5 11.4Q5 3 11 3T17 11.4Z";
                     if (k === "pedestal") return on ? "M4 7.2H18V9.8H4ZM8.6 11H13.4L14.2 18H7.8ZM4.6 19H17.4V21.4H4.6ZM6.4 6V5.4Q6.4 4.6 7.4 4.6H14.6Q15.6 4.6 15.6 5.4V6Z" : "M4 7.2H18V9.8H4ZM8.6 11H13.4L14.2 18H7.8ZM4.6 19H17.4V21.4H4.6ZM6.4 6V4.4Q6.4 1.4 11 1.4T15.6 4.4V6Z";
-                    if (k === "discport") return on ? "M17.3 3.49A9.8 9.8 0 0 1 7.65 20.21L8.74 17.2A6.6 6.6 0 0 0 15.24 5.94ZM4.7 18.51A9.8 9.8 0 0 1 14.35 1.79L13.26 4.8A6.6 6.6 0 0 0 6.76 16.06Z" : "M1 10.2A10 2.8 0 0 1 21 10.2A10 2.8 0 0 1 1 10.2ZM7.4 9.8A3.6 .9 0 0 0 14.6 9.8A3.6 .9 0 0 0 7.4 9.8ZM5 14.2H17L15 16.6H12.6V18.8H16V20.8H6V18.8H9.4V16.6H7Z";
+                    if (k === "discport") return on ? "M17.3 3.49A9.8 9.8 0 0 1 7.65 20.21L8.74 17.2A6.6 6.6 0 0 0 15.24 5.94ZM4.7 18.51A9.8 9.8 0 0 1 14.35 1.79L13.26 4.8A6.6 6.6 0 0 0 6.76 16.06Z" : "M1 11A10 3.4 0 0 1 21 11A10 3.4 0 0 1 1 11ZM6.4 10.8A4.6 1.2 0 0 0 15.6 10.8A4.6 1.2 0 0 0 6.4 10.8Z";
                     if (k === "sodabox") return on ? "M3.4 .6H18.6V21.4H3.4ZM5.2 2.4V13.6H13.4V2.4ZM15 3.4V7.6H17V3.4ZM5.2 15.6V19.2H13.4V15.6ZM15 9V10.4H17V9ZM5.9 3.2H7.6000000000000005V5.7H5.9ZM8.5 3.2H10.2V5.7H8.5ZM11.1 3.2H12.799999999999999V5.7H11.1ZM5.9 6.8H7.6000000000000005V9.3H5.9ZM8.5 6.8H10.2V9.3H8.5ZM11.1 6.8H12.799999999999999V9.3H11.1ZM5.9 10.4H7.6000000000000005V12.9H5.9ZM8.5 10.4H10.2V12.9H8.5ZM11.1 10.4H12.799999999999999V12.9H11.1ZM6.4 16.5H10.6V18.5H6.4Z" : "M3.4 .6H18.6V21.4H3.4ZM5.2 2.4V13.6H13.4V2.4ZM15 3.4V7.6H17V3.4ZM5.2 15.6V19.2H13.4V15.6ZM15 9V10.4H17V9Z";
                     if (k === "bellpull") return on ? "M7.6 0H14.4V1.6H7.6ZM9.5 12.6a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1 -3 0ZM9.6 14.7H12.4V16.1H9.6ZM9.5 16.9H12.5L13.1 21.6H8.9Z" : "M7.6 0H14.4V1.6H7.6ZM9.5 8.6a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1 -3 0ZM9.6 10.7H12.4V12.1H9.6ZM9.5 12.9H12.5L13.1 17.6H8.9Z";
                     if (k === "spellscroll") return on ? "M2.8 0.8H19.2V4.2H2.8ZM.8 1.7000000000000002H2V3.3H.8ZM20 1.7000000000000002H21.2V3.3H20ZM2.8 17.6H19.2V21H2.8ZM.8 18.5H2V20.1H.8ZM20 18.5H21.2V20.1H20ZM4.6 5.2H17.4V16.6H4.6ZM7 7.4V8.8H15V7.4ZM7 10.2V11.6H13V10.2ZM7 13V14.4H14.2V13Z" : "M2.8 7.2H19.2V10.6H2.8ZM.8 8.1H2V9.7H.8ZM20 8.1H21.2V9.7H20ZM2.8 11.6H19.2V15H2.8ZM.8 12.5H2V14.1H.8ZM20 12.5H21.2V14.1H20Z";

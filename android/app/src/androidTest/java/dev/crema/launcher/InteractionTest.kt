@@ -96,7 +96,8 @@ class InteractionTest {
     @Test fun backClosesLooksPicker() {
         homeMenu("Looks")
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
-        rule.waitForIdle()
+        // the key comes through the system too
+        runCatching { rule.waitUntil(5000) { rule.onAllNodesWithTag("looks", useUnmergedTree = true).fetchSemanticsNodes().isEmpty() } }
         node("looks").assertDoesNotExist()
     }
 

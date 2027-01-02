@@ -4312,8 +4312,9 @@ accessories.forEach(x => accById[x.id] = x);
 const slots = [{ id: "head", name: "Head" }, { id: "face", name: "Face" }, { id: "neck", name: "Neck" }, { id: "back", name: "Back" }, { id: "paw", name: "Paw" }];
 // the paw things held up in front of the chest (drawn standing up from the grip); lying, CafeCat lays them along the floor
 const RAISED = { lasersword: 1.3, mic: 1.3, wand: 1.3, sonic: 1.3, staff: 1 }; // and drawn this much bigger
-const LEAN = { brush: 34 }; // lying, laid flat ahead of the paw: how far (degrees) it leans forward of upright when held
-const LAID = { staff: 7, lasersword: 4 }; // lying, slid back this far along itself through the paw, so a long one does not reach far out ahead
+const LEAN = { brush: 34, glove: 4, gauntlet: 4 }; // lying, laid flat ahead of the paw: how far (degrees) it leans forward of upright when held
+const RISE = { glove: 1.3, gauntlet: 1.5 }; // and how far it is lifted there, so its lower edge is level with the paw
+const LAID = { glove: -1.2, gauntlet: -1.9, staff: 7, lasersword: 4 }; // lying, slid back this far along itself through the paw, so a long one does not reach far out ahead
 // the colour a thing is first worn in: gold for the halo, green for the hero's cap, red for the rest
 const accColour = id => ({ halo: gearColours[2], herocap: gearColours[1] })[id] ?? gearColours[0];
 // a look with its accessories on ({ head: { id, c }, ... }), and the moves they teach; neck first so a hat
@@ -4328,7 +4329,7 @@ function dress(lk, wearing) {
     const g = on.map(w => {
         const p = (kit[w.id] ?? gear[w.id])(w.c || accColour(w.id));
         if (accById[w.id].slot === "paw") // drawn round the grip (4.4, 12.6) and held at the front paw (CafeCat), not on the head;
-            p.top = p.top.map(m => Object.assign({ paw: true }, RAISED[w.id] ? { lift: RAISED[w.id] } : {}, LAID[w.id] ? { laid: LAID[w.id] } : {}, LEAN[w.id] ? { lean: LEAN[w.id] } : {}, m)); // lift: held up (its size), laid down lying
+            p.top = p.top.map(m => Object.assign({ paw: true }, RAISED[w.id] ? { lift: RAISED[w.id] } : {}, LAID[w.id] ? { laid: LAID[w.id] } : {}, LEAN[w.id] ? { lean: LEAN[w.id] } : {}, RISE[w.id] ? { rise: RISE[w.id] } : {}, m)); // lift: held up (its size), laid down lying
 
         return merge(p, { moves: accById[w.id].move ? [accById[w.id].move] : [] });
     }).reduce(merge, {});

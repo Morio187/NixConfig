@@ -210,7 +210,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 36
             strong: true
-            implicitWidth: beans.implicitWidth + 2 * 28
+            implicitWidth: beans.implicitWidth + 2 * (Theme.world.outline === "fireladder" ? 44 : 28) // its ladder stands inside the right edge
             implicitHeight: col.implicitHeight + 2 * Theme.pad
 
             ColumnLayout {

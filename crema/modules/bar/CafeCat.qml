@@ -1297,7 +1297,7 @@ Item {
                     readonly property real lean: marks.reduce((a, m) => m.lean || a, 0) // laid down lying, and how far it leans when held (dress lean)
                     readonly property real lie: lift || lean ? 1 - Math.max(root.stand, root.sit) : 0
                     readonly property real laid: marks.reduce((a, m) => m.laid || a, 0) // lying, slid back along itself (dress laid)
-                    transform: [Translate { x: -4.4; y: -12.6 }, Translate { y: held.laid * held.lie }, Rotation { angle: held.lift > 1 ? -68 - 32 * held.lie : (held.lean - 90) * held.lie + (held.lift ? 14 * root.sit : 0) }, Translate { y: 0.4 * held.lie }, Scale { xScale: root.plan.head.k * (held.lift || 1); yScale: root.plan.head.k * (held.lift || 1) }, Translate { x: held.at[0]; y: held.at[1] }]
+                    transform: [Translate { x: -4.4; y: -12.6 }, Translate { x: held.marks.reduce((a, m) => m.rise || a, 0) * held.lie; y: held.laid * held.lie }, Rotation { angle: held.lift > 1 ? -68 - 32 * held.lie : (held.lean - 90) * held.lie + (held.lift ? 14 * root.sit : 0) }, Translate { y: 0.4 * held.lie }, Scale { xScale: root.plan.head.k * (held.lift || 1); yScale: root.plan.head.k * (held.lift || 1) }, Translate { x: held.at[0]; y: held.at[1] }]
                     Repeater {
                         model: held.marks
                         CatMark {}

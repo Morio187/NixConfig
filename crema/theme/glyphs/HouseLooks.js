@@ -1971,9 +1971,9 @@ var pithall = {
     // the battery: a jar with two handles, filling; its mouth solid
     prop_wateramphora: { d: "M9.6 5.4V8.4Q6 10.4 6.4 14.4Q7 18.4 10.4 21H13.6Q17 18.4 17.6 14.4Q18 10.4 14.4 8.4V5.4ZM9.6 6Q5 5.4 6.6 10.4M14.4 6Q19 5.4 17.4 10.4",
         fill: "M8.4 2.6h7.2v2.8H8.4Z", level: "M9.6 5.4V8.4Q6 10.4 6.4 14.4Q7 18.4 10.4 21H13.6Q17 18.4 17.6 14.4Q18 10.4 14.4 8.4V5.4Z" },
-    // the money: a coin struck off centre; the ear of wheat on it solid
-    prop_bronzecoin: { d: "M12 3.2A8.8 8.8 0 1 1 11.9 3.2Z",
-        fill: "M11.4 9H12.6V17.4H11.4ZM12 5.6Q13.6 7.2 12 9Q10.4 7.2 12 5.6ZM11.4 12.4Q8 11.6 8.2 8.6Q11.2 9.2 11.4 12.4ZM12.6 12.4Q16 11.6 15.8 8.6Q12.8 9.2 12.6 12.4Z" },
+    // the money: a way-in token of bone, a flat tag cut to a point, a hole in it for the cord; the tag solid, the hole open
+    prop_bonetoken: { d: "M9 5H21.6V19H9L2.4 12Z",
+        fill: "M9 5H21.6V19H9L2.4 12ZM11.9 12A2.3 2.3 0 1 1 7.3 12A2.3 2.3 0 1 1 11.9 12Z" },
     // the counter: the seat of honour under a flat roof on two posts; the seat solid
     prop_boxseat: { d: "M4 7.4V20.5M20 7.4V20.5M2.6 7.4H21.4L19.4 3.6H4.6ZM1.8 20.5h20.4",
         fill: "M8.4 10.4h2.2v4.2h5v5.9h-2v-2.6H10.4v2.6h-2Z" },

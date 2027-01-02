@@ -18240,9 +18240,9 @@
      "tool": "prop_shortblade",
      "battery": "prop_wateramphora",
      "money": [
-      "bronze coin",
-      "bronze coins",
-      "prop_bronzecoin"
+      "bone token",
+      "bone tokens",
+      "prop_bonetoken"
      ],
      "counter": "prop_boxseat",
      "tray": "prop_weaponrack",

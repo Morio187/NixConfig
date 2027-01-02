@@ -678,7 +678,7 @@ internal fun DrawScope.drawCat(r: CatRig, lk: JSONObject, shadowColor: Color, br
                     val laid = (held.lastOrNull { it.optDouble("laid", 0.0) != 0.0 }?.optDouble("laid", 0.0) ?: 0.0).toFloat() // lying, slid back along itself (dress laid)
                     val k = (plan.headK * (if (lift != 0.0) lift else 1.0)).toFloat()
                     translate(p[0].toFloat(), p[1].toFloat()) { scale(k, k, pivot = Offset.Zero) { translate(0f, 0.4f * lie) { rotate(if (lift > 1.0) -68f - 32f * lie else (lean - 90f) * lie + (if (lift != 0.0) 14f * sit.toFloat() else 0f), pivot = Offset.Zero) {
-                        translate(0f, laid * lie) { translate(-4.4f, -12.6f) { for (m in held) mark(m, m.optString("d"), ga) } } } } } }
+                        translate((held.lastOrNull { it.optDouble("rise", 0.0) != 0.0 }?.optDouble("rise", 0.0) ?: 0.0).toFloat() * lie, laid * lie) { translate(-4.4f, -12.6f) { for (m in held) mark(m, m.optString("d"), ga) } } } } } }
                 }
                 }
                 // a fog skin (fx.fade): whole at the head, thinning to nothing toward the tail; one layer so the parts fade as one
