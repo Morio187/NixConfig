@@ -12,10 +12,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      parts: ${{ steps.parts.outputs.parts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - run: bash .github/phone-tests/lists.sh
+      - id: parts
+        # all parts, or while fixing a few: their names in the file "only". A run with that file is never a full pass
+        run: |
+          all="p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 tail"
+          [ ! -s .github/phone-tests/only ] || all=$(cat .github/phone-tests/only)
+          echo "parts=$(jq -cn '$ARGS.positional' --args $all)" | tee -a "$GITHUB_OUTPUT"
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - name: Generate the app's data
         run: |
@@ -48,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, tail]
+        part: ${{ fromJSON(needs.build.outputs.parts) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }

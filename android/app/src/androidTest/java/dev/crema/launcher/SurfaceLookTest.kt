@@ -291,7 +291,8 @@ class SurfaceLookTest {
             for (i in px.indices) { val c = px[i]; if ((c shr 16 and 255) <= 3 && (c shr 8 and 255) >= 252 && (c and 255) <= 3) px[i] = green }
             val cols = (0 until b.width).filter { x -> (0 until b.height).any { y -> px[y * b.width + x] != green } }
             val left = (cols.first() / d).toInt(); val right = ((b.width - 1 - cols.last()) / d).toInt()
-            if (minOf(left, right) < 2) seen += "${look.id} at $font: $left dp left, $right dp right"
+            if (minOf(left, right) < 2) { seen += "${look.id} at $font: $left dp left, $right dp right, first column ${(0 until b.height).map { y -> px[y * b.width + cols.first()] }.filter { it != green }.let { c -> "${c.size} px, ${c.distinct().take(4).map { Integer.toHexString(it) }}" }}"
+                b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, java.io.File(ctx.filesDir, "shots").apply { mkdirs() }.resolve("clock-${look.id}-$font.png").outputStream()) }
             // nor does its edge cut into the card's text: no screen shows inside a line (a slit in a cloth's foot, a broken corner)
             for (r in rows) {
                 val cut = (r.top.toInt() + 1 until (r.bottom - 2 * d).toInt()).sumOf { y -> (r.left.toInt() + 1 until r.right.toInt() - 1).count { x -> px.getOrElse(y * b.width + x) { 0 } == green } }
