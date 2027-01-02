@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -217,11 +218,12 @@ fun ControlCentre(look: Look, p: Palette, clean: (() -> Unit)? = null, close: ()
     val title = @Composable { s: String -> Text(Words.of(s), color = p.accent, fontFamily = look.world.ui, fontSize = 13.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp)) }
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) { LookText(look) {
         // a keyboard shrinks the centre's window rather than panning it (it kept only the focused field over the keys, a
-        // ticket's Send under it went below them at a large font); its scroll then shows what is asked into view
+        // ticket's Send under it went below them at a large font); its scroll then shows what is asked into view. On a slow
+        // phone the window may keep its height and only hear of the keyboard: then imePadding makes the room, else it is 0
         val dv = androidx.compose.ui.platform.LocalView.current
         LaunchedEffect(dv) { (dv.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
         val clip = centreClip(look) // what scrolls ends below the outline's lowest point; at rest nothing moves
-        Column(Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 760.dp).background(p.surface, homeShape(look, r)).lookMarks(look, p, homeShape(look, r)).lookPad(look).padding(bottom = if (look.world.outline == "handheld") 13.dp else 0.dp).padding(top = clip.first, bottom = clip.second).verticalScroll(rememberScrollState()).padding(start = 18.dp, top = 18.dp - clip.first, end = 18.dp, bottom = 18.dp - clip.second).testTag("centre")) {
+        Column(Modifier.fillMaxWidth().imePadding().padding(12.dp).heightIn(max = 760.dp).background(p.surface, homeShape(look, r)).lookMarks(look, p, homeShape(look, r)).lookPad(look).padding(bottom = if (look.world.outline == "handheld") 13.dp else 0.dp).padding(top = clip.first, bottom = clip.second).verticalScroll(rememberScrollState()).padding(start = 18.dp, top = 18.dp - clip.first, end = 18.dp, bottom = 18.dp - clip.second).testTag("centre")) {
             if (report) { BatteryReport(look, p, power) { report = false }; return@Column }
             // the clock and the mug, as the bar's two ends
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

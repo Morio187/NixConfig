@@ -127,6 +127,9 @@ class OrderTicketsTest {
         }
     }
 
+    private fun tree(v: android.view.View): String = "${v.javaClass.simpleName} ${v.height}/${v.paddingBottom}" +
+        if (v is android.view.ViewGroup && v.childCount > 0) (0 until minOf(v.childCount, 3)).joinToString(", ", " (", ")") { tree(v.getChildAt(it)) } else ""
+
     // at font 2.0 the open reply field pushed Send under the keyboard (only the keyboard's own send key reached it): with
     // the reply field focused and the keyboard up, Send shows above the keys without the test scrolling
     @Test fun sendStaysAboveTheKeyboardAtLargeFont() {
@@ -151,7 +154,7 @@ class OrderTicketsTest {
             try { rule.waitUntil(5000) { above() } } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
                 ui.takeScreenshot()?.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, java.io.File(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().filesDir, "shots").apply { mkdirs() }.resolve("send-under-keys.png").outputStream())
                 throw AssertionError("Send is not above the keyboard: its bottom ${send()?.let { it.positionOnScreen.y + it.size.height }}, the keys' top ${keys()?.top}, shown ${send()?.boundsInRoot?.height} of ${send()?.size?.height}; windows: " +
-                    android.view.inspector.WindowInspector.getGlobalWindowViews().joinToString { v -> "h ${v.height} pad ${v.paddingBottom} mode ${(v.layoutParams as? android.view.WindowManager.LayoutParams)?.softInputMode} ime ${v.rootWindowInsets?.getInsets(android.view.WindowInsets.Type.ime())?.bottom}" }, e)
+                    android.view.inspector.WindowInspector.getGlobalWindowViews().joinToString { v -> "h ${v.height} pad ${v.paddingBottom} mode ${(v.layoutParams as? android.view.WindowManager.LayoutParams)?.softInputMode} ime ${v.rootWindowInsets?.getInsets(android.view.WindowInsets.Type.ime())?.bottom} fits ${(v.layoutParams as? android.view.WindowManager.LayoutParams)?.fitInsetsTypes} tree ${tree(v)}" }, e)
             }
             rule.onNodeWithTag("ticket-reply", true).performTextInput("On my way")
             rule.onNode(hasText("Send") and hasTestTag("ticket-stub"), true).performClick()

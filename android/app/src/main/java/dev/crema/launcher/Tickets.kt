@@ -37,13 +37,18 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -218,6 +223,9 @@ private fun Slip(look: Look, p: Palette, s: Tickets.Slip, opened: () -> Unit) {
             view.addOnLayoutChangeListener(l); scope.launch { sight.bringIntoView() }
             onDispose { view.removeOnLayoutChangeListener(l) }
         }
+        // the same where the window keeps its height and the centre makes the room itself (its imePadding)
+        val ime = WindowInsets.ime; val density = androidx.compose.ui.platform.LocalDensity.current
+        LaunchedEffect(replying) { if (replying) snapshotFlow { ime.getBottom(density) }.collect { if (it > 0) { withFrameNanos {}; sight.bringIntoView() } } }
         // the reply, written on a dotted line above the stubs; the keyboard's send or the Send stub sends it
         if (replying && stub != null && Tickets.replies(stub)) {
             val faint = p.inkFaint
