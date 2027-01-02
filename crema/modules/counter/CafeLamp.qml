@@ -151,7 +151,7 @@ Item {
         Draw { d: "M-5 5H5M-5 7H5"; s: "#7e5a22"; w: 0.8 }
         Draw {
             d: "M-5 9C-13 14 -13 26 -6.5 34Q-2.5 39.5 0 41Q2.5 39.5 6.5 34C13 26 13 14 5 9Z"
-            f: root.mixed(Qt.darker(root.tint, 1 + 0.35 * root.on), root.mixed(root.tint, "#fff4d8", 0.3), root.lit)
+            f: root.mixed(Qt.darker(root.tint, 1 + 0.35 * root.on), root.mixed(root.tint, "#fff4d8", 0.12), root.lit)
             s: Qt.darker(root.tint, 1.7)
         }
         Draw { d: "M0 14C-5 19 -5 27 0 32C5 27 5 19 0 14Z"; f: "#fff6dc"; opacity: root.lit * 0.75 }
