@@ -26,13 +26,27 @@ object Walls {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("crema", Context.MODE_PRIVATE)
     fun on(ctx: Context) = prefs(ctx).getBoolean("wallFollows", true)
     val imported = androidx.compose.runtime.mutableIntStateOf(0) // WallImport: new stills came in, the worn look's is set again
+    // the lock screen's own wallpaper: none (it shows home's), or an id the system gives each one set
+    private fun lockId(ctx: Context) = WallpaperManager.getInstance(ctx).getWallpaperId(WallpaperManager.FLAG_LOCK)
+    fun ours(id: Int, stored: Int) = id >= 0 && id == stored
+    // may a look change set its still there? Over none or crema's own; over any other never. An install from before the
+    // ids were kept (stored null) goes on once as it did, if crema had set a still at all
+    fun mayLock(id: Int, stored: Int?, setBefore: Boolean) = id < 0 || if (stored == null) setBefore else id == stored
+    // the lock screen has a picture that stays when the cat's switch goes on
+    fun lockStays(ctx: Context) = lockId(ctx).let { it >= 0 && (!ours(it, prefs(ctx).getInt("wallLockId", -1)) || !on(ctx)) }
+    // LiveCat switched: with it on the look's still leaves the lock screen, off it comes back, but never over another's picture
+    fun again(ctx: Context) {
+        if (!LiveCat.on(ctx) && lockId(ctx) >= 0) return
+        prefs(ctx).edit().putString("wallSet", "").apply(); imported.intValue++
+    }
     // the user's own photo is behind home or the lock screen: no look replaces it until they turn following back on
     fun own(ctx: Context) = prefs(ctx).getBoolean("wallOwn", false)
     // turning following on is the user choosing to give their photo up to the look's wallpaper
     fun follows(ctx: Context, on: Boolean) {
         val e = prefs(ctx).edit().putBoolean("wallFollows", on).putString("wallSet", "")
-        if (on) e.putBoolean("wallOwn", false)
+        if (on) e.putBoolean("wallOwn", false).putInt("wallLockId", lockId(ctx)) // the lock screen's too: it counts as crema's from here
         e.apply()
+        if (on) imported.intValue++
     }
 
     // the still set last, by name, size and time: a regraded still pushed under the same name is set again
@@ -78,7 +92,13 @@ object Walls {
                 val wm = WallpaperManager.getInstance(ctx)
                 // with crema's moving wallpaper on, home is LiveWall's: only the lock screen takes the still
                 val live = wm.wallpaperInfo?.packageName == ctx.packageName
-                wm.setStream(it, null, true, if (live) WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
+                if (live && LiveCat.on(ctx)) { // the cat on it is for the lock screen: crema's own still there makes room
+                    if (ours(lockId(ctx), prefs.getInt("wallLockId", -1))) wm.clear(WallpaperManager.FLAG_LOCK)
+                } else {
+                    val lock = mayLock(lockId(ctx), if (prefs.contains("wallLockId")) prefs.getInt("wallLockId", -1) else null, !prefs.getString("wallSet", "").isNullOrEmpty())
+                    val which = (if (live) 0 else WallpaperManager.FLAG_SYSTEM) or (if (lock) WallpaperManager.FLAG_LOCK else 0)
+                    if (which != 0) wm.setStream(it, null, true, which).let { id -> if (lock) prefs.edit().putInt("wallLockId", id).apply() }
+                }
             }
             prefs.edit().putString("wallSet", stamp(file)).apply()
         } catch (_: java.io.IOException) {} // none on the phone for this look yet: the current one stays

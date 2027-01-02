@@ -30,4 +30,13 @@ class WallsTest {
         assertFalse("own photo", Walls.needed(on = true, own = true, set = "", stamp = Walls.stamp(f)))
         assertFalse("following off", Walls.needed(on = false, own = false, set = "", stamp = Walls.stamp(f)))
     }
+
+    @Test fun aLockPictureCremaDidNotSetIsNeverReplaced() {
+        assertTrue("none of its own", Walls.mayLock(-1, 7, true))
+        assertTrue("crema's own", Walls.mayLock(7, 7, true))
+        assertFalse("another's", Walls.mayLock(8, 7, true))
+        assertTrue("before the ids were kept, once", Walls.mayLock(8, null, true))
+        assertFalse("crema never set one", Walls.mayLock(8, null, false))
+        assertFalse("none there is nobody's", Walls.ours(-1, -1))
+    }
 }

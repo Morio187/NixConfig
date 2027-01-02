@@ -134,4 +134,7 @@ object CatDefault {
     private fun of(ctx: Context) = o ?: JSONObject(ctx.assets.open("cat-default.json").bufferedReader().use { it.readText() }).also { o = it }
     fun look(ctx: Context): JSONObject = of(ctx).getJSONObject("look")
     fun rest(ctx: Context): String = of(ctx).getJSONObject("rest").toString()
+    fun asleep(ctx: Context): String = of(ctx).getJSONObject("asleep").toString()
+    fun wake(ctx: Context): JSONObject = of(ctx).getJSONObject("wake")
+    fun live(ctx: Context): org.json.JSONArray = of(ctx).getJSONArray("live") // LiveCat's moves
 }

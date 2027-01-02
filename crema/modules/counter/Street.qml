@@ -28,6 +28,7 @@ Item {
     readonly property bool snowy: kind === "snow"
     readonly property real grey: ({ partly: 0.1, cloudy: 0.5, fog: 0.6, drizzle: 0.45, rain: 0.6, storm: 0.75, snow: 0.45 })[kind] ?? 0
     readonly property real dark: 1 - light
+    readonly property real tight: Math.min(1, width / 620) // what stands on the square shrinks in a narrow window
     readonly property real lampsOn: Math.max(0, Math.min(1, (0.65 - light) * 4)) // the street lamp and the windows, from dusk
     readonly property real ground: height * 0.72 // the pavement's kerb
 
@@ -334,34 +335,70 @@ Item {
             }
         }
     }
-    CoffeeCart {
+    Drawn {
         visible: root.cart
+        name: "cart"
         x: root.width * 0.05
         y: root.ground + root.height * 0.05 - height
-        light: root.light
-        snowy: root.snowy
+        transformOrigin: Item.Bottom
+        scale: root.tight
+        dim: root.dark * 0.6
+        Rectangle { // snow on it
+            visible: root.snowy
+            x: 30
+            y: 3
+            width: 56
+            height: 5
+            radius: 2.5
+            color: "#eef2f4"
+        }
     }
-    StreetBoard {
+    Drawn {
         visible: root.board > 0
+        name: "board"
+        level: root.board
         x: root.width * 0.4
         y: root.ground + root.height * 0.05 - height
-        level: root.board
-        light: root.light
+        transformOrigin: Item.Bottom
+        scale: root.tight
+        dim: root.dark * 0.6
     }
-    TramStop {
+    Drawn {
         visible: root.tram > 0
+        name: "tram"
+        level: root.tram
         x: root.width * 0.88
         y: root.ground + root.height * 0.075 - height
-        level: root.tram
-        light: root.light
-        snowy: root.snowy
+        transformOrigin: Item.Bottom
+        scale: root.tight
+        dim: root.dark * 0.6
+        Rectangle { // snow on it
+            visible: root.snowy
+            x: 12
+            y: 0
+            width: 20
+            height: 5
+            radius: 2.5
+            color: "#eef2f4"
+        }
     }
-    BikeParked {
+    Drawn {
         visible: root.bike
+        name: "bike"
         x: root.width * 0.64
         y: root.ground + root.height * 0.05 - height
-        light: root.light
-        snowy: root.snowy
+        transformOrigin: Item.Bottom
+        scale: root.tight
+        dim: root.dark * 0.6
+        Rectangle { // snow on it
+            visible: root.snowy
+            x: 20
+            y: 18
+            width: 17
+            height: 5
+            radius: 2.5
+            color: "#eef2f4"
+        }
     }
 
     // ---- the weather ----

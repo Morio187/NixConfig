@@ -101,7 +101,7 @@ internal fun PostTab(look: Look, p: Palette, v: ClubView, c: TinCounter, r: Dp) 
     @Composable fun line(text: String, soft: Boolean = true) = Text(text, color = if (soft) p.inkSoft else p.ink, fontFamily = look.world.ui, fontSize = if (soft) 12.sp else 15.sp)
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((id, name) in listOf("letters" to Words.of("Letters · %1\$d of %2\$d").format(letters.size, o.getInt("of")), "gifts" to Words.of("Gifts · %1\$d of %2\$s").format(gifts.sumOf { it.getJSONArray("mine").length() }, grouped(o.getLong("kinds"))))) {
+            for ((id, name) in listOf("letters" to Words.of("Letters · %1\$s of %2\$s").format(grouped(letters.size.toLong()), grouped(o.getLong("of"))), "gifts" to Words.of("Gifts · %1\$s of %2\$s").format(grouped(gifts.sumOf { it.getJSONArray("mine").length() }.toLong()), grouped(o.getLong("kinds"))))) {
                 val on = only == id
                 Text(name, color = if (on) p.accentInk else p.ink, fontFamily = look.world.ui, fontSize = 13.sp, maxLines = 1,
                     modifier = Modifier.clip(CircleShape).background(if (on) p.accent else p.raised).selectable(on, role = Role.Tab) { only = id }.padding(horizontal = 12.dp, vertical = 7.dp).testTag("post-$id"))

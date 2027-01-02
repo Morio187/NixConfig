@@ -697,6 +697,9 @@ Scope {
                             id: machine
                             anchors.bottom: parent.bottom
                             twin: Svc.Counter.owned("machine") > 0
+                            geiger: Svc.Counter.level("gauge") > 0
+                            arm: Svc.Counter.level("frother") > 0
+                            headroom: (stage.height - band.height - 10 - stage.roomH - 14) / desk.scale - height
                             sweet: K.sweet(Svc.Counter.st)
                             steaming: pitcher.steaming
                             locked: root.locked

@@ -159,6 +159,8 @@ internal val guide: List<Area> = listOf(
             "Hintergrund folgt dem Tag", "Ein Schalter unter Startbildschirm halten → Hintergrund: rosa im Morgengrauen, bernsteinfarben in der Dämmerung, nachts dunkler."),
         Tip("Moving wallpaper", "Pick crema among Android's live wallpapers. It plays the look's loop and holds still on battery saver.",
             "Bewegter Hintergrund", "Wähle crema unter Androids Live-Hintergründen. Er spielt die Schleife des Looks und steht still im Energiesparmodus."),
+        Tip("Cat on the wallpaper", "Home settings → Look → Cat on the wallpaper. Your cat sleeps on the lock screen, on crema's moving wallpaper.",
+            "Katze auf dem Hintergrund", "Startbildschirm-Einstellungen → Look → Katze auf dem Hintergrund. Deine Katze schläft auf dem Sperrbildschirm, auf cremas bewegtem Hintergrund."),
         Tip("House colours from the wallpaper", "A switch in Looks: the house look takes its hue from your wallpaper.",
             "Hausfarben aus dem Hintergrund", "Ein Schalter unter Looks: der Haus-Look nimmt seinen Farbton aus deinem Hintergrund."),
         Tip("Night light", "Home settings → Screen → Night light opens Android's own warm screen, on phones that have it.",

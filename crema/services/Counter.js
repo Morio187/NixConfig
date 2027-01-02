@@ -109,34 +109,34 @@ const notes = ["extra foam", "dry", "half milk", "extra hot"];
 
 // staff and kit: base price, beans a minute each (the apprentice serves the line instead)
 const gens = [
-    { id: "apprentice", name: "Apprentice", line: "Serves the back of the line, never the front", base: 40, rate: 0 },
-    { id: "grinder", name: "Second grinder", line: "Grinds ahead for the takeaway crowd", base: 100, rate: 0.1 },
-    { id: "tables", name: "Cafe table", line: "Somebody always sits at it", base: 500, rate: 0.4 },
-    { id: "pastry", name: "Pastry case", line: "A croissant with every other cup", base: 2500, rate: 1.5 },
-    { id: "machine", name: "Second machine", line: "Two group heads, twice the crowd", base: 12500, rate: 5 },
-    { id: "bike", name: "Delivery bike", line: "Coffee to the offices nearby", base: 60000, rate: 16 },
-    { id: "roaster", name: "Roastery", line: "Roasts your own beans, sells the rest", base: 300000, rate: 50 },
-    { id: "cart", name: "Coffee cart", line: "Out on the square, rain or shine", base: 1500000, rate: 160 }
+    { id: "apprentice", name: "Sorcerer's apprentice", line: "Serves the back of the line, never the front", base: 40, rate: 0 },
+    { id: "grinder", name: "Dream jars", line: "Grinds ahead for the takeaway crowd", base: 100, rate: 0.1 },
+    { id: "tables", name: "Table for two noses", line: "Somebody always sits at it", base: 500, rate: 0.4 },
+    { id: "pastry", name: "Courtesans in pink boxes", line: "A croissant with every other cup", base: 2500, rate: 1.5 },
+    { id: "machine", name: "Moving castle machine", line: "Two group heads, twice the crowd", base: 12500, rate: 5 },
+    { id: "bike", name: "Phone home express", line: "Coffee to the offices nearby", base: 60000, rate: 16 },
+    { id: "roaster", name: "The midnight train", line: "Roasts your own beans, sells the rest", base: 300000, rate: 50 },
+    { id: "cart", name: "My cabbages!", line: "Out on the square, rain or shine", base: 1500000, rate: 160 }
 ];
 const genById = {};
 gens.forEach(g => genById[g.id] = g);
 
 // upgrades: lv[id] from 0 to max
 const upgrades = [
-    { id: "sign", name: "Sign outside", line: "Customers come 15% sooner", max: 10, base: 80, grow: 1.7 },
-    { id: "awning", name: "Striped awning", line: "Passers-by stop: customers come 10% sooner", max: 10, base: 1500, grow: 1.8 },
-    { id: "board", name: "Chalk A-board", line: "One customer in four more brings a friend", max: 4, base: 600, grow: 2.2 },
-    { id: "tram", name: "Tram stop", line: "Each tram lets off half a customer more", max: 6, base: 8000, grow: 2.1 },
-    { id: "music", name: "Record player", line: "Groups come 5% more often", max: 5, base: 1000, grow: 2 },
-    { id: "queue", name: "Longer line", line: "Two more can wait", max: 5, base: 120, grow: 2 },
-    { id: "bench", name: "Window bench", line: "Three more can wait", max: 5, base: 2500, grow: 2.2 },
-    { id: "price", name: "Better beans", line: "Each drink pays a bean more", max: 20, base: 60, grow: 1.6 },
-    { id: "tips", name: "Tip jar", line: "A perfect cup tips a bean more", max: 10, base: 50, grow: 1.5 },
-    { id: "training", name: "Training", line: "Apprentices work 15% faster", max: 10, base: 150, grow: 1.7 },
-    { id: "card", name: "Loyalty card", line: "Everything that pays without you pays 10% more", max: 20, base: 400, grow: 1.6 },
-    { id: "doser", name: "Dosing grinder", line: "Stops by itself at each shot's dose", max: 1, base: 300, grow: 1 },
-    { id: "gauge", name: "Wider gauge", line: "The green on the machine's gauge grows", max: 3, base: 200, grow: 2 },
-    { id: "frother", name: "Auto frother", line: "The steam stops by itself at the order's heat", max: 1, base: 600, grow: 1 }
+    { id: "sign", name: "Alley cat neon", line: "Customers come 15% sooner", max: 10, base: 80, grow: 1.7 },
+    { id: "awning", name: "Two windmills awning", line: "Passers-by stop: customers come 10% sooner", max: 10, base: 1500, grow: 1.8 },
+    { id: "board", name: "Lines after class", line: "One customer in four more brings a friend", max: 4, base: 600, grow: 2.2 },
+    { id: "tram", name: "Rainy bus stop", line: "Each bus lets off half a customer more", max: 6, base: 8000, grow: 2.1 },
+    { id: "music", name: "Alley cats' gramophone", line: "Groups come 5% more often", max: 5, base: 1000, grow: 2 },
+    { id: "queue", name: "No soup for you", line: "Two more can wait", max: 5, base: 120, grow: 2 },
+    { id: "bench", name: "Box of chocolates", line: "Three more can wait", max: 5, base: 2500, grow: 2.2 },
+    { id: "price", name: "Wishing beans", line: "Each drink pays a bean more", max: 20, base: 60, grow: 1.6 },
+    { id: "tips", name: "Adventure savings", line: "A perfect cup tips a bean more", max: 10, base: 50, grow: 1.5 },
+    { id: "training", name: "Wax on, wax off", line: "Apprentices work 15% faster", max: 10, base: 150, grow: 1.7 },
+    { id: "card", name: "Golden ticket", line: "Everything that pays without you pays 10% more", max: 20, base: 400, grow: 1.6 },
+    { id: "doser", name: "Banana grinder", line: "Stops by itself at each shot's dose", max: 1, base: 300, grow: 1 },
+    { id: "gauge", name: "Wasteland gauge", line: "The green on the machine's gauge grows", max: 3, base: 200, grow: 2 },
+    { id: "frother", name: "Clumsy helper arm", line: "The steam stops by itself at the order's heat", max: 1, base: 600, grow: 1 }
 ];
 const upgradeById = {};
 upgrades.forEach(u => upgradeById[u.id] = u);
@@ -539,22 +539,22 @@ function advance(s, now, st, rand, kinds, ctx) {
 // the café's look, bought with beans and kept through a new café: one of each slot in use, the first of each free
 const decor = [
     { id: "plaster", slot: "wall", name: "Plaster", line: "Warm, plain and patient", cost: 0 },
-    { id: "stripes", slot: "wall", name: "Striped paper", line: "Cream and caramel stripes", cost: 150 },
-    { id: "damask", slot: "wall", name: "Damask paper", line: "A curling leaf, over and over", cost: 400 },
-    { id: "tiles", slot: "wall", name: "Metro tiles", line: "White brick tiles, dark grout", cost: 800 },
-    { id: "brick", slot: "wall", name: "Bare brick", line: "Plaster knocked off to the brick", cost: 1500 },
+    { id: "stripes", slot: "wall", name: "Afterlife stripes", line: "Black, white and never quite straight", cost: 150 },
+    { id: "damask", slot: "wall", name: "Detective's damask", line: "A yellow ring, and somebody was bored", cost: 400 },
+    { id: "tiles", slot: "wall", name: "Sunken city tiles", line: "Sea-green glaze, brass, a small leak", cost: 800 },
+    { id: "brick", slot: "wall", name: "Coffeehouse brick", line: "Old paint, an arch bricked up", cost: 1500 },
     { id: "planks", slot: "floor", name: "Plank floor", line: "Long oak boards", cost: 0 },
-    { id: "checker", slot: "floor", name: "Checkerboard", line: "Black and cream tiles", cost: 200 },
-    { id: "herringbone", slot: "floor", name: "Herringbone", line: "Short boards in a zigzag", cost: 600 },
+    { id: "checker", slot: "floor", name: "Endgame floor", line: "Maple and walnut, a king laid down", cost: 200 },
+    { id: "herringbone", slot: "floor", name: "Red room floor", line: "A zigzag right across, a red hem", cost: 600 },
     { id: "terrazzo", slot: "floor", name: "Terrazzo", line: "Chips of stone set in pale cement", cost: 1200 },
     { id: "domes", slot: "lamp", name: "Dome shades", line: "Enamel domes in the café's colour", cost: 0 },
-    { id: "globes", slot: "lamp", name: "Opal globes", line: "Milk glass, soft all round", cost: 150 },
-    { id: "edison", slot: "lamp", name: "Bare bulbs", line: "Glowing filaments on long cords", cost: 500 },
-    { id: "lanterns", slot: "lamp", name: "Paper lanterns", line: "Round and warm, they sway a little", cost: 1000 },
+    { id: "globes", slot: "lamp", name: "That's no lamp", line: "Grey, round, with a trench and a dish", cost: 150 },
+    { id: "edison", slot: "lamp", name: "Talking lights", line: "Fat coloured bulbs, one after another", cost: 500 },
+    { id: "lanterns", slot: "lamp", name: "Bathhouse lanterns", line: "Red paper between two black rings", cost: 1000 },
     { id: "bare", slot: "shelf", name: "No shelf", line: "Just the wall", cost: 0 },
-    { id: "mugs", slot: "shelf", name: "Mug shelf", line: "Odd mugs from the regulars", cost: 250 },
-    { id: "books", slot: "shelf", name: "Book shelf", line: "Paperbacks to borrow", cost: 600 },
-    { id: "hanging", slot: "shelf", name: "Hanging plants", line: "Trailing green over a plank", cost: 900 }
+    { id: "mugs", slot: "shelf", name: "Shelf of borrowed mugs", line: "Eight mugs from eight worlds", cost: 250 },
+    { id: "books", slot: "shelf", name: "The shelf that answers", line: "Gaps, fallen books, lines in the dust", cost: 600 },
+    { id: "hanging", slot: "shelf", name: "Little sprouts", line: "A leaf, a bud or a flower on each", cost: 900 }
 ];
 const decorById = {};
 decor.forEach(d => decorById[d.id] = d);

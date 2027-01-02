@@ -137,8 +137,9 @@ fun Visitor(v: Visit, catWidth: Dp, tipColor: Color, modifier: Modifier = Modifi
         val k = size.width / W
         scale(k, k, pivot = Offset.Zero) {
             val dir = (if (v.goal >= v.x.value) 1 else -1) * (if (v.face == 1) 1 else -1)
-            val q = if (v.bob == 1 && v.move == "flutter") 0.7f else if (v.bob == 1 && v.move == "squish") 0.8f else 1f
-            translate(W / 2, bodyY) { rotate(turn, Offset.Zero) { scale(dir * S, S * q, Offset.Zero) {
+            val fold = if (v.bob == 1 && v.move == "flutter") 0.5f else 1f // wings fold by halves
+            val q = if (v.bob == 1 && v.move == "squish") 0.8f else 1f
+            translate(W / 2, bodyY) { rotate(turn, Offset.Zero) { scale(dir * S * fold, S * q, Offset.Zero) {
                 drawKind(v.kind, props, shown)
                 if (v.rare) translate(-3f, -0.6f) { scale(0.45f, 0.45f, Offset.Zero) { drawKind("envelope", props, shown) } }
             } } }

@@ -65,6 +65,8 @@ Rectangle {
         // the tabs, chalked, the open one underlined
         Row {
             spacing: 14
+            transformOrigin: Item.Left
+            scale: Math.min(1, parent.width / implicitWidth) // a narrow board
             Repeater {
                 model: ["Staff & kit", "Upgrades", "The café", "Decor", "Renown"]
                 Tap {

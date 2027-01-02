@@ -230,6 +230,9 @@
     <string name="w_set_one_line">One line, ending in …</string>
     <string name="w_set_two_lines">Up to two lines</string>
     <string name="w_set_less_motion_sub">Panels snap into place; the cat\'s idle moves rest</string>
+    <string name="w_set_live_cat">Cat on the wallpaper</string>
+    <string name="w_set_live_cat_sub">Asleep on the lock screen. Needs crema\'s moving wallpaper, a picture doesn\'t show it</string>
+    <string name="w_set_live_cat_lock">The lock screen keeps its own picture, so the cat doesn\'t show there. To change that, turn Wallpaper follows the look off and on</string>
     <string name="w_set_contrast_sub">Full ink, solid glass, names on a plate</string>
     <string name="w_set_night_look_sub">Pick one while the phone is dark, one while it is light</string>
     <string name="w_set_phone_colours_sub">The shade, Settings and other apps</string>
@@ -710,8 +713,8 @@
     <string name="w_sets_stop">Stop the trick</string>
     <string name="w_sets_do">Let the cat do it</string>
     <string name="w_post_wait">The post comes here once the laptop has synced again.</string>
-    <string name="w_post_letters">Letters · %1$d of %2$d</string>
-    <string name="w_post_gifts">Gifts · %1$d of %2$s</string>
+    <string name="w_post_letters">Letters · %1$s of %2$s</string>
+    <string name="w_post_gifts">Gifts · %1$s of %2$s</string>
     <string name="w_post_none">No post yet. Say hello to the bird with the envelope when it comes along the laptop\'s bar.</string>
     <string name="w_post_unread">%1$s · not opened on the laptop yet</string>
     <string name="w_post_dear">Dear barista,</string>
