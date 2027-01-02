@@ -302,7 +302,7 @@ Singleton {
         if (!x || a.accs.includes(id) || !spend(x.price))
             return;
         a.accs = a.accs.concat([id]);
-        wear(x.slot, id, S.gearColours[0]);
+        wear(x.slot, id, S.accColour(id));
     }
     // put an accessory bought on, in a colour; an empty id takes off what the slot has
     function wear(slot: string, id: string, c: string): void {

@@ -447,7 +447,7 @@ function accView(doc, device, day) {
             var w = on[t.id] && S.accById[on[t.id].id] ? on[t.id] : null;
             return { id: t.id, name: t.name, worn: w ? w.id : "", c: (w && w.c) || S.gearColours[0], coloured: !!w && !!S.accById[w.id].coloured,
                 items: S.accessories.filter(function (a) { return a.slot === t.id; }).map(function (a) {
-                    return { id: a.id, name: a.name, price: a.price, move: a.move || "", mine: mine.indexOf(a.id) >= 0 };
+                    return { id: a.id, name: a.name, price: a.price, move: a.move || "", c: S.accColour(a.id), mine: mine.indexOf(a.id) >= 0 };
                 }) };
         }) });
 }
@@ -495,7 +495,7 @@ function accBuy(doc, kind, n, turn, device, now, day) {
     if (!c || !a || (c.w.accs || []).indexOf(kind) >= 0 || !(c.w.beans >= a.price)) return "null";
     Merge.bump(c.d, "wardrobe.json:beans", device, -a.price);
     Merge.setField(c.d, "wardrobe.json:accs", (c.w.accs || []).concat([kind]), device, now);
-    return accOn(c, a.slot, kind, S.gearColours[0], device, now);
+    return accOn(c, a.slot, kind, S.accColour(kind), device, now);
 }
 // kind: "slot|id|colour"; no id takes that slot's off
 function accWear(doc, kind, n, turn, device, now, day) {

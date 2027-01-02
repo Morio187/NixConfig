@@ -27,7 +27,10 @@ import qs.theme
 // blade lit; "spintop" lying or spinning; "replicator" empty or a cup in it; "trap" shut or open, light out of it. Group ten:
 // "throwaxe" stuck in a log (off) or in the air (on); "ninepin" a pin or the same one tipped over; "hotelkey" on its hook or a door ajar; "breadoven" shut or a loaf in it; "lidbowl" covered or steaming. Group eleven:
 // "stein" upside down and empty (off) or standing with foam (on); "wristwatch" laid flat or worn and ticking; "desklamp" bent down or up and lit; "cryotube" shut or its door open;
-// "bonsai" overgrown or trimmed. The older looks' fifth group: "caddy" shut or its lid lifted off the powder; "sugarbowl" covered or open on its cubes; "icelolly" whole
+// "bonsai" overgrown or trimmed. The older looks' sixth group: "hyperlever" back or pushed forward; "pblock" up or pressed; "pedestal" its button up or pressed; "discport" the disc lying in its stand or
+// spinning upright; "sodabox" dark or lit and stocked; "bellpull" hanging or pulled. Group thirteen: "spellscroll" rolled or open; "sprinkler" dry or spraying; "manhole" shut or pushed aside; "drawgate" down or
+// lifted; "biscuitbox" shut or open.
+// The older looks' fifth group: "caddy" shut or its lid lifted off the powder; "sugarbowl" covered or open on its cubes; "icelolly" whole
 // or bitten; "lavshutter" shut or folded open; "portafilter" out or locked in, pouring; "orderticket" the bare ticket rail or a ticket held in it; "aptdoor" shut or open; "waterflask" stoppered or tipped out. Group twelve:
 // "gong" hanging still or struck; "slotlever" its lever up or down, three in a row; "scales" level and empty or one pan down; "handcuffs" shut or one open; "aviators" folded or open.
 // The older looks' fourth group: "clam" shut or open on its pearl; "cauldron" cold or boiling over a fire; "bucket" empty or
@@ -43,7 +46,7 @@ Item {
     property color ground: Theme.c.raised // the tile under it: the water over the float's lower part
 
     // drawn on a 22-unit grid, shown half as large again (33 px) so the thing reads at a glance
-    readonly property real k: 1.5
+    readonly property real k: kind === "hyperlever" || kind === "sodabox" ? 1.1 : 1.5 // smaller beside the long words of their looks
     implicitWidth: (kind === "choice" ? 13.34 : kind === "chart" ? 15 : 22) * k // narrow: a pixel face, and capitals, need the width for their words
     implicitHeight: 22 * k
     visible: kind !== ""
@@ -144,6 +147,17 @@ Item {
                     if (k === "desklamp") return on ? "M3 19H13V21.4H3ZM8.91 18.53L7.01 12.21L5.19 12.75L7.09 19.07ZM7.4 9.95L11.84 3.92L10.32 2.8L5.88 8.83ZM7.5 10.8A1.9 1.9 0 1 1 3.7 10.8A1.9 1.9 0 1 1 7.5 10.8ZM9.75 4.54L12.9 2.08L19.76 5.34L11.25 11.99Z" : "M3 19H13V21.4H3ZM8.84 18.37L6.04 12.93L4.36 13.79L7.16 19.23ZM6.39 11.82L13.32 8.12L12.42 6.44L5.49 10.14ZM6.3 11.8A1.9 1.9 0 1 1 2.5 11.8A1.9 1.9 0 1 1 6.3 11.8ZM13.24 7.5L17.04 8.74L18.18 16.25L7.9 12.92Z";
                     if (k === "cryotube") return on ? "M1.6 19.6V7.8Q1.6 1.2 7.4 1.2Q13.2 1.2 13.2 7.8V19.6ZM3.4 8Q3.4 3 7.4 3Q11.4 3 11.4 8V17.8H3.4ZM2.2 20.4H5V21.8H2.2ZM9.8 20.4H12.6V21.8H9.8ZM14.2 6.6L18.6 2.6Q21 3.6 21 7.4V17.6L14.2 19.6ZM16 8.6V12.4L19.2 11.4V7.6Q19.2 6.4 18.6 5.8Z" : "M4.6 19.6V7.8Q4.6 1.2 11 1.2Q17.4 1.2 17.4 7.8V19.6ZM7.8 8Q7.8 4.2 11 4.2Q14.2 4.2 14.2 8V11.4H7.8ZM5.4 20.4H8.2V21.8H5.4ZM13.8 20.4H16.6V21.8H13.8Z";
                     if (k === "bonsai") return on ? "M5.4 16.6H16.6L15.2 21.4H6.8ZM9.2 16.6Q9 13.6 11.8 11.4Q13 9.6 10.4 7.8L8.6 6.2H11.2Q15.6 8.8 14.4 11.6Q12 14 12 16.6ZM2 6Q2 1.4 8 1.4Q14 1.4 14 6ZM13.6 10Q13.6 6.4 18 6.4Q22.4 6.4 22.4 10ZM0.4 13.6Q0.4 10.4 4.8 10.4Q9.2 10.4 9.2 13.6Z" : "M5.4 16.6H16.6L15.2 21.4H6.8ZM4 12.6L3.27 12.12L2.27 11.41L1.6 10.6L1.61 9.66L1.96 8.61L2.2 7.6L2.01 6.66L1.7 5.76L1.8 5L2.63 4.47L3.86 4.07L5 3.6L5.83 2.87L6.57 2.07L7.4 1.6L8.42 1.8L9.53 2.33L10.6 2.6L11.57 2.18L12.5 1.49L13.4 1.2L14.27 1.71L15.11 2.62L16 3.4L17.08 3.75L18.21 3.96L19 4.4L19.16 5.27L18.99 6.36L19 7.4L19.57 8.3L20.32 9.15L20.6 10L20.07 10.99L19.08 11.99L18 12.6L16.88 12.5L15.67 12.01L14.6 11.8L13.81 12.26L13.15 12.99L12.4 13.4L11.46 13.11L10.43 12.51L9.4 12.2L8.38 12.56L7.36 13.21L6.4 13.6L5.47 13.41L4.6 12.95ZM9.6 13H12.4V16.6H9.6Z";
+                    if (k === "hyperlever") return on ? "M1.6 21V17.4Q11 11.6 20.4 17.4V21ZM10.7 12.1L15.3 4.9L17.5 6.3L12.9 13.5ZM14.7 3.8a2.9 2.9 0 1 1 5.8 0a2.9 2.9 0 1 1 -5.8 0Z" : "M1.6 21V17.4Q11 11.6 20.4 17.4V21ZM9.1 13.5L4.5 6.3L6.7 4.9L11.3 12.1ZM1.5 3.8a2.9 2.9 0 1 1 5.8 0a2.9 2.9 0 1 1 -5.8 0Z";
+                    if (k === "pblock") return on ? "M2.6 12.6H19.4V21H2.6ZM4.4 16.2V17.4H17.6V16.2ZM10.4 13.8V15.2H11.6V13.8ZM6.4 18.4V19.8H7.6V18.4ZM14.4 18.4V19.8H15.6V18.4ZM3.4 11.4V10.2H18.6V11.4Z" : "M2.6 12.6H19.4V21H2.6ZM4.4 16.2V17.4H17.6V16.2ZM10.4 13.8V15.2H11.6V13.8ZM6.4 18.4V19.8H7.6V18.4ZM14.4 18.4V19.8H15.6V18.4ZM5 11.4Q5 3 11 3T17 11.4Z";
+                    if (k === "pedestal") return on ? "M4 7.2H18V9.8H4ZM8.6 11H13.4L14.2 18H7.8ZM4.6 19H17.4V21.4H4.6ZM6.4 6V5.4Q6.4 4.6 7.4 4.6H14.6Q15.6 4.6 15.6 5.4V6Z" : "M4 7.2H18V9.8H4ZM8.6 11H13.4L14.2 18H7.8ZM4.6 19H17.4V21.4H4.6ZM6.4 6V4.4Q6.4 1.4 11 1.4T15.6 4.4V6Z";
+                    if (k === "discport") return on ? "M17.3 3.49A9.8 9.8 0 0 1 7.65 20.21L8.74 17.2A6.6 6.6 0 0 0 15.24 5.94ZM4.7 18.51A9.8 9.8 0 0 1 14.35 1.79L13.26 4.8A6.6 6.6 0 0 0 6.76 16.06Z" : "M1 11A10 3.4 0 0 1 21 11A10 3.4 0 0 1 1 11ZM6.4 10.8A4.6 1.2 0 0 0 15.6 10.8A4.6 1.2 0 0 0 6.4 10.8Z";
+                    if (k === "sodabox") return on ? "M3.4 .6H18.6V21.4H3.4ZM5.2 2.4V13.6H13.4V2.4ZM15 3.4V7.6H17V3.4ZM5.2 15.6V19.2H13.4V15.6ZM15 9V10.4H17V9ZM5.9 3.2H7.6000000000000005V5.7H5.9ZM8.5 3.2H10.2V5.7H8.5ZM11.1 3.2H12.799999999999999V5.7H11.1ZM5.9 6.8H7.6000000000000005V9.3H5.9ZM8.5 6.8H10.2V9.3H8.5ZM11.1 6.8H12.799999999999999V9.3H11.1ZM5.9 10.4H7.6000000000000005V12.9H5.9ZM8.5 10.4H10.2V12.9H8.5ZM11.1 10.4H12.799999999999999V12.9H11.1ZM6.4 16.5H10.6V18.5H6.4Z" : "M3.4 .6H18.6V21.4H3.4ZM5.2 2.4V13.6H13.4V2.4ZM15 3.4V7.6H17V3.4ZM5.2 15.6V19.2H13.4V15.6ZM15 9V10.4H17V9Z";
+                    if (k === "bellpull") return on ? "M7.6 0H14.4V1.6H7.6ZM9.5 12.6a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1 -3 0ZM9.6 14.7H12.4V16.1H9.6ZM9.5 16.9H12.5L13.1 21.6H8.9Z" : "M7.6 0H14.4V1.6H7.6ZM9.5 8.6a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1 -3 0ZM9.6 10.7H12.4V12.1H9.6ZM9.5 12.9H12.5L13.1 17.6H8.9Z";
+                    if (k === "spellscroll") return on ? "M2.8 0.8H19.2V4.2H2.8ZM.8 1.7000000000000002H2V3.3H.8ZM20 1.7000000000000002H21.2V3.3H20ZM2.8 17.6H19.2V21H2.8ZM.8 18.5H2V20.1H.8ZM20 18.5H21.2V20.1H20ZM4.6 5.2H17.4V16.6H4.6ZM7 7.4V8.8H15V7.4ZM7 10.2V11.6H13V10.2ZM7 13V14.4H14.2V13Z" : "M2.8 7.2H19.2V10.6H2.8ZM.8 8.1H2V9.7H.8ZM20 8.1H21.2V9.7H20ZM2.8 11.6H19.2V15H2.8ZM.8 12.5H2V14.1H.8ZM20 12.5H21.2V14.1H20Z";
+                    if (k === "sprinkler") return "M2.6 .8H19.4V3.2H2.6ZM9.2 4.2H12.8V6.6H9.2ZM5.4 13H16.6V15H5.4Z";
+                    if (k === "manhole") return on ? "M5.6 9a8 8 0 1 1 16 0a8 8 0 1 1 -16 0ZM10.08 5L12.48 5L12.48 6.6L10.08 6.6ZM14.72 5L17.12 5L17.12 6.6L14.72 6.6ZM8.64 8.2L11.04 8.2L11.04 9.8L8.64 9.8ZM12.4 8.2L14.8 8.2L14.8 9.8L12.4 9.8ZM16.16 8.2L18.56 8.2L18.56 9.8L16.16 9.8ZM10.08 11.4L12.48 11.4L12.48 13L10.08 13ZM14.72 11.4L17.12 11.4L17.12 13L14.72 13ZM4.6 7.4A9 9 0 0 0 13.6 18.6A8.4 8.4 0 0 1 2 13.6A8 8 0 0 1 4.6 7.4Z" : "M1.4 11a9.6 9.6 0 1 1 19.2 0a9.6 9.6 0 1 1 -19.2 0ZM6.78 6.2L9.66 6.2L9.66 8.12L6.78 8.12ZM12.34 6.2L15.22 6.2L15.22 8.12L12.34 8.12ZM5.05 10.04L7.93 10.04L7.93 11.96L5.05 11.96ZM9.56 10.04L12.44 10.04L12.44 11.96L9.56 11.96ZM14.07 10.04L16.95 10.04L16.95 11.96L14.07 11.96ZM6.78 13.88L9.66 13.88L9.66 15.8L6.78 15.8ZM12.34 13.88L15.22 13.88L15.22 15.8L12.34 15.8Z";
+                    if (k === "drawgate") return on ? "M1 21V9Q1 1 11 1T21 9V21H18V9.4Q18 3.8 11 3.8T4 9.4V21ZM6.6 11.4H8.2L7.4 14.2ZM10.2 11.4H11.8L11 14.2ZM13.8 11.4H15.4L14.6 14.2Z" : "M1 21V9Q1 1 11 1T21 9V21H18V9.4Q18 3.8 11 3.8T4 9.4V21Z";
+                    if (k === "biscuitbox") return on ? "M.8 11H15.2V20.6H.8ZM1.9 9.9V4.7Q1.9 3.4 3.2 3.4Q4.5 3.4 4.5 4.7V9.9ZM5.1 9.9V3.3Q5.1 2 6.3999999999999995 2Q7.699999999999999 2 7.699999999999999 3.3V9.9ZM8.3 9.9V4.3Q8.3 3 9.600000000000001 3Q10.9 3 10.9 4.3V9.9ZM11.5 9.9V3.7Q11.5 2.4 12.8 2.4Q14.1 2.4 14.1 3.7V9.9ZM19.02 4.48L21.76 5.04L18.58 20.72L15.84 20.16Z" : "M2.4 9H19.6V19.6H2.4ZM1.2 4.8H20.8V8H1.2Z";
                     if (k === "caddy") return on ? "M4.2 12H17.8V19.4Q17.8 21 15.8 21H6.2Q4.2 21 4.2 19.4ZM5.6 10.9Q11 5.6 16.4 10.9ZM4.6 7.4L3.8 4.8Q3 2 9.4 .2Q16 -1.4 17 1.2L17.8 3.6Z" : "M3.6 8.6V5.6Q3.6 2.6 11 2.6Q18.4 2.6 18.4 5.6V8.6ZM4.2 9.8H17.8V19Q17.8 21 15.8 21H6.2Q4.2 21 4.2 19Z";
                     if (k === "sugarbowl") return on ? "M4 10.8H18Q18.4 18.4 13.6 19.2V21H8.4V19.2Q3.6 18.4 4 10.8ZM6.2 9.7L5 4.4L10.2 3.2L11.6 9.7ZM12.6 9.7V5.6H16.8V9.7Z" : "M4 10.8H18Q18.4 18.4 13.6 19.2V21H8.4V19.2Q3.6 18.4 4 10.8ZM4.4 9.6Q5 5.4 11 5.4Q17 5.4 17.6 9.6ZM9.3 3.4a1.7 1.7 0 1 1 3.4 0a1.7 1.7 0 1 1 -3.4 0Z";
                     if (k === "icelolly") return on ? "M4.8 7.6Q4.8 1.4 9.6 1A3.1 3.1 0 0 0 13.2 4.4A3 3 0 0 0 17.2 7.8V15H4.8ZM8 6.4H9.5V12.8H8ZM12.5 9.4H14V12.8H12.5ZM9.5 15.9H12.5V21.2H9.5Z" : "M4.8 7.6Q4.8 1 11 1Q17.2 1 17.2 7.6V15H4.8ZM8 6.4H9.5V12.8H8ZM12.5 6.4H14V12.8H12.5ZM9.5 15.9H12.5V21.2H9.5Z";
@@ -248,6 +262,17 @@ Item {
                     if (k === "desklamp") return on ? "M14.6 13V16.4M18 11.6L20.4 14M19.6 8H22" : "";
                     if (k === "cryotube") return on ? "M5.4 16.8Q4.2 15.4 5.6 14.2Q6.8 13 5.8 11.8M9 16.8Q7.8 15.4 9.2 14.2" : "M9.4 9.6L12.4 6.6";
                     if (k === "bonsai") return on ? "M5.6 13.8L9.6 15.2" : "";
+                    if (k === "hyperlever") return on ? "M9.6 2.4H2M8.4 5.6H.8M9.8 8.8H4" : "";
+                    if (k === "pblock") return on ? "M11 2.6V6.4M6.4 4L7.4 7M15.6 4L14.6 7" : "";
+                    if (k === "pedestal") return on ? "M11 2.4V.9M4.6 3.4L3 2M17.4 3.4L19 2" : "";
+                    if (k === "discport") return "";
+                    if (k === "sodabox") return on ? "M1.6 4V11M20.4 4V11" : "";
+                    if (k === "bellpull") return on ? "M11 1.6V11.4" : "M11 1.6V7.4";
+                    if (k === "spellscroll") return "";
+                    if (k === "sprinkler") return on ? "M9.6 6.8Q6.6 9.6 11 12.6Q15.4 9.6 12.4 6.8M6.6 17L2.8 21.2M11 17V21.4M15.4 17L19.2 21.2" : "M9.6 6.8Q6.6 9.6 11 12.6Q15.4 9.6 12.4 6.8";
+                    if (k === "manhole") return "";
+                    if (k === "drawgate") return on ? "M7.4 5.6V10.6M11 4.8V10.6M14.6 5.6V10.6M4.6 8.4H17.4" : "M7.4 5.6V20.4M11 4.8V20.4M14.6 5.6V20.4M4.6 10H17.4M4.6 15H17.4";
+                    if (k === "biscuitbox") return "";
                     if (k === "caddy") return "";
                     if (k === "sugarbowl") return "M4 12.4Q.9 11.8 1.3 14.2Q1.8 16.4 5 16.4M18 12.4Q21.1 11.8 20.7 14.2Q20.2 16.4 17 16.4";
                     if (k === "icelolly") return "";

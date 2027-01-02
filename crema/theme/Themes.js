@@ -199,7 +199,12 @@ const shaped = [
     { id: "heist", name: "Casino heist", price: 1800, about: "Chips stacked at the feet, cards face down and one pull of the lever.", aboutDe: "Gestapelte Jetons am Fuß, verdeckte Karten und ein Zug am Hebel." },
     { id: "desertblue", name: "Desert blue", price: 1800, about: "An old camper van, blue glass broken small and scales that must balance.", aboutDe: "Ein altes Wohnmobil, fein zerbrochenes blaues Glas und eine Waage, die stimmen muss." },
     { id: "precinct", name: "Precinct nine", price: 1700, about: "A light bar on the roof, tape across the door and cuffs that always click.", aboutDe: "Ein Blaulicht auf dem Dach, Absperrband vor der Tür und Handschellen, die immer klicken." },
-    { id: "flightdeck", name: "Flight deck", price: 1700, about: "A deck with its tower, steam on the rail and sunglasses for every landing.", aboutDe: "Ein Deck mit Turm, Dampf auf der Schiene und eine Sonnenbrille für jede Landung." }
+    { id: "flightdeck", name: "Flight deck", price: 1700, about: "A deck with its tower, steam on the rail and sunglasses for every landing.", aboutDe: "Ein Deck mit Turm, Dampf auf der Schiene und eine Sonnenbrille für jede Landung." },
+    { id: "nat20", name: "Natural twenty", price: 1900, about: "A folded map, a floor walked square by square and dice that decide the rest.", aboutDe: "Eine gefaltete Karte, ein Boden, Feld für Feld begangen, und Würfel, die den Rest entscheiden." },
+    { id: "towereve", name: "Tower on Christmas Eve", price: 1800, about: "An air duct along the ceiling, windows lit floor by floor and a lift that waits.", aboutDe: "Ein Lüftungsschacht unter der Decke, Fenster, die Etage für Etage angehen, und ein wartender Aufzug." },
+    { id: "weallfloat", name: "We all float", price: 1800, about: "A wet kerb, rain in the gutter and a paper boat on its way to the drain.", aboutDe: "Ein nasser Bordstein, Regen im Rinnstein und ein Papierboot auf dem Weg zum Gully." },
+    { id: "arena", name: "Arena sand", price: 1800, about: "Sand, a broken column and ears of wheat between you and home.", aboutDe: "Sand, eine zerbrochene Säule und Ähren zwischen dir und daheim." },
+    { id: "biscuits", name: "Biscuits with the boss", price: 1700, about: "A corner flag, fresh chalk on the grass and a pink box every morning.", aboutDe: "Eine Eckfahne, frische Kreide auf dem Rasen und jeden Morgen eine rosa Schachtel." }
 ];
 for (const t of shaped)
     list.push(Object.assign({ icons: null, motion: "", idle: "", renown: 0 }, t));
@@ -274,11 +279,12 @@ const worlds = {
         sizes: { small: 16, body: 18, label: 19, title: 24, large: 32, huge: 56, clock: 150 },
         texture: "scan", glyphs: "rain", tint: "phosphor", cursor: "rain", signature: "rain", edge: "tractor" },
     // ---- arcade ----
-    // a side-scrolling level: sky by day, the blue-brick underground by night; riveted blocks, a brick ground
-    // under every popup, panels that pop up like a bumped block and tickets that hop out of the level
-    mushroomkingdom: { round: 1.4, border: 2, solid: true, display: "Sniglet", ui: "Nunito", track: 0.5,
+    // a side-scrolling level: sky by day, the blue-brick underground by night; a wide pipe standing at every
+    // panel's foot with bricks along it, panels that pop up like a bumped block and tickets that hop out of the level
+    mushroomkingdom: { outline: "pipe", button: "pipe", slider: "hopcoins", switch: "pblock",
+        round: 1.4, border: 2, solid: true, display: "Sniglet", ui: "Nunito", track: 0.5,
         texture: "bricks", glyphs: "overworld", cursor: "overworld", signature: "bump", edge: "crenel", shadow: "hard",
-        press: "drop", enter: "pop", frame: "rivet", trim: "ground",
+        press: "drop", enter: "pop", frame: "rivet",
         pip: "coin",
         pieces: ["#f5b324", "#c4321c", "#2f9a3a", "#4a8ef0", "#f4e2c0", "#e86a1e", "#8a5cd0"] },
     // the inventory: grey bevelled panels, sunken slots, cubes for icons; a ticket is mined, not dismissed
@@ -310,19 +316,22 @@ const worlds = {
     // ---- cyber ----
     // the grid: black glass ruled in thin light, icons drawn as one unbroken trail, panels rez up out of the floor
     // and a ticket derezzes to a line; the bar's tables are light trails, yours in front, the others' behind
-    lightcycle: { round: 0, border: 1, solid: true, display: "Orbitron", ui: "B612", caps: true, track: 1,
+    lightcycle: { outline: "lightwall", button: "lightwall", slider: "ribbonwall", switch: "discport",
+        round: 0, border: 1, solid: true, display: "Orbitron", ui: "B612", caps: true, track: 1,
         texture: "grid", glyphs: "circuit", cursor: "cycle", signature: "derez", edge: "straight", shadow: "hard", press: "drop",
         enter: "rez", frame: "circuit", trim: "trail", pip: "trail",
         pieces: ["#3ae4ff", "#ff8a1e", "#f4f4f4", "#2a6cff", "#ffd23a", "#ff4a8a", "#5ce08a"] },
     // a wet street of signs: tall condensed lettering, icons bent from neon tube, a drizzle over every panel;
     // panels strike up like a tube and a ticket flickers out like a dying one
-    neonrain: { round: 0.6, border: 1, solid: true, display: "Antonio", ui: "B612 Mono", caps: true, track: 2, weight: 700,
+    neonrain: { outline: "fireladder", button: "fireladder", slider: "wetsign", switch: "sodabox",
+        round: 0.6, border: 1, solid: true, display: "Antonio", ui: "B612 Mono", caps: true, track: 2, weight: 700,
         texture: "drizzle", glyphs: "neon", cursor: "neon", signature: "flicker", edge: "straight", enter: "crt", frame: "sign",
         pip: "tube",
         pieces: ["#ff4fa3", "#2ee6e6", "#ffb23a", "#9a6aff", "#ff5a3a", "#5aff9a"] },
     // a clean test lab: white seamed wall panels, plain geometric type, pictograms in panel strips; panels open
     // like a portal from a slit and a ticket steps through one on its left
-    testchamber: { round: 0.4, border: 1, solid: true, display: "Jost*", ui: "Jost*", caps: true, track: 1,
+    testchamber: { outline: "wallarm", button: "wallarm", slider: "lightbridge", switch: "pedestal",
+        round: 0.4, border: 1, solid: true, display: "Jost*", ui: "Jost*", caps: true, track: 1,
         texture: "panels", glyphs: "lab", cursor: "lab", signature: "portal", edge: "straight", enter: "portal",
         frame: "panel", pip: "portal",
         pieces: ["#ff9a2e", "#3aa0ff", "#e8ecef", "#5a626c", "#ffd23a", "#c8d0d8"] },
@@ -341,7 +350,8 @@ const worlds = {
     // ---- space ----
     // a star field: tall wide-set capitals, twinkling icons in portholes; panels jump out of hyperspace and a
     // ticket goes to lightspeed. A desert planet's sand by day
-    hyperspace: { round: 0.8, border: 1, solid: true, display: "Oswald", ui: "IBM Plex Sans", caps: true, track: 4, weight: 600,
+    hyperspace: { outline: "cockpit", button: "cockpit", slider: "starlines", switch: "hyperlever",
+        round: 0.8, border: 1, solid: true, display: "Oswald", ui: "IBM Plex Sans", caps: true, track: 4, weight: 600,
         texture: "stars", glyphs: "twinkle", cursor: "stars", signature: "lightspeed", edge: "straight", enter: "warp",
         frame: "porthole", pip: "star",
         pieces: ["#ffd84a", "#4ab0ff", "#6ae07a", "#ff5a4a", "#f2f0e6", "#c8a0ff"] },
@@ -382,9 +392,10 @@ const worlds = {
         texture: "pinstripe", glyphs: "lace", gauge: "#a8283c", cursor: "candle", signature: "snap", edge: "straight", frame: "collar",
         pip: "candle",
         pieces: ["#e8e8ec", "#101012", "#6a3a8a", "#8a1a24", "#9a9aa0"] },
-    // a haunted ballroom: glass stays glass, damask on the walls, italic display, gilded portrait frames and
-    // icons in soft puffs; a ticket drifts sideways through the wall and is gone
-    ghosttour: { display: "Cormorant", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, slant: true, weight: 600,
+    // a haunted ballroom: glass stays glass, damask on the walls, italic display, a staircase's banister at every
+    // panel's foot, icons in soft puffs; a ticket drifts sideways through the wall and is gone
+    ghosttour: { outline: "banister", button: "banister", slider: "portraits", switch: "bellpull",
+        display: "Cormorant", ui: "EB Garamond", sizes: { small: 13, body: 14, label: 15 }, slant: true, weight: 600,
         texture: "damask", glyphs: "puff", cursor: "ghost", signature: "passthrough", frame: "portrait", trim: "double",
         pip: "ghost",
         pieces: ["#c8a6ff", "#7ae0c8", "#d8b04a", "#ff9ab8", "#9ac8ff", "#f0eaf6"] },
@@ -794,7 +805,23 @@ const worlds = {
         outline: "lightbar", button: "lightbar", slider: "tape", switch: "handcuffs", pip: "badge" },
     // a deck with a tower, its foot sloping in; steam along the rail behind a jet; sunglasses; a jet from above
     flightdeck: { glyphs: "readyroom", round: 0, border: 1, solid: true, display: "Barlow Condensed", ui: "B612", weight: 700,
-        outline: "carrier", button: "carrier", slider: "launch", switch: "aviators", pip: "windsock" }
+        outline: "carrier", button: "carrier", slider: "launch", switch: "aviators", pip: "windsock" },
+    // group thirteen, a table game, three films and a series (plans/themes-g13.md)
+    // a map folded in three, one corner turned over; floor squares walked one by one; a scroll; dice, all blank
+    nat20: { glyphs: "tavernkit", round: 0, border: 1, solid: true, display: "Junicode", ui: "Goudy Bookletter 1911", weight: 700,
+        outline: "foldmap", button: "foldmap", slider: "squares", switch: "spellscroll", pip: "polydice" },
+    // a square air duct along the top, its grille at the corner; office windows lit in pairs; a sprinkler; a lift and a tower
+    towereve: { glyphs: "serviceshaft", round: 0, border: 1, solid: true, display: "Oswald", ui: "Barlow Semi Condensed", weight: 600,
+        outline: "airduct", button: "airduct", slider: "litfloor", switch: "sprinkler", pip: "hightower" },
+    // a kerb stone with a drain in it; rain in the gutter and a paper boat; a manhole cover; a storm lantern
+    weallfloat: { glyphs: "oldtown", round: 0, border: 1, solid: true, display: "Besley", ui: "Courier Prime", weight: 700,
+        outline: "kerb", button: "kerb", slider: "gutter", switch: "manhole", pip: "stormlantern" },
+    // a broken column and its fallen drum; ears of wheat, a small wooden horse; a gate that lifts; a helmet with a grille
+    arena: { glyphs: "pithall", round: 0, border: 1, solid: true, display: "Cinzel", ui: "Goudy Bookletter 1911", weight: 700,
+        outline: "drums", button: "drums", slider: "wheatrow", switch: "drawgate", pip: "grilledhelm" },
+    // a corner flag and the chalk round it; a line drawn on grass; a box of biscuits; a whistle, a boot, a ball
+    biscuits: { glyphs: "bootroom", round: 0, border: 1, solid: true, display: "Jost*", ui: "Lexend", weight: 700,
+        outline: "cornerflag", button: "cornerflag", slider: "chalkline", switch: "biscuitbox", pip: "leatherball" }
 };
 // ---- props: each world's own objects, standing in for the café's coffee things (drawn as glyphs, blocks.js prop_*).
 // emblem: the bar's cup and the cup icon; tool: the hot cup and other tools; battery: what fills with charge;
@@ -915,7 +942,12 @@ const props = {
     heist: { emblem: "prop_casinofront", tool: "prop_stethoscope", battery: "prop_duffel", money: ["house chip", "house chips", "prop_housechip"], counter: "prop_cashwindow", tray: "prop_chiprack", rail: "card" },
     desertblue: { emblem: "prop_desertmesa", tool: "prop_rubberglove", battery: "prop_gasbottle", money: ["roll of notes", "rolls of notes", "prop_noteroll"], counter: "prop_coolbox", tray: "prop_glasstray", rail: "cartridge" },
     precinct: { emblem: "prop_stationhouse", tool: "prop_whistle", battery: "prop_watercooler", money: ["meter coin", "meter coins", "prop_metercoin"], counter: "prop_caseboard", tray: "prop_evidencebag", rail: "tag" },
-    flightdeck: { emblem: "prop_deckisland", tool: "prop_eardefender", battery: "prop_droptank", money: ["mess token", "mess tokens", "prop_messtoken"], counter: "prop_decktable", tray: "prop_gearlocker", rail: "panel" }
+    flightdeck: { emblem: "prop_deckisland", tool: "prop_eardefender", battery: "prop_droptank", money: ["mess token", "mess tokens", "prop_messtoken"], counter: "prop_decktable", tray: "prop_gearlocker", rail: "panel" },
+    nat20: { emblem: "prop_dungeondoor", tool: "prop_twinaxe", battery: "prop_healingdraught", money: ["gold piece", "gold pieces", "prop_goldpiece"], counter: "prop_mastersscreen", tray: "prop_lootchest", rail: "card" },
+    towereve: { emblem: "prop_liftdoors", tool: "prop_radiohandset", battery: "prop_detonatorcell", money: ["bearer bond", "bearer bonds", "prop_bearerbond"], counter: "prop_securitydesk", tray: "prop_duffelbag", rail: "panel" },
+    weallfloat: { emblem: "prop_boardedhouse", tool: "prop_slingshot", battery: "prop_pockettorch", money: ["fairground token", "fairground tokens", "prop_balloontoken"], counter: "prop_kidsbike", tray: "prop_bikebasket", rail: "tag" },
+    arena: { emblem: "prop_arcadewall", tool: "prop_shortblade", battery: "prop_wateramphora", money: ["bone token", "bone tokens", "prop_bonetoken"], counter: "prop_boxseat", tray: "prop_weaponrack", rail: "plank" },
+    biscuits: { emblem: "prop_terracestand", tool: "prop_tacticsboard", battery: "prop_drinkscrate", money: ["raffle ticket", "raffle tickets", "prop_raffleticket"], counter: "prop_staffmug", tray: "prop_kitbench", rail: "card" }
 };
 // ---- words: each world's own idiom where the café had its own (the lock's door sign, the day and night hours, the
 // power menu, Keep awake), never a franchise's catchphrase or a character's name. Theme.word(key, plain) reads them; a
@@ -1039,7 +1071,12 @@ const words = {
     heist: vocab("The cage", "Is locked", "The dealer", "is shuffling", "House lights from", "Table lamps from", "Cash out", "One more hand", "casino", ["lock the cage", "sit this one out", "walk away clean", "deal again", "other player", "cut the power"]),
     desertblue: vocab("The van", "Is locked up", "The batch", "is cooling", "Desert sun from", "Cabin light from", "Drive away", "Stay parked", "rv_hookup", ["lock the van", "nap in the cab", "leave the desert", "start the engine", "other partner", "shut off the burner"]),
     precinct: vocab("The squad room", "Is closed", "The case", "is going cold", "Morning shift from", "Night shift from", "End the shift", "Work a double", "local_police", ["lock the evidence", "nap in the back room", "hand in the radio", "reopen the case", "other detective", "last one out"]),
-    flightdeck: vocab("The deck", "Is clear", "The crew", "is on the ground", "Sunrise from", "Deck lights from", "Call it a day", "One more flight", "flight_takeoff", ["close the canopy", "stand by", "leave the ship", "go around", "other pilot", "cut the engines"])
+    flightdeck: vocab("The deck", "Is clear", "The crew", "is on the ground", "Sunrise from", "Deck lights from", "Call it a day", "One more flight", "flight_takeoff", ["close the canopy", "stand by", "leave the ship", "go around", "other pilot", "cut the engines"]),
+    nat20: vocab("The dungeon door", "Is barred", "The table", "is thinking", "Inn morning from", "Lantern light from", "Pack up the table", "One more room", "casino", ["bar the door", "take a long rest", "end the session", "roll again", "other adventurer", "lantern out"]),
+    towereve: vocab("The building", "Is locked down", "The party", "is upstairs", "Office lights from", "Night lights from", "Leave the building", "Check one more floor", "apartment", ["seal the doors", "hide in the vent", "go home early", "ride the lift again", "other guest", "cut the power"]),
+    weallfloat: vocab("The old house", "Is boarded up", "The rain", "has stopped", "Grey morning from", "Storm light from", "Ride home", "One more dare", "water_drop", ["board it up", "wait out the storm", "ride home", "go back down", "other friend", "put lantern out"]),
+    arena: vocab("The gate", "Is down", "The crowd", "is waiting", "Noon sun from", "Torches from", "Walk out free", "One more fight", "stadium", ["drop the gate", "rest in the shade", "leave the arena", "step out again", "other fighter", "put torches out"]),
+    biscuits: vocab("The office", "Is shut", "The team", "is on the bus", "Training from", "Floodlights from", "Head home", "Extra time", "sports_soccer", ["lock the boot room", "sit on the bench", "blow full time", "kick off again", "other coach", "floodlights off"])
 };
 // each world's sound family (assets/sounds/<family>/, made by dev/make-sounds.py); none plays the house's own
 const soundFamilies = {
@@ -1076,6 +1113,8 @@ const soundFamilies = {
     hearthlute: ["nordcrest"], attichum: ["dustbowl"], basementtape: ["truthin"], tubewhoosh: ["futurecity"], porchchime: ["waxon"],
     // group twelve: a gong in a yard; brushes and a low bass; a slide guitar; a radio click; a deck horn
     yardgong: ["kombat"], loungevibes: ["heist"], roadslide: ["desertblue"], squadradio: ["precinct"], deckhorn: ["flightdeck"],
+    // group thirteen: dice on wood; a lift's bell; drips in a drain; a long horn; a whistle
+    tavernroll: ["nat20"], liftbell: ["towereve"], draindrip: ["weallfloat"], sandhorn: ["arena"], matchday: ["biscuits"],
     toy: ["donutyellow", "orangecouch", "papercompany", "dreamhouse", "pride", "balloonhouse", "littlechef", "yeschef", "cupsaucer", "dalgona"]
 };
 // the sounds a family has its own take on; the rest stay the house's everywhere
@@ -1111,7 +1150,8 @@ const away = {
     generator: "FEEDING THE FIRE", slugrain: "OUT IN THE RAIN", bonfire: "RESTING BY THE FIRE", skygarden: "UP IN THE CLOUDS", potatofarm: "OUT IN THE FIELD",
     frostaxe: "OUT IN THE SNOW", whiterussian: "BACK NEXT FRAME", hedgemaze: "LOST IN THE HEDGES", seabakery: "OUT DELIVERING", noodledojo: "TRAINING UPSTAIRS",
     nordcrest: "OVER THE PASS", dustbowl: "OUT IN THE FIELDS", truthin: "FOLLOWING A LEAD", futurecity: "ON A DELIVERY", waxon: "PAINTING THE FENCE",
-    kombat: "AT THE TOURNAMENT", heist: "CASING THE PLACE", desertblue: "OUT IN THE DESERT", precinct: "OUT ON A CALL", flightdeck: "IN THE AIR"
+    kombat: "AT THE TOURNAMENT", heist: "CASING THE PLACE", desertblue: "OUT IN THE DESERT", precinct: "OUT ON A CALL", flightdeck: "IN THE AIR",
+    nat20: "DEEP IN THE DUNGEON", towereve: "UP IN THE TOWER", weallfloat: "OUT IN THE RAIN", arena: "OUT ON THE SAND", biscuits: "OUT ON THE PITCH"
 };
 // what every world says where it has no idiom of its own: plain words, never the café's
 const worldPlain = {
@@ -1776,7 +1816,22 @@ const own = {
         espresso: { surface: "#101720", raised: "#1b2531", sunken: "#0a1017", ink: "#e8eef4", inkSoft: "#bcc8d4", inkFaint: "#8c9aa8", accent: "#f4cc40", accentInk: "#241c00", accentSoft: "#58480c", liquid: "#4a8ae0", foam: "#fbf6e2", brass: "#94a2b0", cherry: "#ff8582", sage: "#84c49c" } },
     flightdeck: {
         latte: { surface: "#e2e8ea", raised: "#f7fafa", sunken: "#c8d2d6", ink: "#17242c", inkSoft: "#364852", inkFaint: "#465862", accent: "#96400a", accentInk: "#ffffff", accentSoft: "#f6c49c", liquid: "#2e7c9c", foam: "#fffbf2", brass: "#687880", cherry: "#ac2c1e", sage: "#35623f" },
-        espresso: { surface: "#10181d", raised: "#1b262d", sunken: "#0a1014", ink: "#e6eef0", inkSoft: "#bcc9ce", inkFaint: "#8c9ca4", accent: "#ff9c50", accentInk: "#2c1400", accentSoft: "#66340c", liquid: "#48a8cc", foam: "#fff2e0", brass: "#92a4ac", cherry: "#ff8a78", sage: "#8cc49c" } }
+        espresso: { surface: "#10181d", raised: "#1b262d", sunken: "#0a1014", ink: "#e6eef0", inkSoft: "#bcc9ce", inkFaint: "#8c9ca4", accent: "#ff9c50", accentInk: "#2c1400", accentSoft: "#66340c", liquid: "#48a8cc", foam: "#fff2e0", brass: "#92a4ac", cherry: "#ff8a78", sage: "#8cc49c" } },
+    nat20: {
+        latte: { surface: "#e9dcc0", raised: "#f8f0dc", sunken: "#d8c8a6", ink: "#281a12", inkSoft: "#4c382a", inkFaint: "#64503e", accent: "#7e1e26", accentInk: "#ffffff", accentSoft: "#e6b4aa", liquid: "#2e6a44", foam: "#fff8e8", brass: "#7c5e26", cherry: "#9a1c24", sage: "#2e5a36" },
+        espresso: { surface: "#150e0c", raised: "#221714", sunken: "#0d0807", ink: "#f0e4cc", inkSoft: "#ccbca2", inkFaint: "#a0907a", accent: "#e2b250", accentInk: "#241800", accentSoft: "#563f10", liquid: "#3c8a5a", foam: "#fbf0d8", brass: "#b4924c", cherry: "#ff8672", sage: "#8cbc80" } },
+    towereve: {
+        latte: { surface: "#dfe5ea", raised: "#f6f9fb", sunken: "#c8d1d9", ink: "#14202c", inkSoft: "#334454", inkFaint: "#4a5b6c", accent: "#8c1f26", accentInk: "#ffffff", accentSoft: "#eeb6b2", liquid: "#b58618", foam: "#fffaec", brass: "#76622c", cherry: "#a41c26", sage: "#2c5c44" },
+        espresso: { surface: "#0c131c", raised: "#17212d", sunken: "#070c13", ink: "#e6ecf2", inkSoft: "#b8c4d0", inkFaint: "#8a98a8", accent: "#f2c650", accentInk: "#241a00", accentSoft: "#58440e", liquid: "#e8b048", foam: "#fdf2dc", brass: "#b0965a", cherry: "#ff8a82", sage: "#80c49c" } },
+    weallfloat: {
+        latte: { surface: "#dde3e4", raised: "#f4f7f7", sunken: "#c6cfd1", ink: "#17232a", inkSoft: "#36464e", inkFaint: "#43545d", accent: "#a3161e", accentInk: "#ffffff", accentSoft: "#f2b4ae", liquid: "#c89a10", foam: "#fffbec", brass: "#746632", cherry: "#a3161e", sage: "#31604a" },
+        espresso: { surface: "#0e1519", raised: "#192328", sunken: "#080d10", ink: "#e4ebec", inkSoft: "#b6c2c6", inkFaint: "#8a989e", accent: "#f6cc3c", accentInk: "#261c00", accentSoft: "#5a460c", liquid: "#c8323a", foam: "#f6eedc", brass: "#a89c6c", cherry: "#ff8880", sage: "#86bc9c" } },
+    arena: {
+        latte: { surface: "#eddcb8", raised: "#faf1da", sunken: "#dac594", ink: "#2a1a0e", inkSoft: "#503622", inkFaint: "#684c34", accent: "#86261a", accentInk: "#ffffff", accentSoft: "#eab49e", liquid: "#a06a1c", foam: "#fff9e8", brass: "#7e5a20", cherry: "#9a2418", sage: "#56602a" },
+        espresso: { surface: "#19110a", raised: "#281c11", sunken: "#0f0a05", ink: "#f4e6c8", inkSoft: "#d2bf9c", inkFaint: "#a6937a", accent: "#e8a84c", accentInk: "#281800", accentSoft: "#5e3e10", liquid: "#c04a30", foam: "#fbeed0", brass: "#b88c48", cherry: "#ff8c70", sage: "#b0b670" } },
+    biscuits: {
+        latte: { surface: "#e8eef4", raised: "#fbfdff", sunken: "#d2dde8", ink: "#12233a", inkSoft: "#31455e", inkFaint: "#495d76", accent: "#1b4aa0", accentInk: "#ffffff", accentSoft: "#b6cdf4", liquid: "#d43c48", foam: "#fffdf6", brass: "#6e6430", cherry: "#b41f2e", sage: "#2c6440" },
+        espresso: { surface: "#0e1726", raised: "#192438", sunken: "#081019", ink: "#e8eff8", inkSoft: "#b8c6d8", inkFaint: "#8a9ab0", accent: "#f8b4c4", accentInk: "#340c1a", accentSoft: "#6a2e44", liquid: "#4c84e0", foam: "#fff6f0", brass: "#b4a466", cherry: "#ff8892", sage: "#84c890" } }
 };
 list.forEach(t => Object.assign(t, own[t.id] ?? {}));
 list.forEach(t => Object.assign(t, { latte: glassOf(t.latte, false, worlds[t.id]?.solid), espresso: glassOf(t.espresso, true, worlds[t.id]?.solid) }));

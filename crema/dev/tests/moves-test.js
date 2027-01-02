@@ -1,6 +1,6 @@
 const fs = require("fs");
 const M = new Function(fs.readFileSync(__dirname + "/../../modules/bar/CatMoves.js", "utf8").replace(".pragma library", "") + ";return {check,extra,props,rest,moves,big,propLayers}")();
-const S = new Function(fs.readFileSync(__dirname + "/../../modules/bar/Skins.js", "utf8").replace(".pragma library", "") + ";return {list,look,gear}")();
+const S = new Function(fs.readFileSync(__dirname + "/../../modules/bar/Skins.js", "utf8").replace(".pragma library", "") + ";return {list,look,gear,kit}")();
 const bad = M.check();
 console.log("check:", bad.length ? bad : "ok", "| extra", Object.keys(M.extra).length, "| props", Object.keys(M.props).length);
 const missing = new Set();
@@ -83,7 +83,7 @@ console.log("body: ok,", marks.size, "marks,", gear, "stiff gear");
     const low = d => { let m = -1e9; for (const s of G.pieces(d)) { const p = s.p; m = Math.max(m, p[0][1]);
         for (let i = 1; i + 2 < p.length; i += 3) for (let k = 1; k <= 8; k++) { const t = k / 8, u = 1 - t; m = Math.max(m, u * u * u * p[i - 1][1] + 3 * u * u * t * p[i][1] + 3 * u * t * t * p[i + 1][1] + t * t * t * p[i + 2][1]); } } return m; };
     const heads = new Map(), bodies = new Map(), add = o => { ["head", "top", "behind"].forEach(k => (o[k] ?? []).forEach(m => heads.set(m.d, m))); (o.body ?? []).forEach(m => bodies.set(m.d + m.uv, m)); };
-    Object.values(S.gear).forEach(g => add(g("#c04040")));
+    [S.gear, S.kit].flatMap(Object.values).forEach(g => add(g("#c04040")));
     // a build whose head is its whole figure (a ball's, a bean's) is measured on its own trunk and head
     const own = new Map();
     S.list.forEach(s => { const L = S.look(s.id), P = G.planOf(L.plan); if (/^(ball|bean)$/.test(P.body.shape)) own.set(s.id, [L.marks, P]); else add(L.marks); });
@@ -137,7 +137,7 @@ console.log("body: ok,", marks.size, "marks,", gear, "stiff gear");
         for (let i = 1; i + 2 < p.length; i += 3) for (let k = 1; k <= 8; k++) { const t = k / 8, u = 1 - t; m = Math.max(m, u * u * u * p[i - 1][1] + 3 * u * u * t * p[i][1] + 3 * u * t * t * p[i + 1][1] + t * t * t * p[i + 2][1]); } } return m; };
     let n = 0, lifted = 0;
     const marks = [];
-    Object.values(S.gear).forEach(g => marks.push(g("#c04040")));
+    [S.gear, S.kit].flatMap(Object.values).forEach(g => marks.push(g("#c04040")));
     S.list.forEach(s => marks.push(S.look(s.id).marks));
     marks.forEach(o => {
         const z = G.asleepFor(o), onHead = q => { const r = G.turn(q, [6.5, 10], z.hr); return [h[0] + z.hx + r[0] * G.headK, h[1] + z.hy + r[1] * G.headK]; };

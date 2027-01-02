@@ -285,7 +285,7 @@ class SurfaceLookTest {
             // only together, so a picture the card grew under is taken again
             fun lines() = rule.onAllNodes(androidx.compose.ui.test.hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
             var rows = lines(); var b = rule.onNodeWithTag("g").captureToImage().asAndroidBitmap()
-            while (true) { val now = lines(); if (now == rows) break; rows = now; b = rule.onNodeWithTag("g").captureToImage().asAndroidBitmap() }
+            var tries = 0; while (true) { val now = lines(); if (now == rows) break; check(++tries <= 10) { "${look.id} at $font: the card never came to rest" }; rows = now; b = rule.onNodeWithTag("g").captureToImage().asAndroidBitmap() }
             val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
             val cols = (0 until b.width).filter { x -> (0 until b.height).any { y -> px[y * b.width + x] != green } }
             val left = (cols.first() / d).toInt(); val right = ((b.width - 1 - cols.last()) / d).toInt()
