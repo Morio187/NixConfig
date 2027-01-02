@@ -68,6 +68,7 @@ class TinsTest {
     private fun node(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true)
     private fun there(tag: String) = rule.onAllNodesWithTag(tag, true).fetchSemanticsNodes().isNotEmpty()
     private fun until(tag: String, ms: Long = 5000) = rule.waitUntil(ms) { there(tag) }
+    private fun scrollTins(tag: String) = rule.waitUntil(5000) { runCatching { node("club-tins").performScrollToNode(hasTestTag(tag)) }.isSuccess } // its cards come after the list
     private fun gone(tag: String) = rule.waitUntil(5000) { !there(tag) }
     private fun sum(id: String): Long = JSONObject(doc.readText()).getJSONObject("counters").getJSONObject("wardrobe.json:$id").let { c -> c.keys().asSequence().sumOf { c.getJSONObject(it).getLong("n") } }
 
@@ -190,7 +191,7 @@ class TinsTest {
         val id = missing().first { it.getString("tier") == "common" }.getString("id")
         give(id, 31) // thirty to spare
         openClub()
-        node("club-tins").performScrollToNode(hasTestTag("trade-common")); rule.waitForIdle(); shot("trade-tab")
+        scrollTins("trade-common"); rule.waitForIdle(); shot("trade-tab")
         node("trade-go-common").performClick()
         until("tin-card", 15000); shot("trade-card")
         val after = owned()
@@ -209,7 +210,7 @@ class TinsTest {
         // selling asks first: one press sells nothing, nor do two quick ones
         node("club-tab-3").performScrollTo().performClick(); until("club-tins")
         tick(6000); gone("told") // the trade's achievement lies over the list's end for five seconds
-        node("club-tins").performScrollToNode(hasTestTag("sell-all")); val sale = ask("tradeView").getJSONObject("sale"); val had = sum("beans")
+        scrollTins("sell-all"); val sale = ask("tradeView").getJSONObject("sale"); val had = sum("beans")
         node("sell-all").performTouchInput { doubleClick() }; tick(500)
         assertEquals("not sold yet", 16L, owned()[id]); shot("sell-ask")
         node("sell-all").performClick(); rule.waitUntil(5000) { owned()[id] == 1L }
@@ -334,7 +335,7 @@ class TinsTest {
                 node("amount-main").performImeAction(); rule.waitUntil(5000) { !ime() }
                 tick(1000); assertEquals("Done bought nothing", 1L to 1000L, sum("tins") to sum("beans")); assertEquals("nor opened", 21L, sum("opened"))
 
-                node("club-tins").performScrollToNode(hasTestTag("sell-all")); rule.waitForIdle()
+                scrollTins("sell-all"); rule.waitForIdle()
                 node("sell-all-amount").performClick(); rule.waitUntil(5000) { ime() }; Thread.sleep(800)
                 node("sell-all-amount").performTextReplacement("2"); Thread.sleep(500); rule.waitForIdle()
                 aboveKeys("sell-all-amount"); aboveKeys("sell-all"); shot("sell-keys-$font")
@@ -370,7 +371,7 @@ class TinsTest {
             o.getJSONObject("counters").getJSONObject("wardrobe.json:shinies").put("laptop", JSONObject().put("n", JSONObject().put(b, 4)).put("s", 1)); doc.writeText(o.toString())
         }
         openClub()
-        node("club-tins").performScrollToNode(hasTestTag("sell-all")); rule.waitForIdle()
+        scrollTins("sell-all"); rule.waitForIdle()
         assertEquals("everything, as before", "8", typed("sell-all-amount")) // a's 5 and u's 3; b's plain copy and its shinies stay
         node("sell-all-amount").performTextReplacement("6"); rule.waitForIdle()
         rule.onNode(hasTestTag("sell-all-beans") and hasText("7 beans · Commonest tier first"), true).assertExists() // 5 commons at 1, 1 uncommon at 2

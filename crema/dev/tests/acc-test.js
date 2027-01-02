@@ -25,7 +25,7 @@ for (const x of S.accessories) {
 const lk=S.look("house");
 a.strictEqual(S.dress(lk,{}),lk);
 const d=S.dress(lk,{head:{id:"crown"},neck:{id:"scarf",c:"#2e4a7a"},face:{id:"nope"},back:{id:"dragonwings"},paw:{id:"wand"}});
-a.strictEqual(d.marks.top.length,lk.marks.top.length+2+4+3); // the wand: twig, grip, light; the scarf: wound twice round the neck, in the head's space
+a.strictEqual(d.marks.top.length,lk.marks.top.length+6+4+3); // the crown: leaves in three layers, their veins, the band and its light; the wand: twig, grip, light; the scarf: wound twice round the neck, in the head's space
 a.strictEqual(d.marks.body.length,lk.marks.body.length+4); // its long end over the back: cloth, two kinds of bands, fringe
 a.strictEqual(d.marks.back.length,lk.marks.back.length+2);
 a.ok(d.marks.top.some(m=>m.f==="#2e4a7a"));
