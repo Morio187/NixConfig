@@ -692,7 +692,8 @@ fun HomeSettings(look: Look, dark: Boolean, all: List<LauncherActivityInfo>, key
         }
         item {
             var cat by remember { mutableStateOf(LiveCat.on(ctx)) }
-            row("Cat on the wallpaper", "Asleep on the lock screen. Needs crema's moving wallpaper, a picture doesn't show it", i = 3, n = lookRows, checked = cat, switchTag = "live-cat", onCheck = { cat = it; Haptics.toggle(feel, it); LiveCat.set(ctx, it) })
+            row("Cat on the wallpaper", if (cat && LiveCat.lives(ctx) && Walls.lockStays(ctx)) "The lock screen keeps its own picture, so the cat doesn't show there. To change that, turn Wallpaper follows the look off and on"
+                else "Asleep on the lock screen. Needs crema's moving wallpaper, a picture doesn't show it", i = 3, n = lookRows, checked = cat, switchTag = "live-cat", onCheck = { cat = it; Haptics.toggle(feel, it); LiveCat.set(ctx, it) })
         }
         if (lookRows == 6) {
             item {

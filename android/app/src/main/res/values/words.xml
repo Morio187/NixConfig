@@ -232,6 +232,7 @@
     <string name="w_set_less_motion_sub">Panels snap into place; the cat\'s idle moves rest</string>
     <string name="w_set_live_cat">Cat on the wallpaper</string>
     <string name="w_set_live_cat_sub">Asleep on the lock screen. Needs crema\'s moving wallpaper, a picture doesn\'t show it</string>
+    <string name="w_set_live_cat_lock">The lock screen keeps its own picture, so the cat doesn\'t show there. To change that, turn Wallpaper follows the look off and on</string>
     <string name="w_set_contrast_sub">Full ink, solid glass, names on a plate</string>
     <string name="w_set_night_look_sub">Pick one while the phone is dark, one while it is light</string>
     <string name="w_set_phone_colours_sub">The shade, Settings and other apps</string>

@@ -82,6 +82,7 @@ object Words {
         "Less motion" to R.string.w_set_less_motion,
         "Cat on the wallpaper" to R.string.w_set_live_cat,
         "Asleep on the lock screen. Needs crema's moving wallpaper, a picture doesn't show it" to R.string.w_set_live_cat_sub,
+        "The lock screen keeps its own picture, so the cat doesn't show there. To change that, turn Wallpaper follows the look off and on" to R.string.w_set_live_cat_lock,
         "High contrast" to R.string.w_set_contrast,
         "Another look at night" to R.string.w_set_night_look,
         "Phone colours follow the look" to R.string.w_set_phone_colours,

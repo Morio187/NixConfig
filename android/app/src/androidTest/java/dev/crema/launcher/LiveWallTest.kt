@@ -64,9 +64,7 @@ class LiveWallTest {
 
     // the one hard rule: a lock picture crema can't prove it set is never taken away or set over
     @Test fun aForeignLockPhotoStaysThroughTheSwitch() {
-        wm.setBitmap(Bitmap.createBitmap(108, 240, Bitmap.Config.ARGB_8888).apply { eraseColor(0xffc0306a.toInt()) }, null, true, WallpaperManager.FLAG_LOCK)
-        val photo = lock()
-        assertTrue("the lock screen has its own photo", photo >= 0)
+        val photo = photo()
         prefs.edit().putBoolean("wallFollows", true).commit()
         switch(true)
         until("home has followed") { !prefs.getString("wallSet", "").isNullOrEmpty() }
@@ -74,6 +72,35 @@ class LiveWallTest {
         switch(false)
         Thread.sleep(3000) // nothing may come: no state to wait for
         assertEquals("off: the photo stays", photo, lock())
+    }
+
+    private fun photo(): Int {
+        wm.setBitmap(Bitmap.createBitmap(108, 240, Bitmap.Config.ARGB_8888).apply { eraseColor(0xffc0306a.toInt()) }, null, true, WallpaperManager.FLAG_LOCK)
+        return lock().also { assertTrue("the lock screen has its own photo", it >= 0) }
+    }
+    private fun lookChange() { // another look's still is due
+        prefs.edit().putBoolean("wallFollows", true).putString("wallSet", "matcha-latte.webp:1:1").commit()
+        inst.runOnMainSync { Walls.imported.intValue++ }
+        until("home has followed") { prefs.getString("wallSet", "")!!.startsWith("house-") }
+    }
+
+    @Test fun aForeignLockPhotoStaysThroughALookChange() {
+        prefs.edit().putInt("wallLockId", 1).commit() // crema set one once, and the photo came after it
+        val photo = photo()
+        lookChange()
+        assertEquals(photo, lock())
+        // following turned on again is the user giving the photo up (Wallpaper, or the first switch in Looks)
+        inst.runOnMainSync { Walls.follows(ctx, false); Walls.follows(ctx, true) }
+        until("the look's still is back on the lock screen") { lock().let { it >= 0 && it != photo && it == prefs.getInt("wallLockId", -1) } }
+    }
+
+    // an install from before the ids were kept: its stills go on following, and the id is kept from then on
+    @Test fun theFirstLookChangeAfterTheUpdateStoresTheId() {
+        val before = photo()
+        assertTrue(!prefs.contains("wallLockId"))
+        lookChange()
+        assertTrue("the look's still is set", lock() != before)
+        assertEquals("its id is kept", lock(), prefs.getInt("wallLockId", -1))
     }
 
     @Test fun cremasOwnStillMakesRoomAndComesBack() {

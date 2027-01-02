@@ -231,6 +231,7 @@
     <string name="w_set_less_motion_sub">Bereiche rasten sofort ein; die Katze hält im Leerlauf still</string>
     <string name="w_set_live_cat">Katze auf dem Hintergrund</string>
     <string name="w_set_live_cat_sub">Schläft auf dem Sperrbildschirm. Braucht cremas bewegten Hintergrund, ein Bild zeigt sie nicht</string>
+    <string name="w_set_live_cat_lock">Der Sperrbildschirm behält sein eigenes Bild, dort ist die Katze nicht zu sehen. Zum Ändern „Hintergrund folgt dem Look“ aus- und wieder einschalten</string>
     <string name="w_set_contrast_sub">Volle Schrift, dichtes Glas, Namen auf einem Schild</string>
     <string name="w_set_night_look_sub">Einen für das dunkle Handy wählen, einen für das helle</string>
     <string name="w_set_phone_colours_sub">Die Benachrichtigungsleiste, die Einstellungen und andere Apps</string>
